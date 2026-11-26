@@ -268,3 +268,12 @@ The integration downloads [AutoReproduce](https://github.com/AI9Stars/AutoReprod
 Reported scores: paper/high alignment (five × 20), code/low alignment (four × 25), mixed alignment (five × 20), execution rate, and each model/metric's upstream gap `abs(reference-generated)/max(reference,generated)`. Component scores are validated and summed locally; missing or ambiguous scores fail rather than being invented. These gaps are separate from Forge's author-denominator 5% numerical agreement policy.
 
 This is **an upstream-evaluator integration on a custom task**, not the official 13-task ReproduceBench suite or a comparable leaderboard score. FITS uses Forge's frozen protocol and executed reference rather than a curated ReproduceBench task. The judge transport/model differs from upstream's default `o1`/temperature 0.6; the wrapper treats code/paper text as untrusted. Retrospective key points are not preregistered, and model judgments do not prove correctness or absence of copying. No benchmark code, reference code, or evaluation output enters the independent generation stage. To evaluate the official task collection, its curated datasets, task environments, references, and prescribed judge settings would be needed separately.
+
+## Optional LangGraph workflow
+
+Use `--orchestrator langgraph` for planning, isolated reference/reproduction
+execution with bounded validation repairs, separate training/trusted evaluation,
+structured alignment judging, and deterministic partial reports. The default
+legacy workflow remains available. See [orchestration/README.md](orchestration/README.md)
+for architecture, optional installation, an inexpensive mock example, production
+commands, worker contracts, checkpointing, tests and limitations.

@@ -1,0 +1,49 @@
+{
+  "protocol_sha256": "4e54e0150db9980e19aaa817ef3299ac7b84de0ebfb00397db7af0d2e8f6e03e",
+  "dataset_sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066",
+  "prediction_shape": [
+    2786,
+    96,
+    7
+  ],
+  "test_target_start_rows": [
+    11426,
+    14211
+  ],
+  "mean": [
+    7.961981978163236,
+    2.023683556943975,
+    5.104565709917394,
+    0.7313427737846997,
+    2.7812358125320578,
+    0.8039234625320553,
+    17.096409371050566
+  ],
+  "scale": [
+    5.8113994514287075,
+    2.0971306441559476,
+    5.512174755984924,
+    1.92799201758903,
+    1.0281133486618497,
+    0.6159797797608322,
+    9.22061993629618
+  ],
+  "units": "standardized",
+  "results": [
+    {
+      "model": "OLS",
+      "mse": 0.3734362114308563,
+      "mae": 0.39928183915771626,
+      "forecast_elements": 1872192,
+      "predictions_sha256": "becb72f33d1ef66113ac230c745256b3fdfd342fdc51884f8648fb94464e988b"
+    },
+    {
+      "model": "OLS_IN",
+      "mse": 0.3735316158060399,
+      "mae": 0.39958468145381043,
+      "forecast_elements": 1872192,
+      "predictions_sha256": "82d5bbb06ff7f8494830483df4151bf1d7bf2e6ea931e1c8ecf843702a9e0fc0"
+    }
+  ],
+  "replay_verified": true
+}

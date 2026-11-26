@@ -1,0 +1,47 @@
+{
+  "models": [
+    {
+      "model": "OLS",
+      "metrics": {
+        "mse": {
+          "author": 0.37343621143085654,
+          "generated": 0.3734362114308563,
+          "difference": -2.220446049250313e-16,
+          "relative_gap": -5.945984832971773e-16,
+          "absolute_relative_gap": 5.945984832971773e-16,
+          "within_tolerance": true
+        },
+        "mae": {
+          "author": 0.3992818391577163,
+          "generated": 0.39928183915771626,
+          "difference": -5.551115123125783e-17,
+          "relative_gap": -1.3902748832343192e-16,
+          "absolute_relative_gap": 1.3902748832343192e-16,
+          "within_tolerance": true
+        }
+      }
+    },
+    {
+      "model": "OLS_IN",
+      "metrics": {
+        "mse": {
+          "author": 0.373588177988346,
+          "generated": 0.3735316158060399,
+          "difference": -5.6562182306096886e-05,
+          "relative_gap": -0.00015140249515031853,
+          "absolute_relative_gap": 0.00015140249515031853,
+          "within_tolerance": true
+        },
+        "mae": {
+          "author": 0.3995227724367052,
+          "generated": 0.39958468145381043,
+          "difference": 6.190901710523278e-05,
+          "relative_gap": 0.00015495741764016914,
+          "absolute_relative_gap": 0.00015495741764016914,
+          "within_tolerance": true
+        }
+      }
+    }
+  ],
+  "outcome": "numerical_match"
+}

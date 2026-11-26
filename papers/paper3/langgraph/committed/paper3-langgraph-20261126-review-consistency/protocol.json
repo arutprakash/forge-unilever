@@ -1,0 +1,48 @@
+{
+  "dataset": "HourlySevenChannel",
+  "evaluation": {
+    "all_test_windows": true,
+    "metrics": [
+      "mse",
+      "mae"
+    ],
+    "stride": 1,
+    "test_only_after_selection": true,
+    "units": "standardized"
+  },
+  "features": [
+    "HUFL",
+    "HULL",
+    "MUFL",
+    "MULL",
+    "LUFL",
+    "LULL",
+    "OT"
+  ],
+  "horizon": 96,
+  "interval_seconds": 3600,
+  "lookback": 720,
+  "models": [
+    "OLS",
+    "OLS_IN"
+  ],
+  "seed": 42,
+  "split": {
+    "test_end": 14307,
+    "train_end": 8545,
+    "validation_end": 11426
+  },
+  "standardization": "per-channel training mean and population standard deviation",
+  "timestamp_column": "date",
+  "training": {
+    "batch_size": 128,
+    "checkpoint_selection": "lowest validation MSE",
+    "drop_last": false,
+    "learning_rate": 0.0005,
+    "max_epochs": 50,
+    "optimizer": "OLS",
+    "patience": 5,
+    "schedule": "constant",
+    "training_shuffle": true
+  }
+}

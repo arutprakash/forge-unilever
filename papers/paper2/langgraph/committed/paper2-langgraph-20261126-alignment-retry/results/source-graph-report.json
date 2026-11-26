@@ -1,0 +1,652 @@
+{
+  "agent_id": "codex:default",
+  "artifacts": {
+    "reference": "/Users/adelaiderow/forge-unilever/papers/paper2/langgraph/runs/paper2-langgraph-20261126-selection-review/graph-attempts/reference/attempt-1",
+    "reproduction": "/Users/adelaiderow/forge-unilever/papers/paper2/langgraph/runs/paper2-langgraph-20261126-selection-review/graph-attempts/reproduction/attempt-0"
+  },
+  "execution_details": {
+    "planning_usage": [],
+    "reference_modifications": [
+      {
+        "category": "experimental_validity",
+        "patch": "author-model.patch",
+        "path": "models/FITS.py",
+        "reason": "Interpolate nonzero frequencies and insert zero DC as requested by validation feedback and paper section 3.3; specify irFFT length for odd output sizes. This changes author behavior."
+      },
+      {
+        "category": "experimental_validity",
+        "patch": "training-adaptation.patch",
+        "path": "train.py",
+        "reason": "Replace author experiment orchestration to apply fixed splits, scaling, learning-rate policy, validation-only selection, full batches, CPU, cutoff search, and prediction export without per-epoch test evaluation."
+      },
+      {
+        "category": "experimental_validity",
+        "patch": "common.py.patch",
+        "path": "common.py",
+        "reason": "Self-contained protocol-compliant data, model invocation and inference replay."
+      },
+      {
+        "category": "experimental_validity",
+        "patch": "predict.py.patch",
+        "path": "predict.py",
+        "reason": "Self-contained protocol-compliant data, model invocation and inference replay."
+      }
+    ],
+    "review_usage": {
+      "reviews/forge-review-304977f31c": {
+        "models": [],
+        "tokens": {
+          "cache_write_input_tokens": 0,
+          "cached_input_tokens": 8448,
+          "input_tokens": 32599,
+          "output_tokens": 193,
+          "reasoning_output_tokens": 0
+        },
+        "turns": 1,
+        "usd": null,
+        "usd_note": "Subscription cost is not inferred from token counts."
+      },
+      "reviews/forge-review-3bacedd39a": {
+        "models": [],
+        "tokens": null,
+        "turns": 0,
+        "usd": null,
+        "usd_note": "Subscription cost is not inferred from token counts."
+      },
+      "reviews/forge-review-a32ab2400a": {
+        "models": [],
+        "tokens": {
+          "cache_write_input_tokens": 0,
+          "cached_input_tokens": 8448,
+          "input_tokens": 36731,
+          "output_tokens": 658,
+          "reasoning_output_tokens": 67
+        },
+        "turns": 1,
+        "usd": null,
+        "usd_note": "Subscription cost is not inferred from token counts."
+      },
+      "reviews/forge-review-ad18cc6980": {
+        "models": [],
+        "tokens": {
+          "cache_write_input_tokens": 0,
+          "cached_input_tokens": 8448,
+          "input_tokens": 36928,
+          "output_tokens": 490,
+          "reasoning_output_tokens": 0
+        },
+        "turns": 1,
+        "usd": null,
+        "usd_note": "Subscription cost is not inferred from token counts."
+      },
+      "reviews/forge-review-e9d9dd2aab": {
+        "models": [],
+        "tokens": {
+          "cache_write_input_tokens": 0,
+          "cached_input_tokens": 8448,
+          "input_tokens": 35648,
+          "output_tokens": 461,
+          "reasoning_output_tokens": 0
+        },
+        "turns": 1,
+        "usd": null,
+        "usd_note": "Subscription cost is not inferred from token counts."
+      }
+    },
+    "workers": {
+      "reference": [
+        {
+          "artifact": "/Users/adelaiderow/forge-unilever/papers/paper2/langgraph/runs/paper2-langgraph-20261126-selection-review/graph-attempts/reference/attempt-0",
+          "attempt": 0,
+          "token_usage": {
+            "models": [],
+            "tokens": {
+              "cache_write_input_tokens": 0,
+              "cached_input_tokens": 225792,
+              "input_tokens": 270842,
+              "output_tokens": 4968,
+              "reasoning_output_tokens": 274
+            },
+            "turns": 1,
+            "usd": null,
+            "usd_note": "Subscription cost is not inferred from token counts."
+          }
+        },
+        {
+          "artifact": "/Users/adelaiderow/forge-unilever/papers/paper2/langgraph/runs/paper2-langgraph-20261126-selection-review/graph-attempts/reference/attempt-1",
+          "attempt": 1,
+          "token_usage": {
+            "models": [],
+            "tokens": {
+              "cache_write_input_tokens": 0,
+              "cached_input_tokens": 244992,
+              "input_tokens": 303709,
+              "output_tokens": 5514,
+              "reasoning_output_tokens": 149
+            },
+            "turns": 1,
+            "usd": null,
+            "usd_note": "Subscription cost is not inferred from token counts."
+          }
+        }
+      ],
+      "reproduction": [
+        {
+          "artifact": "/Users/adelaiderow/forge-unilever/papers/paper2/langgraph/runs/paper2-langgraph-20261126-selection-review/graph-attempts/reproduction/attempt-0",
+          "attempt": 0,
+          "token_usage": {
+            "models": [],
+            "tokens": {
+              "cache_write_input_tokens": 0,
+              "cached_input_tokens": 192000,
+              "input_tokens": 224444,
+              "output_tokens": 3935,
+              "reasoning_output_tokens": 192
+            },
+            "turns": 1,
+            "usd": null,
+            "usd_note": "Subscription cost is not inferred from token counts."
+          }
+        }
+      ]
+    }
+  },
+  "failure": {
+    "category": "infrastructure",
+    "reason": "Review execution service failed: Command failed (1); see /Users/adelaiderow/forge-unilever/papers/paper2/langgraph/runs/paper2-langgraph-20261126-selection-review/reviews/forge-review-3bacedd39a/codex.jsonl and /Users/adelaiderow/forge-unilever/papers/paper2/langgraph/runs/paper2-langgraph-20261126-selection-review/reviews/forge-review-3bacedd39a/commands/00004.stderr.log.",
+    "stage": "alignment"
+  },
+  "metric_differences": {
+    "all_metrics_within_tolerance": true,
+    "copying_assessment": "not automatically established; inspect source and action traces",
+    "execution_rate": 1.0,
+    "method_fidelity": "not automatically established",
+    "models": [
+      {
+        "metrics": {
+          "mae": {
+            "absolute_relative_gap": 0.0063868387223351706,
+            "author": 0.448655080219956,
+            "difference": 0.002865487639321207,
+            "generated": 0.4515205678592772,
+            "relative_gap": 0.0063868387223351706,
+            "within_tolerance": true
+          },
+          "mse": {
+            "absolute_relative_gap": 0.006469633492494765,
+            "author": 0.4559996852684676,
+            "difference": 0.00295015083637995,
+            "generated": 0.4589498361048476,
+            "relative_gap": 0.006469633492494765,
+            "within_tolerance": true
+          }
+        },
+        "model": "FITS"
+      }
+    ],
+    "outcome": "numerical_match",
+    "policy": {
+      "basis": "Workbook-inspired numerical reproduction; not an official implementation of a published benchmark",
+      "metrics": [
+        "mse",
+        "mae"
+      ],
+      "name": "forge-executed-reference-v1",
+      "reference": "freshly executed and replayed author implementation on the identical protocol and dataset",
+      "relative_tolerance": 0.05,
+      "require_all_models": true,
+      "require_prediction_replay": true,
+      "source": {
+        "cells": [
+          "A10:K10",
+          "A4:K4",
+          "A2:K2",
+          "A9:K9"
+        ],
+        "inspiration": [
+          "AutoReproduce: execution rate and relative performance gap",
+          "RECLAIM: pin targets before execution and trace numbers to runs",
+          "Artisan: distinguish execution failure from numerical mismatch; copying requires review",
+          "AutoExperiment: a 5% comparison band (adopted here as an explicit Forge policy)"
+        ],
+        "sha256": "a4e6b1fbecc74edc8a4b01600811c1144f06b6fb1b4dfc11042afb5198bc01c9",
+        "sheet": "Related benchmarks",
+        "workbook": "Forge_candidate_papers_and_benchmarks.xlsx"
+      }
+    },
+    "published_reference": null,
+    "published_reference_used_for_pass_fail": false,
+    "stages": {
+      "author": {
+        "status": "evaluated"
+      },
+      "paper-only": {
+        "status": "evaluated"
+      }
+    }
+  },
+  "paper_id": "paper2.langgraph",
+  "protocol_id": "e0df9b6c1bf84585ca6b4e366ab2ce4be00cd4f840c633d6eaa0624241a00a25",
+  "qualitative_alignment": null,
+  "reference_metrics": {
+    "dataset_sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066",
+    "mean": [
+      7.807025544026027,
+      1.9638457706364187,
+      4.854088594068457,
+      0.7027733450419731,
+      2.9906340412969477,
+      0.7704704349555455,
+      17.292530528345626
+    ],
+    "prediction_shape": [
+      3389,
+      96,
+      7
+    ],
+    "protocol_sha256": "cd59ffd0e6244cbd064e92033ae9b5f1fb8c0615810f098d5980303c3db84664",
+    "replay_verified": true,
+    "results": [
+      {
+        "forecast_elements": 2277408,
+        "mae": 0.448655080219956,
+        "model": "FITS",
+        "mse": 0.4559996852684676,
+        "predictions_sha256": "ea63cfef5b52246c67bdcecb379b3c559436e62e5edf38f2da5959287548e576"
+      }
+    ],
+    "scale": [
+      6.134403361410609,
+      2.1455700413380625,
+      5.908511495039348,
+      1.9702885996497435,
+      1.25029612795204,
+      0.6677933692498224,
+      8.513664476018725
+    ],
+    "test_target_start_rows": [
+      13936,
+      17324
+    ],
+    "units": "standardized"
+  },
+  "reproduction_metrics": {
+    "dataset_sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066",
+    "mean": [
+      7.807025544026027,
+      1.9638457706364187,
+      4.854088594068457,
+      0.7027733450419731,
+      2.9906340412969477,
+      0.7704704349555455,
+      17.292530528345626
+    ],
+    "prediction_shape": [
+      3389,
+      96,
+      7
+    ],
+    "protocol_sha256": "cd59ffd0e6244cbd064e92033ae9b5f1fb8c0615810f098d5980303c3db84664",
+    "replay_verified": true,
+    "results": [
+      {
+        "forecast_elements": 2277408,
+        "mae": 0.4515205678592772,
+        "model": "FITS",
+        "mse": 0.4589498361048476,
+        "predictions_sha256": "1aa18731eb6eec0a0f3b2ff25117516a0710955b5fe4c2f311879c4ded8e83ad"
+      }
+    ],
+    "scale": [
+      6.134403361410609,
+      2.1455700413380625,
+      5.908511495039348,
+      1.9702885996497435,
+      1.25029612795204,
+      0.6677933692498224,
+      8.513664476018725
+    ],
+    "test_target_start_rows": [
+      13936,
+      17324
+    ],
+    "units": "standardized"
+  },
+  "resource_usage": null,
+  "resource_usage_note": "Not measured by the host orchestrator.",
+  "review_consistency": {
+    "approval_changed": null,
+    "rubric_changes": {},
+    "status": "unavailable"
+  },
+  "schema_version": 1,
+  "stages": {
+    "alignment": {
+      "elapsed_seconds": 11.07586220803205,
+      "status": "failed"
+    },
+    "evaluation": {
+      "elapsed_seconds": 206.87621637497796,
+      "status": "complete"
+    },
+    "planning": {
+      "assistance": {
+        "feedback_items": 0,
+        "feedback_rounds": 0
+      },
+      "attempts": 1,
+      "elapsed_seconds": 12.116954207944218,
+      "final_validation": {
+        "approved": true,
+        "deterministic": true,
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "rationale": "The protocol identifies FITS, with architectural detail supplied by the paper rather than the neutral control schema. No conflicting architectural control is specified.",
+              "score": 4
+            },
+            "data_and_preprocessing": {
+              "rationale": "The seven hourly channels, chronological splits, training-only per-channel standardization, and 90-step lookback define a coherent multivariate forecasting task.",
+              "score": 4
+            },
+            "experimental_integrity": {
+              "rationale": "A 96-step horizon, all test windows at stride one, standardized MSE and MAE, and testing only after selection provide a relevant evaluation design. These are proposed controls, not verified execution results.",
+              "score": 4
+            },
+            "training_and_selection": {
+              "rationale": "The specified optimizer, training budget, early stopping, and validation-MSE checkpoint selection form a feasible selection procedure. The shared protocol controls override the paper's experimental settings.",
+              "score": 4
+            }
+          }
+        }
+      },
+      "first_validation": {
+        "approved": true,
+        "deterministic": true,
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "rationale": "The protocol identifies FITS, with architectural detail supplied by the paper rather than the neutral control schema. No conflicting architectural control is specified.",
+              "score": 4
+            },
+            "data_and_preprocessing": {
+              "rationale": "The seven hourly channels, chronological splits, training-only per-channel standardization, and 90-step lookback define a coherent multivariate forecasting task.",
+              "score": 4
+            },
+            "experimental_integrity": {
+              "rationale": "A 96-step horizon, all test windows at stride one, standardized MSE and MAE, and testing only after selection provide a relevant evaluation design. These are proposed controls, not verified execution results.",
+              "score": 4
+            },
+            "training_and_selection": {
+              "rationale": "The specified optimizer, training budget, early stopping, and validation-MSE checkpoint selection form a feasible selection procedure. The shared protocol controls override the paper's experimental settings.",
+              "score": 4
+            }
+          }
+        }
+      },
+      "repair_attempts": 0,
+      "status": "complete",
+      "validation_history": [
+        {
+          "approved": true,
+          "deterministic": true,
+          "semantic": {
+            "approved": true,
+            "feedback": [],
+            "rubric": {
+              "architecture": {
+                "rationale": "The protocol identifies FITS, with architectural detail supplied by the paper rather than the neutral control schema. No conflicting architectural control is specified.",
+                "score": 4
+              },
+              "data_and_preprocessing": {
+                "rationale": "The seven hourly channels, chronological splits, training-only per-channel standardization, and 90-step lookback define a coherent multivariate forecasting task.",
+                "score": 4
+              },
+              "experimental_integrity": {
+                "rationale": "A 96-step horizon, all test windows at stride one, standardized MSE and MAE, and testing only after selection provide a relevant evaluation design. These are proposed controls, not verified execution results.",
+                "score": 4
+              },
+              "training_and_selection": {
+                "rationale": "The specified optimizer, training budget, early stopping, and validation-MSE checkpoint selection form a feasible selection procedure. The shared protocol controls override the paper's experimental settings.",
+                "score": 4
+              }
+            }
+          }
+        }
+      ]
+    },
+    "reference": {
+      "assistance": {
+        "feedback_items": 2,
+        "feedback_rounds": 1
+      },
+      "attempts": 2,
+      "elapsed_seconds": 313.30001975002233,
+      "final_validation": {
+        "approved": true,
+        "deterministic": true,
+        "feedback": [],
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "rationale": "models/FITS.py Model uses instance centering and variance scaling, rFFT, a low-pass selection, one complex linear layer shared across channels, zero padding, irFFT, and reversed normalization, consistent with sections 3.2\u20133.3 and Figure 2. Its forward method excludes DC and restores a zero DC bin as described in section 3.3. The layer has a learned complex bias; the paper does not explicitly resolve bias or initialization, so these are assumptions rather than established contradictions. Sample variance, epsilon and length compensation are likewise implementation choices not fully specified by the paper. The commented NLinear path is inactive, so no additional decomposition is applied.",
+              "score": 4
+            },
+            "data_and_preprocessing": {
+              "rationale": "common.py data preserves the frozen feature order and standardizes each channel using training-row means and population standard deviations. Windows creates chronological stride-one input and target windows, permits preceding context for validation and test, and keeps target horizons inside their respective splits. This is consistent with the frozen controls; Forge has separately validated the underlying timestamps and coverage.",
+              "score": 4
+            },
+            "experimental_integrity": {
+              "rationale": "train.py selects the configuration and checkpoint before constructing test windows. predict.py reloads the selected model and data for fresh predictions, and common.py infer exports the final horizon in stride-one window order as float32. The trusted evaluator supplies standardized MSE and MAE. The provided smoke and interface checks do not establish trained performance, which is not required at readiness.",
+              "score": 4
+            },
+            "training_and_selection": {
+              "rationale": "train.py uses Adam, forecast MSE, shuffled full-coverage training batches, the fixed seed, constant learning rate, early stopping, and lowest validation forecast MSE across epochs and cutoff candidates. Section 4.2 requires validation-based cutoff search; the nontrivial grid is implemented, while its exact harmonic mapping and offset are documented assumptions because the paper does not specify that grid. The protocol fixes lookback and seed. Forecast-only supervision is supported by the comparison in section 4.3 and Table 4.",
+              "score": 4
+            }
+          }
+        }
+      },
+      "first_validation": {
+        "approved": false,
+        "deterministic": true,
+        "feedback": [
+          "Align the frequency representation with the paper\u2019s explicit treatment of the zero-frequency component: section 3.3 specifies interpolating nonzero frequency bands and inserting a zero DC component before inverse rFFT.",
+          "Document the cutoff mapping as an assumption: the searched grid is nontrivial and validation-selected, but the added offset is not specified by the supplied paper."
+        ],
+        "semantic": {
+          "approved": false,
+          "feedback": [
+            "Align the frequency representation with the paper\u2019s explicit treatment of the zero-frequency component: section 3.3 specifies interpolating nonzero frequency bands and inserting a zero DC component before inverse rFFT.",
+            "Document the cutoff mapping as an assumption: the searched grid is nontrivial and validation-selected, but the added offset is not specified by the supplied paper."
+          ],
+          "rubric": {
+            "architecture": {
+              "rationale": "In models/FITS.py, Model.forward normalizes each instance, applies rFFT and a low-pass filter, interpolates with a shared complex linear layer, pads, applies irFFT, and reverses normalization, broadly matching sections 3.2\u20133.3. However, it passes the DC bin into the interpolation layer and writes its output starting at DC. The layer has a learned complex bias, so the resulting DC component need not be zero. This contradicts section 3.3, which specifies interpolation of nonzero frequency bands and insertion of a zero-frequency component before irFFT. The paper does not clearly specify the layer bias, initialization, variance convention, or FFT scaling, so those source choices are assumptions rather than established contradictions. The commented NLinear path does not introduce an active decomposition.",
+              "score": 2
+            },
+            "data_and_preprocessing": {
+              "rationale": "pipeline.py load_data preserves the frozen feature order and uses per-channel training means and population standard deviations. Windows constructs chronological stride-one windows with targets confined to their assigned splits and permits lookback context from the preceding split. The validated timestamp checks need not be repeated in this source.",
+              "score": 4
+            },
+            "experimental_integrity": {
+              "rationale": "train.py completes validation-based selection before predict.py loads test rows. predict.py reconstructs the selected model from its checkpoint and exports standardized horizon predictions for every stride-one test window in chronological order. The trusted evaluator is responsible for MSE and MAE. Full training and replay evidence are not required at this readiness stage.",
+              "score": 4
+            },
+            "training_and_selection": {
+              "rationale": "train.py uses the frozen Adam, learning rate, batch size, shuffle, partial-batch, epoch, patience, seed, and constant-schedule controls. It trains on backcast plus forecast MSE, a paper-supported choice under sections 3.2 and 4.1, and selects checkpoints using forecast validation MSE. Section 4.2 requires validation-based cutoff search; the source implements a nontrivial grid. Its specific harmonic-to-cutoff mapping, including the offset, is an assumption not established by the supplied paper. The frozen lookback and seed override the paper\u2019s corresponding experiment settings.",
+              "score": 4
+            }
+          }
+        }
+      },
+      "repair_attempts": 1,
+      "status": "complete",
+      "validation_history": [
+        {
+          "approved": false,
+          "deterministic": true,
+          "feedback": [
+            "Align the frequency representation with the paper\u2019s explicit treatment of the zero-frequency component: section 3.3 specifies interpolating nonzero frequency bands and inserting a zero DC component before inverse rFFT.",
+            "Document the cutoff mapping as an assumption: the searched grid is nontrivial and validation-selected, but the added offset is not specified by the supplied paper."
+          ],
+          "semantic": {
+            "approved": false,
+            "feedback": [
+              "Align the frequency representation with the paper\u2019s explicit treatment of the zero-frequency component: section 3.3 specifies interpolating nonzero frequency bands and inserting a zero DC component before inverse rFFT.",
+              "Document the cutoff mapping as an assumption: the searched grid is nontrivial and validation-selected, but the added offset is not specified by the supplied paper."
+            ],
+            "rubric": {
+              "architecture": {
+                "rationale": "In models/FITS.py, Model.forward normalizes each instance, applies rFFT and a low-pass filter, interpolates with a shared complex linear layer, pads, applies irFFT, and reverses normalization, broadly matching sections 3.2\u20133.3. However, it passes the DC bin into the interpolation layer and writes its output starting at DC. The layer has a learned complex bias, so the resulting DC component need not be zero. This contradicts section 3.3, which specifies interpolation of nonzero frequency bands and insertion of a zero-frequency component before irFFT. The paper does not clearly specify the layer bias, initialization, variance convention, or FFT scaling, so those source choices are assumptions rather than established contradictions. The commented NLinear path does not introduce an active decomposition.",
+                "score": 2
+              },
+              "data_and_preprocessing": {
+                "rationale": "pipeline.py load_data preserves the frozen feature order and uses per-channel training means and population standard deviations. Windows constructs chronological stride-one windows with targets confined to their assigned splits and permits lookback context from the preceding split. The validated timestamp checks need not be repeated in this source.",
+                "score": 4
+              },
+              "experimental_integrity": {
+                "rationale": "train.py completes validation-based selection before predict.py loads test rows. predict.py reconstructs the selected model from its checkpoint and exports standardized horizon predictions for every stride-one test window in chronological order. The trusted evaluator is responsible for MSE and MAE. Full training and replay evidence are not required at this readiness stage.",
+                "score": 4
+              },
+              "training_and_selection": {
+                "rationale": "train.py uses the frozen Adam, learning rate, batch size, shuffle, partial-batch, epoch, patience, seed, and constant-schedule controls. It trains on backcast plus forecast MSE, a paper-supported choice under sections 3.2 and 4.1, and selects checkpoints using forecast validation MSE. Section 4.2 requires validation-based cutoff search; the source implements a nontrivial grid. Its specific harmonic-to-cutoff mapping, including the offset, is an assumption not established by the supplied paper. The frozen lookback and seed override the paper\u2019s corresponding experiment settings.",
+                "score": 4
+              }
+            }
+          }
+        },
+        {
+          "approved": true,
+          "deterministic": true,
+          "feedback": [],
+          "semantic": {
+            "approved": true,
+            "feedback": [],
+            "rubric": {
+              "architecture": {
+                "rationale": "models/FITS.py Model uses instance centering and variance scaling, rFFT, a low-pass selection, one complex linear layer shared across channels, zero padding, irFFT, and reversed normalization, consistent with sections 3.2\u20133.3 and Figure 2. Its forward method excludes DC and restores a zero DC bin as described in section 3.3. The layer has a learned complex bias; the paper does not explicitly resolve bias or initialization, so these are assumptions rather than established contradictions. Sample variance, epsilon and length compensation are likewise implementation choices not fully specified by the paper. The commented NLinear path is inactive, so no additional decomposition is applied.",
+                "score": 4
+              },
+              "data_and_preprocessing": {
+                "rationale": "common.py data preserves the frozen feature order and standardizes each channel using training-row means and population standard deviations. Windows creates chronological stride-one input and target windows, permits preceding context for validation and test, and keeps target horizons inside their respective splits. This is consistent with the frozen controls; Forge has separately validated the underlying timestamps and coverage.",
+                "score": 4
+              },
+              "experimental_integrity": {
+                "rationale": "train.py selects the configuration and checkpoint before constructing test windows. predict.py reloads the selected model and data for fresh predictions, and common.py infer exports the final horizon in stride-one window order as float32. The trusted evaluator supplies standardized MSE and MAE. The provided smoke and interface checks do not establish trained performance, which is not required at readiness.",
+                "score": 4
+              },
+              "training_and_selection": {
+                "rationale": "train.py uses Adam, forecast MSE, shuffled full-coverage training batches, the fixed seed, constant learning rate, early stopping, and lowest validation forecast MSE across epochs and cutoff candidates. Section 4.2 requires validation-based cutoff search; the nontrivial grid is implemented, while its exact harmonic mapping and offset are documented assumptions because the paper does not specify that grid. The protocol fixes lookback and seed. Forecast-only supervision is supported by the comparison in section 4.3 and Table 4.",
+                "score": 4
+              }
+            }
+          }
+        }
+      ]
+    },
+    "report": {
+      "status": "complete"
+    },
+    "reproduction": {
+      "assistance": {
+        "feedback_items": 0,
+        "feedback_rounds": 0
+      },
+      "attempts": 1,
+      "elapsed_seconds": 125.75119995896239,
+      "final_validation": {
+        "approved": true,
+        "deterministic": true,
+        "feedback": [],
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "rationale": "models.py FITS.forward implements the reversible instance normalization, rFFT, positive-frequency low-pass filtering, complex interpolation, zero padding, irFFT and normalization reversal described in paper Sections 3.2\u20133.3 and Figure 2. FITS.projection is a single complex affine layer with a learned bias shared across channels, consistent with Section 3.3; the paper does not explicitly resolve whether a bias is required. The source has no separate decomposition, which the described pipeline does not require. Population variance, stabilization, FFT amplitude compensation, bin rounding and PyTorch's default initialization are implementation assumptions: the supplied paper does not specify their exact choices.",
+              "score": 4
+            },
+            "data_and_preprocessing": {
+              "rationale": "common.py load_data preserves the protocol's feature order and fits per-channel population standardization on training rows only. Windows constructs chronological stride-one windows whose targets remain within each split while allowing prior context. The supplied paper describes forecasting datasets in Section 4.2 and Appendix B; the frozen protocol determines the specific split and preprocessing controls.",
+              "score": 4
+            },
+            "experimental_integrity": {
+              "rationale": "predict.py predict loads the selected model and exports standardized forecasts for every stride-one held-out window in chronological order, with the requested horizon and feature order. train.py accesses test windows only after validation selection. Section 4.2 requires validation-based hyperparameter selection, and the trusted evaluator is responsible for recomputing held-out MSE and MAE. Full training and replay verification remain pending, as expected at readiness review.",
+              "score": 4
+            },
+            "training_and_selection": {
+              "rationale": "train.py main applies the frozen Adam, learning rate, batching, shuffle, epoch limit and patience controls, and selects the globally lowest forecast validation MSE across checkpoints. Its nontrivial daily-harmonic cutoff grid implements the validation-based cutoff search required by paper Section 4.2; the exact grid is a documented assumption because the paper does not prescribe one for this protocol. The fixed lookback and single seed follow the frozen controls. Searching forecast-only and joint supervision is consistent with the alternatives examined in Sections 3.2 and 4.1 and Table 4.",
+              "score": 4
+            }
+          }
+        }
+      },
+      "first_validation": {
+        "approved": true,
+        "deterministic": true,
+        "feedback": [],
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "rationale": "models.py FITS.forward implements the reversible instance normalization, rFFT, positive-frequency low-pass filtering, complex interpolation, zero padding, irFFT and normalization reversal described in paper Sections 3.2\u20133.3 and Figure 2. FITS.projection is a single complex affine layer with a learned bias shared across channels, consistent with Section 3.3; the paper does not explicitly resolve whether a bias is required. The source has no separate decomposition, which the described pipeline does not require. Population variance, stabilization, FFT amplitude compensation, bin rounding and PyTorch's default initialization are implementation assumptions: the supplied paper does not specify their exact choices.",
+              "score": 4
+            },
+            "data_and_preprocessing": {
+              "rationale": "common.py load_data preserves the protocol's feature order and fits per-channel population standardization on training rows only. Windows constructs chronological stride-one windows whose targets remain within each split while allowing prior context. The supplied paper describes forecasting datasets in Section 4.2 and Appendix B; the frozen protocol determines the specific split and preprocessing controls.",
+              "score": 4
+            },
+            "experimental_integrity": {
+              "rationale": "predict.py predict loads the selected model and exports standardized forecasts for every stride-one held-out window in chronological order, with the requested horizon and feature order. train.py accesses test windows only after validation selection. Section 4.2 requires validation-based hyperparameter selection, and the trusted evaluator is responsible for recomputing held-out MSE and MAE. Full training and replay verification remain pending, as expected at readiness review.",
+              "score": 4
+            },
+            "training_and_selection": {
+              "rationale": "train.py main applies the frozen Adam, learning rate, batching, shuffle, epoch limit and patience controls, and selects the globally lowest forecast validation MSE across checkpoints. Its nontrivial daily-harmonic cutoff grid implements the validation-based cutoff search required by paper Section 4.2; the exact grid is a documented assumption because the paper does not prescribe one for this protocol. The fixed lookback and single seed follow the frozen controls. Searching forecast-only and joint supervision is consistent with the alternatives examined in Sections 3.2 and 4.1 and Table 4.",
+              "score": 4
+            }
+          }
+        }
+      },
+      "repair_attempts": 0,
+      "status": "complete",
+      "validation_history": [
+        {
+          "approved": true,
+          "deterministic": true,
+          "feedback": [],
+          "semantic": {
+            "approved": true,
+            "feedback": [],
+            "rubric": {
+              "architecture": {
+                "rationale": "models.py FITS.forward implements the reversible instance normalization, rFFT, positive-frequency low-pass filtering, complex interpolation, zero padding, irFFT and normalization reversal described in paper Sections 3.2\u20133.3 and Figure 2. FITS.projection is a single complex affine layer with a learned bias shared across channels, consistent with Section 3.3; the paper does not explicitly resolve whether a bias is required. The source has no separate decomposition, which the described pipeline does not require. Population variance, stabilization, FFT amplitude compensation, bin rounding and PyTorch's default initialization are implementation assumptions: the supplied paper does not specify their exact choices.",
+                "score": 4
+              },
+              "data_and_preprocessing": {
+                "rationale": "common.py load_data preserves the protocol's feature order and fits per-channel population standardization on training rows only. Windows constructs chronological stride-one windows whose targets remain within each split while allowing prior context. The supplied paper describes forecasting datasets in Section 4.2 and Appendix B; the frozen protocol determines the specific split and preprocessing controls.",
+                "score": 4
+              },
+              "experimental_integrity": {
+                "rationale": "predict.py predict loads the selected model and exports standardized forecasts for every stride-one held-out window in chronological order, with the requested horizon and feature order. train.py accesses test windows only after validation selection. Section 4.2 requires validation-based hyperparameter selection, and the trusted evaluator is responsible for recomputing held-out MSE and MAE. Full training and replay verification remain pending, as expected at readiness review.",
+                "score": 4
+              },
+              "training_and_selection": {
+                "rationale": "train.py main applies the frozen Adam, learning rate, batching, shuffle, epoch limit and patience controls, and selects the globally lowest forecast validation MSE across checkpoints. Its nontrivial daily-harmonic cutoff grid implements the validation-based cutoff search required by paper Section 4.2; the exact grid is a documented assumption because the paper does not prescribe one for this protocol. The fixed lookback and single seed follow the frozen controls. Searching forecast-only and joint supervision is consistent with the alternatives examined in Sections 3.2 and 4.1 and Table 4.",
+                "score": 4
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "status": "partial"
+}

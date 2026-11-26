@@ -1,0 +1,68 @@
+{
+  "models": [
+    {
+      "model": "Linear",
+      "metrics": {
+        "mse": {
+          "author": 0.3858072190669203,
+          "generated": 0.37838228058123624,
+          "difference": -0.007424938485684041,
+          "relative_gap": -0.01924520361138226,
+          "absolute_relative_gap": 0.01924520361138226,
+          "within_tolerance": true
+        },
+        "mae": {
+          "author": 0.4083132951740442,
+          "generated": 0.40194978636972956,
+          "difference": -0.006363508804314633,
+          "relative_gap": -0.015584867991139444,
+          "absolute_relative_gap": 0.015584867991139444,
+          "within_tolerance": true
+        }
+      }
+    },
+    {
+      "model": "NLinear",
+      "metrics": {
+        "mse": {
+          "author": 0.3786296057806866,
+          "generated": 0.38120723722271466,
+          "difference": 0.00257763144202805,
+          "relative_gap": 0.006807791579618552,
+          "absolute_relative_gap": 0.006807791579618552,
+          "within_tolerance": true
+        },
+        "mae": {
+          "author": 0.3984570802923309,
+          "generated": 0.40178956491786516,
+          "difference": 0.00333248462553426,
+          "relative_gap": 0.00836347197818485,
+          "absolute_relative_gap": 0.00836347197818485,
+          "within_tolerance": true
+        }
+      }
+    },
+    {
+      "model": "DLinear",
+      "metrics": {
+        "mse": {
+          "author": 0.38167453667960777,
+          "generated": 0.3831710518416973,
+          "difference": 0.00149651516208954,
+          "relative_gap": 0.003920919574851733,
+          "absolute_relative_gap": 0.003920919574851733,
+          "within_tolerance": true
+        },
+        "mae": {
+          "author": 0.4060282304182159,
+          "generated": 0.407813979346719,
+          "difference": 0.0017857489285030836,
+          "relative_gap": 0.00439809056297325,
+          "absolute_relative_gap": 0.00439809056297325,
+          "within_tolerance": true
+        }
+      }
+    }
+  ],
+  "outcome": "numerical_match"
+}

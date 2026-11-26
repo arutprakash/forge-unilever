@@ -176,7 +176,8 @@ def file_inventory(root):
     return result
 
 
-def run_stage(stage, directory, inputs, repo, model, timeout, prefix, login_volume):
+def run_stage(stage, directory, inputs, repo, model, timeout, prefix, login_volume,
+              prompt_text=None, defer_evaluation=False):
     directory.mkdir()
     workspace = directory / ('generated-code' if stage == 'paper-only' else 'workspace')
     workspace.mkdir()
@@ -192,7 +193,8 @@ def run_stage(stage, directory, inputs, repo, model, timeout, prefix, login_volu
               'author_repo_visible': stage == 'author', 'shared_host_history': False}
     controller_audit = audit / 'controller'
     controller_audit.mkdir()
-    (audit / 'prompt.md').write_text(prompt(stage))
+    stage_prompt = prompt_text if prompt_text is not None else prompt(stage)
+    (audit / 'prompt.md').write_text(stage_prompt)
     started = time.monotonic()
     docker.journal.emit('stage_started', stage=stage, prompt_sha256=digest(audit / 'prompt.md'))
     try:
@@ -235,7 +237,7 @@ def run_stage(stage, directory, inputs, repo, model, timeout, prefix, login_volu
         docker.run(['docker', 'exec', worker, 'python', '-c', probe], log=audit / 'isolation-probe.log')
         save(audit / 'policy.json', policy)
         print(f'{stage}: fresh Codex session started; transcript {audit / "codex.jsonl"}', flush=True)
-        docker.run(controller_command(driver, network, ipc, proxy, login_volume, model, controller_audit), input_text=prompt(stage),
+        docker.run(controller_command(driver, network, ipc, proxy, login_volume, model, controller_audit), input_text=stage_prompt,
                    log=audit / 'codex.jsonl', timeout=timeout)
         driver_info = docker.inspect(driver, 'controller-inspect.json')
         driver_mounts = {m['Destination'] for m in driver_info['Mounts'] if m['Type'] in ('bind', 'volume')}
@@ -256,6 +258,41 @@ def run_stage(stage, directory, inputs, repo, model, timeout, prefix, login_volu
                                 elapsed_seconds=time.monotonic()-started)
             return protocol
         safe_file(workspace, 'implementation.md')
+        if defer_evaluation:
+            save(audit / 'artifacts.json', file_inventory(workspace))
+            policy.update(status='implemented', elapsed_seconds=time.monotonic()-started,
+                          llm_usage=usage(audit / 'codex.jsonl'))
+            save(audit / 'policy.json', policy)
+            docker.journal.emit('stage_finished', stage=stage, status='implemented')
+            return str(directory)
+        metrics = evaluate_stage(stage, directory, inputs, prefix)
+        save(audit / 'artifacts.json', file_inventory(workspace))
+        policy.update(status='evaluated', replay_verified=True, elapsed_seconds=time.monotonic()-started,
+                      llm_usage=usage(audit / 'codex.jsonl'))
+        save(audit / 'policy.json', policy)
+        docker.journal.emit('stage_finished', **policy)
+        return metrics
+    except BaseException as exc:
+        policy.update(status='failed', error=str(exc), elapsed_seconds=time.monotonic()-started)
+        save(audit / 'policy.json', policy)
+        docker.journal.emit('stage_failed', **policy)
+        raise
+    finally:
+        docker.run(['docker', 'logs', proxy], log=audit / 'egress.log', check=False)
+        docker.run(['docker', 'logs', worker], log=audit / 'worker.log', check=False)
+        for name in (driver, evaluator, worker, proxy):
+            docker.run(['docker', 'rm', '-f', name], check=False)
+        docker.run(['docker', 'network', 'rm', network], check=False)
+        docker.run(['docker', 'volume', 'rm', ipc], check=False)
+
+
+def evaluate_stage(stage, directory, inputs, prefix):
+    """Trusted inference replay and evaluation, shared by legacy and graph paths."""
+    workspace = directory / ('generated-code' if stage == 'paper-only' else 'workspace')
+    results, audit = directory / 'results', directory / 'audit/evaluation-service'
+    docker = Docker(audit)
+    evaluator = prefix + '-evaluator'
+    try:
         snapshot = directory / 'replay-source'
         replay_root = directory / 'replay'
         replay_output = replay_root / 'output'
@@ -276,24 +313,9 @@ def run_stage(stage, directory, inputs, repo, model, timeout, prefix, login_volu
         command += [IMAGES['runtime'], 'python', '/opt/pipeline/evaluate.py', '--original', '/original']
         docker.run(command, log=audit / 'evaluation.log')
         docker.inspect(evaluator, 'evaluator-inspect.json')
-        save(audit / 'artifacts.json', file_inventory(workspace))
-        policy.update(status='evaluated', replay_verified=True, elapsed_seconds=time.monotonic()-started,
-                      llm_usage=usage(audit / 'codex.jsonl'))
-        save(audit / 'policy.json', policy)
-        docker.journal.emit('stage_finished', **policy)
         return json.loads((results / 'metrics.json').read_text())
-    except BaseException as exc:
-        policy.update(status='failed', error=str(exc), elapsed_seconds=time.monotonic()-started)
-        save(audit / 'policy.json', policy)
-        docker.journal.emit('stage_failed', **policy)
-        raise
     finally:
-        docker.run(['docker', 'logs', proxy], log=audit / 'egress.log', check=False)
-        docker.run(['docker', 'logs', worker], log=audit / 'worker.log', check=False)
-        for name in (driver, evaluator, worker, proxy):
-            docker.run(['docker', 'rm', '-f', name], check=False)
-        docker.run(['docker', 'network', 'rm', network], check=False)
-        docker.run(['docker', 'volume', 'rm', ipc], check=False)
+        docker.run(['docker', 'rm', '-f', evaluator], check=False)
 
 
 def safe_file(root, relative):
@@ -381,7 +403,36 @@ def write_report(run_root, config, author, generated, stages):
     return report
 
 
+def fetch_author(config, repo, docker):
+    """Fetch the pinned author ref in a separate networked container."""
+    repo.mkdir()
+    clone_name = 'forge-fetch-' + uuid.uuid4().hex[:12]
+    fetch_script = ('import subprocess,sys; u,r=sys.argv[1:]; '
+                    'subprocess.run(["git","config","--global","--add","safe.directory","/repo"],check=True); '
+                    'subprocess.run(["git","init","/repo"],check=True,stdout=sys.stderr); '
+                    'subprocess.run(["git","-C","/repo","remote","add","origin",u],check=True); '
+                    'subprocess.run(["git","-C","/repo","fetch","--depth","1","origin",r],check=True,stdout=sys.stderr); '
+                    'subprocess.run(["git","-C","/repo","checkout","--detach","FETCH_HEAD"],check=True,stdout=sys.stderr); '
+                    'print(subprocess.check_output(["git","-C","/repo","rev-parse","HEAD"],text=True).strip())')
+    try:
+        command = hardened(clone_name, 'bridge') + mount(repo, '/repo')
+        command += ['-e', 'GIT_TERMINAL_PROMPT=0', '-e', 'GIT_CONFIG_GLOBAL=/tmp/forge-gitconfig',
+                    IMAGES['runtime'], 'python', '-c', fetch_script,
+                    config['author']['url'], config['author']['ref']]
+        result = docker.run(command, timeout=600)
+        commit = result.stdout.strip()
+        if not re.fullmatch(r'[0-9a-f]{40}', commit):
+            raise ValueError('No valid author commit SHA')
+        docker.journal.emit('author_fetched', commit=commit)
+        return commit
+    finally:
+        docker.run(['docker', 'rm', '-f', clone_name], check=False)
+
+
 def run_experiment(config, model, run_id=None, build_first=False):
+    if config.get('orchestrator') == 'langgraph':
+        from orchestration.runner import validate_options
+        validate_options(config)
     configure_images(config)
     run_id = run_id or datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:6]
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,80}', run_id):
@@ -395,6 +446,7 @@ def run_experiment(config, model, run_id=None, build_first=False):
                 'config': config, 'pipeline_sources': file_inventory(BASE / 'docker'),
                 'orchestrator_sha256': digest(__file__), 'prompts': file_inventory(BASE / 'prompts')}
     manifest['host_sources'] = {p.name: digest(p) for p in sorted(BASE.glob('*.py'))}
+    manifest['orchestration_sources'] = file_inventory(BASE / 'orchestration')
     save(run_root / 'manifest.json', manifest)
     save(run_root / 'benchmark-policy.json', config['benchmark_policy'])
     docker.journal.emit('run_started', run_id=run_id, benchmark_policy_sha256=digest(run_root / 'benchmark-policy.json'))
@@ -432,6 +484,16 @@ def run_experiment(config, model, run_id=None, build_first=False):
         docker.run(hardened(login_volume+'-bootstrap') + ['--rm'] + mount(auth_path().resolve(), '/run/login.json', True)
                    + mount(login_volume, '/login', volume=True) + [IMAGES['runtime'], 'python', '-c', bootstrap])
         prefix = 'forge-' + uuid.uuid4().hex[:12]
+        if config.get('orchestrator') == 'langgraph':
+            from orchestration.runner import run_graph
+            result = run_graph(config, run_root, inputs, model, login_volume, docker, manifest)
+            manifest['status'] = 'partial' if result.get('failure') else 'complete'
+            manifest['stages'] = result['stages']
+            manifest['benchmark_outcome'] = (result.get('evaluation', {}).get('comparison') or {}).get('outcome', 'execution_failure')
+            if result.get('failure'):
+                raise RuntimeError('LangGraph pipeline failed: ' + result['failure']['reason'])
+            print(f'Completed: {run_root / "GRAPH-RESULTS.md"}', flush=True)
+            return run_root
         if config.get('protocol') is None:
             docker.journal.emit('protocol_design_started')
             config['protocol'] = run_stage('design', run_root / 'protocol-design', inputs, None, model,
@@ -446,31 +508,13 @@ def run_experiment(config, model, run_id=None, build_first=False):
         author = run_root / 'author'
         author.mkdir()
         repo = author / 'repo'
-        repo.mkdir()
-        clone_name = prefix+'-fetch'
-        fetch_script = ('import subprocess,sys; u,r=sys.argv[1:]; '
-                        'subprocess.run(["git","config","--global","--add","safe.directory","/repo"],check=True); '
-                        'subprocess.run(["git","init","/repo"],check=True,stdout=sys.stderr); '
-                        'subprocess.run(["git","-C","/repo","remote","add","origin",u],check=True); '
-                        'subprocess.run(["git","-C","/repo","fetch","--depth","1","origin",r],check=True,stdout=sys.stderr); '
-                        'subprocess.run(["git","-C","/repo","checkout","--detach","FETCH_HEAD"],check=True,stdout=sys.stderr); '
-                        'print(subprocess.check_output(["git","-C","/repo","rev-parse","HEAD"],text=True).strip())')
         fetched_ok = False
         try:
-            command = hardened(clone_name, 'bridge') + mount(repo, '/repo')
-            command += ['-e', 'GIT_TERMINAL_PROMPT=0', '-e', 'GIT_CONFIG_GLOBAL=/tmp/forge-gitconfig', IMAGES['runtime'], 'python', '-c', fetch_script,
-                        config['author']['url'], config['author']['ref']]
-            result = docker.run(command, timeout=600)
-            manifest['author_commit'] = result.stdout.strip()
-            if not re.fullmatch(r'[0-9a-f]{40}', manifest['author_commit']):
-                raise ValueError('No valid author commit SHA')
+            manifest['author_commit'] = fetch_author(config, repo, docker)
             fetched_ok = True
-            docker.journal.emit('author_fetched', commit=manifest['author_commit'])
         except Exception as exc:
             stages['author'] = {'status': 'fetch_error', 'error': str(exc)}
             docker.journal.emit('author_fetch_failed', error=str(exc))
-        finally:
-            docker.run(['docker', 'rm', '-f', clone_name], check=False)
         for stage, directory, repository, suffix in (
                 ('author', author / 'run', repo, '-a'),
                 ('paper-only', run_root / 'paper-only', None, '-g')):
@@ -501,6 +545,12 @@ def run_experiment(config, model, run_id=None, build_first=False):
         manifest['error'] = str(exc)
         (audit / 'failure.log').write_text(traceback.format_exc())
         docker.journal.emit('run_failed', error=str(exc), status=manifest['status'])
+        if config.get('orchestrator') == 'langgraph' and not (run_root / 'graph-report.json').exists():
+            from orchestration.reporting import make_report, write_report as write_graph_report
+            write_graph_report(run_root, make_report({
+                'paper_id': config['experiment'],
+                'agent': config.get('agent_backend', 'codex') + ':' + (model or 'default'),
+                'failure': {'stage': 'setup', 'category': 'infrastructure', 'reason': str(exc)}}))
         if not (run_root / 'benchmark.json').exists():
             for stage in ('author', 'paper-only'):
                 stages.setdefault(stage, {'status': 'not_started', 'error': 'Earlier infrastructure or protocol-design failure'})
@@ -521,6 +571,13 @@ def run_experiment(config, model, run_id=None, build_first=False):
 
 
 def plan(config):
+    if config.get('orchestrator') == 'langgraph':
+        return {'experiment': config['experiment'], 'orchestrator': 'langgraph',
+                'stages': ['planning', 'reference', 'reproduction', 'evaluation', 'alignment', 'report'],
+                'worker_network': 'none', 'paper_only_author_mount': False,
+                'planning_repairs': config.get('planning_repairs', 2),
+                'execution_repairs': config.get('execution_repairs', 2),
+                'stage_timeout_seconds': config['stage_timeout_seconds']}
     return {'experiment': config['experiment'], 'config': config,
             'protocol_design': config.get('protocol') is None,
             'stages': ['optional PDF-only protocol design', 'author fetch', 'author train + isolated inference replay',
@@ -542,6 +599,10 @@ def main():
     parser.add_argument('--experiment')
     parser.add_argument('--model', help='Codex model available to your existing ChatGPT login')
     parser.add_argument('--run-id')
+    parser.add_argument('--orchestrator', choices=['legacy', 'langgraph'], default='legacy')
+    parser.add_argument('--planning-repairs', type=int, default=2)
+    parser.add_argument('--execution-repairs', type=int, default=2)
+    parser.add_argument('--agent-backend', default='codex', help='Registered graph coding worker backend')
     parser.add_argument('--build', action='store_true', help='Rebuild images even if already available')
     parser.add_argument('--run-dir', type=Path, help='Run to verify')
     parser.add_argument('--evaluation-dir', type=Path, help='Completed evaluation to include in an export')
@@ -584,6 +645,11 @@ def main():
             parser.error('--paper, --dataset, and --author-repo are required')
         config = from_inputs(args.paper, args.dataset, args.author_repo, args.protocol,
                              args.output_root, args.experiment, args.author_ref)
+    if args.orchestrator == 'langgraph':
+        from orchestration.runner import validate_options
+        config.update(orchestrator='langgraph', planning_repairs=args.planning_repairs,
+                      execution_repairs=args.execution_repairs, agent_backend=args.agent_backend)
+        validate_options(config)
     if args.command == 'plan':
         print(json.dumps(plan(config), indent=2))
     elif args.command == 'build':

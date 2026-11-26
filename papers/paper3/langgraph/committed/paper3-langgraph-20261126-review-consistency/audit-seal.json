@@ -1,0 +1,24 @@
+{
+  "files": {
+    "README.md": "19f4c4e0748a1bfbda9850a17d48b827434d351bb989d5bd1eda76dbb07e7ac2",
+    "generated-code/README.md": "2c2679f9d31b378ca69d3ab7bfc90a7b32d4c74d7d88a2da3142038be3768a9f",
+    "generated-code/common.py": "0380e56e1c75d188e0a52c167f146d80e0b39bf950655dd53cdeb2c942530895",
+    "generated-code/implementation.md": "18294eb43ea39973e85f5114d86ea26dbfab272ba42880b365d83bbb646240bc",
+    "generated-code/predict.py": "e83a8c52910a26d6ae16926b3fdbb6d71428cd7d4c2b4d7641be52a1de9f0709",
+    "generated-code/replay.json": "8a349ff3f01bb7125eeb1c82d81eae7aca41d08e13c219a2b48526f6baa0fda9",
+    "generated-code/train.py": "5da4f1eb1fb184e5b602f9ca842775a77d34c14212122dcfe4f9093b930ba472",
+    "generated-code/training-results.json": "ca101be514dc3c3a1c814f45cc493a4c9430d3429657bbde850957f4ee796164",
+    "generated-code/training.json": "ed2d3cf5c1dabee36c6bcf860b3a2145c7e2a76aa35eaf22a6ecefaa687732ce",
+    "protocol.json": "c5035d6c66890bbbf65259810ec73cdc464de6f02bf5c33624ade164e3ea0eb6",
+    "provenance.json": "ffdb149638e4c4bf35ef12ca902060156d157b983b824ca8d6d37979abd2381a",
+    "results/GRAPH-RESULTS.md": "eac60fa39aae79bedf739b0c7cceb7e7c344624d72ce2b50674ce867905871ac",
+    "results/RESULTS.md": "a44133bef7f54ea615471a4fbc00ec8a0017028ecc1527e8f2c1c9a426cac98f",
+    "results/author-metrics.json": "beeacf68717059f757e0c9f66bcc9a79daff784e4f9e9b5a21a3d0d3e13d4bf3",
+    "results/benchmark-policy.json": "a39a77f492a6b7374e5d0961f7a64a63a23e20ea9d42c9a115adb1b304680e5e",
+    "results/benchmark.json": "e7e9c65516856a647530274761b7e2ff102f0c739ce2d86b8ead4f8c98a583f5",
+    "results/comparison.json": "6caf436d201a00cb1eea4aea02f68ec5ac3994d3f5776053bd4b1bafbba27bdc",
+    "results/generated-metrics.json": "e0cfb7c3a1f624244658fac5757874522b8c48322381b6de2f7dcfa116454682",
+    "results/graph-report.json": "9345e97d4f116c25b99497e6c76208d0ad3a84f563078944154069885425352e"
+  },
+  "note": "Local hash seal; archive its hash externally to detect replacement of the entire seal."
+}

@@ -1,0 +1,781 @@
+{
+  "agent_id": "codex:default",
+  "artifacts": {
+    "reference": "/Users/adelaiderow/forge-unilever/papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency/graph-attempts/reference/attempt-2",
+    "reproduction": "/Users/adelaiderow/forge-unilever/papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency/graph-attempts/reproduction/attempt-0"
+  },
+  "execution_details": {
+    "planning_usage": [
+      {
+        "models": [],
+        "tokens": {
+          "cache_write_input_tokens": 0,
+          "cached_input_tokens": 113792,
+          "input_tokens": 136695,
+          "output_tokens": 2091,
+          "reasoning_output_tokens": 254
+        },
+        "turns": 1,
+        "usd": null,
+        "usd_note": "Subscription cost is not inferred from token counts."
+      }
+    ],
+    "reference_modifications": [
+      {
+        "category": "experimental_validity",
+        "patch": "author.patch",
+        "path": "model.py",
+        "reason": "Replace positive-penalty Ridge with unregularized SVD-based LinearRegression and use the paper's population standard deviation without added epsilon in both fitting and prediction."
+      },
+      {
+        "category": "experimental_validity",
+        "patch": "wrapper.patch",
+        "path": "common.py, train.py, predict.py",
+        "reason": "Add protocol-specific data loading, training selection and inference export entrypoints because the author CLI has incompatible split and output handling."
+      }
+    ],
+    "review_usage": {
+      "reviews/forge-review-3692c2795b": {
+        "models": [],
+        "tokens": {
+          "cache_write_input_tokens": 0,
+          "cached_input_tokens": 8448,
+          "input_tokens": 45640,
+          "output_tokens": 811,
+          "reasoning_output_tokens": 253
+        },
+        "turns": 1,
+        "usd": null,
+        "usd_note": "Subscription cost is not inferred from token counts."
+      },
+      "reviews/forge-review-7957887c42": {
+        "models": [],
+        "tokens": {
+          "cache_write_input_tokens": 0,
+          "cached_input_tokens": 8448,
+          "input_tokens": 44281,
+          "output_tokens": 471,
+          "reasoning_output_tokens": 0
+        },
+        "turns": 1,
+        "usd": null,
+        "usd_note": "Subscription cost is not inferred from token counts."
+      },
+      "reviews/forge-review-7ef6ff0ca6": {
+        "models": [],
+        "tokens": {
+          "cache_write_input_tokens": 0,
+          "cached_input_tokens": 8448,
+          "input_tokens": 44400,
+          "output_tokens": 563,
+          "reasoning_output_tokens": 63
+        },
+        "turns": 1,
+        "usd": null,
+        "usd_note": "Subscription cost is not inferred from token counts."
+      },
+      "reviews/forge-review-9e4bcadc39": {
+        "models": [],
+        "tokens": {
+          "cache_write_input_tokens": 0,
+          "cached_input_tokens": 0,
+          "input_tokens": 41194,
+          "output_tokens": 309,
+          "reasoning_output_tokens": 0
+        },
+        "turns": 1,
+        "usd": null,
+        "usd_note": "Subscription cost is not inferred from token counts."
+      },
+      "reviews/forge-review-b196dea869": {
+        "models": [],
+        "tokens": {
+          "cache_write_input_tokens": 0,
+          "cached_input_tokens": 8448,
+          "input_tokens": 45270,
+          "output_tokens": 447,
+          "reasoning_output_tokens": 0
+        },
+        "turns": 1,
+        "usd": null,
+        "usd_note": "Subscription cost is not inferred from token counts."
+      },
+      "reviews/forge-review-b72f63cff6": {
+        "models": [],
+        "tokens": {
+          "cache_write_input_tokens": 0,
+          "cached_input_tokens": 8448,
+          "input_tokens": 46038,
+          "output_tokens": 513,
+          "reasoning_output_tokens": 0
+        },
+        "turns": 1,
+        "usd": null,
+        "usd_note": "Subscription cost is not inferred from token counts."
+      }
+    },
+    "workers": {
+      "reference": [
+        {
+          "artifact": "/Users/adelaiderow/forge-unilever/papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency/graph-attempts/reference/attempt-0",
+          "attempt": 0,
+          "token_usage": {
+            "models": [],
+            "tokens": {
+              "cache_write_input_tokens": 0,
+              "cached_input_tokens": 203648,
+              "input_tokens": 235711,
+              "output_tokens": 5376,
+              "reasoning_output_tokens": 258
+            },
+            "turns": 1,
+            "usd": null,
+            "usd_note": "Subscription cost is not inferred from token counts."
+          }
+        },
+        {
+          "artifact": "/Users/adelaiderow/forge-unilever/papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency/graph-attempts/reference/attempt-1",
+          "attempt": 1,
+          "token_usage": {
+            "models": [],
+            "tokens": {
+              "cache_write_input_tokens": 0,
+              "cached_input_tokens": 207744,
+              "input_tokens": 234815,
+              "output_tokens": 4761,
+              "reasoning_output_tokens": 199
+            },
+            "turns": 1,
+            "usd": null,
+            "usd_note": "Subscription cost is not inferred from token counts."
+          }
+        },
+        {
+          "artifact": "/Users/adelaiderow/forge-unilever/papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency/graph-attempts/reference/attempt-2",
+          "attempt": 2,
+          "token_usage": {
+            "models": [],
+            "tokens": {
+              "cache_write_input_tokens": 0,
+              "cached_input_tokens": 133120,
+              "input_tokens": 171866,
+              "output_tokens": 4177,
+              "reasoning_output_tokens": 126
+            },
+            "turns": 1,
+            "usd": null,
+            "usd_note": "Subscription cost is not inferred from token counts."
+          }
+        }
+      ],
+      "reproduction": [
+        {
+          "artifact": "/Users/adelaiderow/forge-unilever/papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency/graph-attempts/reproduction/attempt-0",
+          "attempt": 0,
+          "token_usage": {
+            "models": [],
+            "tokens": {
+              "cache_write_input_tokens": 0,
+              "cached_input_tokens": 208768,
+              "input_tokens": 243581,
+              "output_tokens": 5037,
+              "reasoning_output_tokens": 318
+            },
+            "turns": 1,
+            "usd": null,
+            "usd_note": "Subscription cost is not inferred from token counts."
+          }
+        }
+      ]
+    }
+  },
+  "failure": null,
+  "metric_differences": {
+    "all_metrics_within_tolerance": true,
+    "copying_assessment": "not automatically established; inspect source and action traces",
+    "execution_rate": 1.0,
+    "method_fidelity": "not automatically established",
+    "models": [
+      {
+        "metrics": {
+          "mae": {
+            "absolute_relative_gap": 1.3902748832343192e-16,
+            "author": 0.3992818391577163,
+            "difference": -5.551115123125783e-17,
+            "generated": 0.39928183915771626,
+            "relative_gap": -1.3902748832343192e-16,
+            "within_tolerance": true
+          },
+          "mse": {
+            "absolute_relative_gap": 5.945984832971773e-16,
+            "author": 0.37343621143085654,
+            "difference": -2.220446049250313e-16,
+            "generated": 0.3734362114308563,
+            "relative_gap": -5.945984832971773e-16,
+            "within_tolerance": true
+          }
+        },
+        "model": "OLS"
+      },
+      {
+        "metrics": {
+          "mae": {
+            "absolute_relative_gap": 0.00015495741764016914,
+            "author": 0.3995227724367052,
+            "difference": 6.190901710523278e-05,
+            "generated": 0.39958468145381043,
+            "relative_gap": 0.00015495741764016914,
+            "within_tolerance": true
+          },
+          "mse": {
+            "absolute_relative_gap": 0.00015140249515031853,
+            "author": 0.373588177988346,
+            "difference": -5.6562182306096886e-05,
+            "generated": 0.3735316158060399,
+            "relative_gap": -0.00015140249515031853,
+            "within_tolerance": true
+          }
+        },
+        "model": "OLS_IN"
+      }
+    ],
+    "outcome": "numerical_match",
+    "policy": {
+      "basis": "Workbook-inspired numerical reproduction; not an official implementation of a published benchmark",
+      "metrics": [
+        "mse",
+        "mae"
+      ],
+      "name": "forge-executed-reference-v1",
+      "reference": "freshly executed and replayed author implementation on the identical protocol and dataset",
+      "relative_tolerance": 0.05,
+      "require_all_models": true,
+      "require_prediction_replay": true,
+      "source": {
+        "cells": [
+          "A10:K10",
+          "A4:K4",
+          "A2:K2",
+          "A9:K9"
+        ],
+        "inspiration": [
+          "AutoReproduce: execution rate and relative performance gap",
+          "RECLAIM: pin targets before execution and trace numbers to runs",
+          "Artisan: distinguish execution failure from numerical mismatch; copying requires review",
+          "AutoExperiment: a 5% comparison band (adopted here as an explicit Forge policy)"
+        ],
+        "sha256": "a4e6b1fbecc74edc8a4b01600811c1144f06b6fb1b4dfc11042afb5198bc01c9",
+        "sheet": "Related benchmarks",
+        "workbook": "Forge_candidate_papers_and_benchmarks.xlsx"
+      }
+    },
+    "published_reference": null,
+    "published_reference_used_for_pass_fail": false,
+    "stages": {
+      "author": {
+        "status": "evaluated"
+      },
+      "paper-only": {
+        "status": "evaluated"
+      }
+    }
+  },
+  "paper_id": "paper3.langgraph",
+  "protocol_id": "f6965c29c14f96e5925bee912a90d32ff93e4e758e9110b24445c708f0f680ca",
+  "qualitative_alignment": {
+    "approved": true,
+    "feedback": [],
+    "rubric": {
+      "architecture": {
+        "rationale": "In common.py, Forecaster.linear is a shared affine mapping with a learned bias, matching the affine model in Section 3.1. For OLS_IN, Forecaster.forward centers and scales each channel context, applies that affine mapping, and reverses the transformation, consistent with Definition 3.4 and the standard-deviation-scaled bias in Section 3.3. train.py fits centered inputs and a scale feature, consistent with Appendix D.2.1. The paper specifies channel-independent predictions but does not clearly resolve whether OLS parameters are shared across channels; train.py pools channel-window observations and Forecaster shares one mapping, a documented assumption rather than an explicit contradiction. The paper leaves epsilon unspecified, so 1e-5 is also an assumption. DLinear decomposition and initialization are not applicable to the requested closed-form models.",
+        "score": 4
+      },
+      "data_and_preprocessing": {
+        "rationale": "common.py load_data uses the specified feature order and training-only per-channel population statistics. windows and the split boundaries in train.py and predict.py keep targets within their assigned splits, use prior context, retain partial batches, and enumerate test windows at stride one.",
+        "score": 4
+      },
+      "experimental_integrity": {
+        "rationale": "The supplied source constructs test predictions after selecting each model's sole fitted checkpoint and computes standardized MSE and MAE. The implementation documentation's statement that full training had not yet occurred describes an earlier state; the review request states that training and trusted evaluation have since occurred. Numerical results and complete execution logs are outside this source review.",
+        "score": 4
+      },
+      "training_and_selection": {
+        "rationale": "train.py uses SciPy's SVD least-squares solver for both models, consistent with Appendix E and the frozen OLS optimizer control. Each model has one closed-form candidate, evaluated on validation and selected before its test predictions; epoch, patience, shuffle, and learning-rate controls do not change that solution. The smoke-only SGD step does not affect the fitted models.",
+        "score": 4
+      }
+    }
+  },
+  "reference_metrics": {
+    "dataset_sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066",
+    "mean": [
+      7.961981978163236,
+      2.023683556943975,
+      5.104565709917394,
+      0.7313427737846997,
+      2.7812358125320578,
+      0.8039234625320553,
+      17.096409371050566
+    ],
+    "prediction_shape": [
+      2786,
+      96,
+      7
+    ],
+    "protocol_sha256": "4e54e0150db9980e19aaa817ef3299ac7b84de0ebfb00397db7af0d2e8f6e03e",
+    "replay_verified": true,
+    "results": [
+      {
+        "forecast_elements": 1872192,
+        "mae": 0.3992818391577163,
+        "model": "OLS",
+        "mse": 0.37343621143085654,
+        "predictions_sha256": "7a85b6e12a7f1ab7c6542d9a833bd62bdbf412c3ceefb8a0592ca183e3a8294b"
+      },
+      {
+        "forecast_elements": 1872192,
+        "mae": 0.3995227724367052,
+        "model": "OLS_IN",
+        "mse": 0.373588177988346,
+        "predictions_sha256": "4742a762bf8226bcfde9314c2c29f5afc73cfa63ad46a6422260c9acb01f6edb"
+      }
+    ],
+    "scale": [
+      5.8113994514287075,
+      2.0971306441559476,
+      5.512174755984924,
+      1.92799201758903,
+      1.0281133486618497,
+      0.6159797797608322,
+      9.22061993629618
+    ],
+    "test_target_start_rows": [
+      11426,
+      14211
+    ],
+    "units": "standardized"
+  },
+  "reproduction_metrics": {
+    "dataset_sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066",
+    "mean": [
+      7.961981978163236,
+      2.023683556943975,
+      5.104565709917394,
+      0.7313427737846997,
+      2.7812358125320578,
+      0.8039234625320553,
+      17.096409371050566
+    ],
+    "prediction_shape": [
+      2786,
+      96,
+      7
+    ],
+    "protocol_sha256": "4e54e0150db9980e19aaa817ef3299ac7b84de0ebfb00397db7af0d2e8f6e03e",
+    "replay_verified": true,
+    "results": [
+      {
+        "forecast_elements": 1872192,
+        "mae": 0.39928183915771626,
+        "model": "OLS",
+        "mse": 0.3734362114308563,
+        "predictions_sha256": "becb72f33d1ef66113ac230c745256b3fdfd342fdc51884f8648fb94464e988b"
+      },
+      {
+        "forecast_elements": 1872192,
+        "mae": 0.39958468145381043,
+        "model": "OLS_IN",
+        "mse": 0.3735316158060399,
+        "predictions_sha256": "82d5bbb06ff7f8494830483df4151bf1d7bf2e6ea931e1c8ecf843702a9e0fc0"
+      }
+    ],
+    "scale": [
+      5.8113994514287075,
+      2.0971306441559476,
+      5.512174755984924,
+      1.92799201758903,
+      1.0281133486618497,
+      0.6159797797608322,
+      9.22061993629618
+    ],
+    "test_target_start_rows": [
+      11426,
+      14211
+    ],
+    "units": "standardized"
+  },
+  "resource_usage": null,
+  "resource_usage_note": "Not measured by the host orchestrator.",
+  "review_consistency": {
+    "approval_changed": false,
+    "rubric_changes": {},
+    "status": "consistent"
+  },
+  "schema_version": 1,
+  "stages": {
+    "alignment": {
+      "elapsed_seconds": 14.92528600001242,
+      "status": "complete"
+    },
+    "evaluation": {
+      "elapsed_seconds": 58.64378008298809,
+      "status": "complete"
+    },
+    "planning": {
+      "assistance": {
+        "feedback_items": 0,
+        "feedback_rounds": 0
+      },
+      "attempts": 1,
+      "elapsed_seconds": 75.04359608399682,
+      "final_validation": {
+        "approved": true,
+        "deterministic": true,
+        "semantic": {
+          "approved": true,
+          "feedback": [
+            "Specify that OLS and OLS_IN use their respective paper-defined closed-form least-squares objectives, with training windows only; optimizer, epoch, shuffle, and checkpoint controls do not govern a deterministic OLS fit.",
+            "Define window boundaries so validation and test targets stay within their respective splits while their contexts may use preceding observations. Use context statistics only for instance normalization.",
+            "State whether the channel-independent regressions are fitted separately per channel or shared across channels, and apply the same convention to both models."
+          ],
+          "rubric": {
+            "architecture": {
+              "rationale": "The proposed OLS and OLS_IN models correspond to model classes analyzed in the paper. Architecture details are supplied by the paper rather than the neutral control schema.",
+              "score": 4
+            },
+            "data_and_preprocessing": {
+              "rationale": "The seven hourly features, chronological split boundaries, training-only per-channel standardization, lookback, and horizon form a coherent forecasting design consistent with the supported task. Window boundary handling should be stated explicitly.",
+              "score": 4
+            },
+            "experimental_integrity": {
+              "rationale": "Stride-one evaluation over all test windows, standardized error metrics, and reserving test evaluation until after selection support a relevant comparison. The protocol is a proposed design; execution has not been assessed.",
+              "score": 4
+            },
+            "training_and_selection": {
+              "rationale": "Closed-form least squares is appropriate for both proposed models. The listed epoch, optimizer, and checkpoint controls are not operative for a deterministic fit and should be clarified to prevent an ambiguous selection procedure.",
+              "score": 3
+            }
+          }
+        }
+      },
+      "first_validation": {
+        "approved": true,
+        "deterministic": true,
+        "semantic": {
+          "approved": true,
+          "feedback": [
+            "Specify that OLS and OLS_IN use their respective paper-defined closed-form least-squares objectives, with training windows only; optimizer, epoch, shuffle, and checkpoint controls do not govern a deterministic OLS fit.",
+            "Define window boundaries so validation and test targets stay within their respective splits while their contexts may use preceding observations. Use context statistics only for instance normalization.",
+            "State whether the channel-independent regressions are fitted separately per channel or shared across channels, and apply the same convention to both models."
+          ],
+          "rubric": {
+            "architecture": {
+              "rationale": "The proposed OLS and OLS_IN models correspond to model classes analyzed in the paper. Architecture details are supplied by the paper rather than the neutral control schema.",
+              "score": 4
+            },
+            "data_and_preprocessing": {
+              "rationale": "The seven hourly features, chronological split boundaries, training-only per-channel standardization, lookback, and horizon form a coherent forecasting design consistent with the supported task. Window boundary handling should be stated explicitly.",
+              "score": 4
+            },
+            "experimental_integrity": {
+              "rationale": "Stride-one evaluation over all test windows, standardized error metrics, and reserving test evaluation until after selection support a relevant comparison. The protocol is a proposed design; execution has not been assessed.",
+              "score": 4
+            },
+            "training_and_selection": {
+              "rationale": "Closed-form least squares is appropriate for both proposed models. The listed epoch, optimizer, and checkpoint controls are not operative for a deterministic fit and should be clarified to prevent an ambiguous selection procedure.",
+              "score": 3
+            }
+          }
+        }
+      },
+      "repair_attempts": 0,
+      "status": "complete",
+      "validation_history": [
+        {
+          "approved": true,
+          "deterministic": true,
+          "semantic": {
+            "approved": true,
+            "feedback": [
+              "Specify that OLS and OLS_IN use their respective paper-defined closed-form least-squares objectives, with training windows only; optimizer, epoch, shuffle, and checkpoint controls do not govern a deterministic OLS fit.",
+              "Define window boundaries so validation and test targets stay within their respective splits while their contexts may use preceding observations. Use context statistics only for instance normalization.",
+              "State whether the channel-independent regressions are fitted separately per channel or shared across channels, and apply the same convention to both models."
+            ],
+            "rubric": {
+              "architecture": {
+                "rationale": "The proposed OLS and OLS_IN models correspond to model classes analyzed in the paper. Architecture details are supplied by the paper rather than the neutral control schema.",
+                "score": 4
+              },
+              "data_and_preprocessing": {
+                "rationale": "The seven hourly features, chronological split boundaries, training-only per-channel standardization, lookback, and horizon form a coherent forecasting design consistent with the supported task. Window boundary handling should be stated explicitly.",
+                "score": 4
+              },
+              "experimental_integrity": {
+                "rationale": "Stride-one evaluation over all test windows, standardized error metrics, and reserving test evaluation until after selection support a relevant comparison. The protocol is a proposed design; execution has not been assessed.",
+                "score": 4
+              },
+              "training_and_selection": {
+                "rationale": "Closed-form least squares is appropriate for both proposed models. The listed epoch, optimizer, and checkpoint controls are not operative for a deterministic fit and should be clarified to prevent an ambiguous selection procedure.",
+                "score": 3
+              }
+            }
+          }
+        }
+      ]
+    },
+    "reference": {
+      "assistance": {
+        "feedback_items": 2,
+        "feedback_rounds": 2
+      },
+      "attempts": 3,
+      "elapsed_seconds": 436.3987661249703,
+      "final_validation": {
+        "approved": true,
+        "deterministic": true,
+        "feedback": [],
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "rationale": "model.py OLS uses an affine LinearRegression with a learned intercept for OLS, consistent with Section 3.1 and Appendix D.2. For OLS_IN, fit_ols_solutions and predict center by the context mean, append the population standard deviation, fit without an intercept, and restore the mean, matching the augmented-feature construction in Appendix D.2.1. The standard-deviation coefficient provides the learned bias term. Both models share weights across channels without mixing channels; the paper does not unambiguously specify sharing for these experiments, and this documented assumption is consistent with Section 3.1 and Appendix F.2. A closed-form SVD fit does not require learned-parameter initialization or decomposition. The zero-epsilon choice follows the appendix's standard-deviation feature; Definition 3.4 includes epsilon, so exact handling is an acknowledged paper ambiguity.",
+              "score": 4
+            },
+            "data_and_preprocessing": {
+              "rationale": "common.py load selects the frozen feature order and standardizes each channel using only training rows and population standard deviation. model.py OLS.fit_ols_solutions forms every complete training window; common.py windows includes preceding context while keeping validation and test targets within their respective boundaries. The implementation preserves the supplied row order and exports standardized predictions.",
+              "score": 4
+            },
+            "experimental_integrity": {
+              "rationale": "train.py completes both validation selections before calling predict.py for held-out export. predict.py reloads the selected model, constructs all stride-one test windows, and predict_batches retains the final partial batch and returns predictions in window, horizon, feature order. Full-training checkpoints and trusted evaluation results are appropriately pending at this readiness stage.",
+              "score": 4
+            },
+            "training_and_selection": {
+              "rationale": "train.py fits one unregularized sklearn LinearRegression candidate per requested model on training data and computes validation MSE before saving it. With one closed-form candidate per model, selection is trivial; gradient epochs, learning rate, shuffle and patience do not apply to the frozen OLS optimizer. This is consistent with the SVD-based closed-form procedure in Section 5.1 and Appendix E.",
+              "score": 4
+            }
+          }
+        }
+      },
+      "first_validation": {
+        "approved": false,
+        "deterministic": true,
+        "feedback": [
+          "Fit both OLS variants with unregularized least squares using an SVD-based solver, as specified in paper Section 5.2 and Appendix D.2. The current positive Ridge penalty changes the fitting objective."
+        ],
+        "semantic": {
+          "approved": false,
+          "feedback": [
+            "Fit both OLS variants with unregularized least squares using an SVD-based solver, as specified in paper Section 5.2 and Appendix D.2. The current positive Ridge penalty changes the fitting objective."
+          ],
+          "rubric": {
+            "architecture": {
+              "rationale": "In model.py, OLS.fit_ols_solutions fits an intercept for OLS and uses centered contexts, centered targets, and an appended context-scale feature without a separate intercept for OLS_IN; OLS.predict restores the context mean. This follows the model classes in paper Section 4 and Appendix D.2.1, including the learned scale-coupled bias. The shared regression is channel-independent at prediction time, consistent with Section 3.1, although the paper does not explicitly settle sharing for this dataset. The epsilon placement is a documented numerical assumption; Appendix D.2.1 does not specify it. Decomposition and learned-layer initialization do not apply to these closed-form models.",
+              "score": 3
+            },
+            "data_and_preprocessing": {
+              "rationale": "common.py data preserves the protocol feature order and standardizes using training-row population statistics. model.py creates training windows wholly within the training partition; common.py batches creates stride-one validation and test windows with targets inside their respective partitions and preceding context. The source does not reorder the validated rows.",
+              "score": 4
+            },
+            "experimental_integrity": {
+              "rationale": "train.py saves each single candidate after validation and before reading the test partition. predict.py reconstructs standardized inputs from the supplied dataset and exports predictions in ascending stride-one window order with shape windows by horizon by features. The checkpoint removes the stored training dataset. Full training and trusted replay evidence are appropriately deferred at this readiness stage.",
+              "score": 4
+            },
+            "training_and_selection": {
+              "rationale": "train.py passes alpha=0.00001 to model.py OLS, whose Ridge solver applies a positive penalty to both variants. Paper Section 5.2 explicitly describes unregularized OLS, and Appendices D.2 and E specify least squares using an SVD solver. The claimed small numerical effect does not make the objectives identical. A single closed-form candidate makes epoch-based selection and iterative optimizer controls inapplicable; validation is computed before test access.",
+              "score": 1
+            }
+          }
+        }
+      },
+      "repair_attempts": 2,
+      "status": "complete",
+      "validation_history": [
+        {
+          "approved": false,
+          "deterministic": true,
+          "feedback": [
+            "Fit both OLS variants with unregularized least squares using an SVD-based solver, as specified in paper Section 5.2 and Appendix D.2. The current positive Ridge penalty changes the fitting objective."
+          ],
+          "semantic": {
+            "approved": false,
+            "feedback": [
+              "Fit both OLS variants with unregularized least squares using an SVD-based solver, as specified in paper Section 5.2 and Appendix D.2. The current positive Ridge penalty changes the fitting objective."
+            ],
+            "rubric": {
+              "architecture": {
+                "rationale": "In model.py, OLS.fit_ols_solutions fits an intercept for OLS and uses centered contexts, centered targets, and an appended context-scale feature without a separate intercept for OLS_IN; OLS.predict restores the context mean. This follows the model classes in paper Section 4 and Appendix D.2.1, including the learned scale-coupled bias. The shared regression is channel-independent at prediction time, consistent with Section 3.1, although the paper does not explicitly settle sharing for this dataset. The epsilon placement is a documented numerical assumption; Appendix D.2.1 does not specify it. Decomposition and learned-layer initialization do not apply to these closed-form models.",
+                "score": 3
+              },
+              "data_and_preprocessing": {
+                "rationale": "common.py data preserves the protocol feature order and standardizes using training-row population statistics. model.py creates training windows wholly within the training partition; common.py batches creates stride-one validation and test windows with targets inside their respective partitions and preceding context. The source does not reorder the validated rows.",
+                "score": 4
+              },
+              "experimental_integrity": {
+                "rationale": "train.py saves each single candidate after validation and before reading the test partition. predict.py reconstructs standardized inputs from the supplied dataset and exports predictions in ascending stride-one window order with shape windows by horizon by features. The checkpoint removes the stored training dataset. Full training and trusted replay evidence are appropriately deferred at this readiness stage.",
+                "score": 4
+              },
+              "training_and_selection": {
+                "rationale": "train.py passes alpha=0.00001 to model.py OLS, whose Ridge solver applies a positive penalty to both variants. Paper Section 5.2 explicitly describes unregularized OLS, and Appendices D.2 and E specify least squares using an SVD solver. The claimed small numerical effect does not make the objectives identical. A single closed-form candidate makes epoch-based selection and iterative optimizer controls inapplicable; validation is computed before test access.",
+                "score": 1
+              }
+            }
+          }
+        },
+        {
+          "approved": false,
+          "deterministic": true,
+          "feedback": [
+            "Align the OLS_IN standard-deviation feature and its numerical stabilization with the paper\u2019s stated normalization and augmented-regression formulation, consistently during fitting and prediction. Document the chosen epsilon."
+          ],
+          "semantic": {
+            "approved": false,
+            "feedback": [
+              "Align the OLS_IN standard-deviation feature and its numerical stabilization with the paper\u2019s stated normalization and augmented-regression formulation, consistently during fitting and prediction. Document the chosen epsilon."
+            ],
+            "rubric": {
+              "architecture": {
+                "rationale": "In model.py, OLS.fit_ols_solutions and OLS.predict implement plain affine OLS with a learned intercept, and OLS_IN with centered contexts, a learned standard-deviation coefficient, and no independent intercept, consistent with Section 3.3 and Appendix D.2.1 in broad structure. However, both methods use sqrt(variance + 1e-5) as the augmented feature. Definition 3.4 specifies standard deviation plus epsilon, while Appendix D.2.1 specifies a standard-deviation feature; the source therefore changes that feature and its behavior for low-variance contexts. The paper does not specify epsilon or explicitly settle channel sharing for this experiment; the documented shared-channel assumption in train.py is plausible, rather than an established contradiction. DLinear decomposition, FITS initialization, and their learned biases are not applicable to the two frozen OLS variants.",
+                "score": 2
+              },
+              "data_and_preprocessing": {
+                "rationale": "common.py load preserves the frozen feature order and uses training-only per-channel means and population standard deviations. Its windows function preserves chronological order and constructs stride-one windows with targets inside each split and preceding context, consistent with the frozen controls and the dataset treatment described in Appendix E. Timestamp validation was performed by Forge under the stated protocol.",
+                "score": 4
+              },
+              "experimental_integrity": {
+                "rationale": "train.py completes selection before generating test predictions, and common.py predictions and predict.py declare ordered, standardized, finite forecasts for all stride-one test windows, including partial batches. The smoke-only SGD step affects a separate Torch layer and does not alter the full OLS fit. Full training, trained-checkpoint replay, and trusted evaluation remain pending, as permitted for this readiness review.",
+                "score": 4
+              },
+              "training_and_selection": {
+                "rationale": "train.py fits each requested variant once on training data using unregularized LinearRegression, evaluates the sole candidate on validation MSE, and saves it before test export. This is consistent with the SVD-based OLS procedure in Section 5.2 and Appendix D.2. The frozen optimizer is OLS, so iterative epoch, learning-rate, shuffle, and patience settings do not describe additional updates to this closed-form fit.",
+                "score": 4
+              }
+            }
+          }
+        },
+        {
+          "approved": true,
+          "deterministic": true,
+          "feedback": [],
+          "semantic": {
+            "approved": true,
+            "feedback": [],
+            "rubric": {
+              "architecture": {
+                "rationale": "model.py OLS uses an affine LinearRegression with a learned intercept for OLS, consistent with Section 3.1 and Appendix D.2. For OLS_IN, fit_ols_solutions and predict center by the context mean, append the population standard deviation, fit without an intercept, and restore the mean, matching the augmented-feature construction in Appendix D.2.1. The standard-deviation coefficient provides the learned bias term. Both models share weights across channels without mixing channels; the paper does not unambiguously specify sharing for these experiments, and this documented assumption is consistent with Section 3.1 and Appendix F.2. A closed-form SVD fit does not require learned-parameter initialization or decomposition. The zero-epsilon choice follows the appendix's standard-deviation feature; Definition 3.4 includes epsilon, so exact handling is an acknowledged paper ambiguity.",
+                "score": 4
+              },
+              "data_and_preprocessing": {
+                "rationale": "common.py load selects the frozen feature order and standardizes each channel using only training rows and population standard deviation. model.py OLS.fit_ols_solutions forms every complete training window; common.py windows includes preceding context while keeping validation and test targets within their respective boundaries. The implementation preserves the supplied row order and exports standardized predictions.",
+                "score": 4
+              },
+              "experimental_integrity": {
+                "rationale": "train.py completes both validation selections before calling predict.py for held-out export. predict.py reloads the selected model, constructs all stride-one test windows, and predict_batches retains the final partial batch and returns predictions in window, horizon, feature order. Full-training checkpoints and trusted evaluation results are appropriately pending at this readiness stage.",
+                "score": 4
+              },
+              "training_and_selection": {
+                "rationale": "train.py fits one unregularized sklearn LinearRegression candidate per requested model on training data and computes validation MSE before saving it. With one closed-form candidate per model, selection is trivial; gradient epochs, learning rate, shuffle and patience do not apply to the frozen OLS optimizer. This is consistent with the SVD-based closed-form procedure in Section 5.1 and Appendix E.",
+                "score": 4
+              }
+            }
+          }
+        }
+      ]
+    },
+    "report": {
+      "status": "complete"
+    },
+    "reproduction": {
+      "assistance": {
+        "feedback_items": 0,
+        "feedback_rounds": 0
+      },
+      "attempts": 1,
+      "elapsed_seconds": 147.08615812496282,
+      "final_validation": {
+        "approved": true,
+        "deterministic": true,
+        "feedback": [],
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "rationale": "common.py:Forecaster implements a shared per-channel affine map with a learned bias, consistent with the channel-independent formulation in Section 3.1. For OLS_IN it applies context mean and population standard deviation normalization and reverses the transformation, consistent with Definition 3.4 and Appendix D.2.1. train.py fits the centered inputs and standard-deviation feature by SVD and copies both weights and bias into the model; initialization therefore does not determine the fitted coefficients. The paper does not clearly specify whether OLS parameters are shared across channels, so pooled sharing is a documented assumption rather than an explicit contradiction. The epsilon value is also an assumption because the paper specifies a small constant without fixing its value. Decomposition is not required for the requested OLS models.",
+              "score": 4
+            },
+            "data_and_preprocessing": {
+              "rationale": "common.py:load_data selects features in protocol order and standardizes them using training-only per-channel means and population standard deviations. common.py:windows preserves chronological order and constructs stride-one windows with targets within the requested split, retaining partial batches. Validation and test contexts may use preceding observations while their targets remain in their respective splits. Forge has already validated timestamps and the underlying data.",
+              "score": 4
+            },
+            "experimental_integrity": {
+              "rationale": "predict.py reloads the selected model and training statistics, then exports finite standardized predictions for every stride-one held-out window in chronological order. The declared replay does not refit on test data. Full training and trusted replay evaluation remain future execution steps, which is consistent with this readiness review.",
+              "score": 4
+            },
+            "training_and_selection": {
+              "rationale": "train.py fits one closed-form least-squares solution per model using an SVD solver, consistent with Appendix D.2 and the protocol's OLS optimizer. Its OLS_IN design minimizes forecast error in standardized data units as described in Appendix D.2.1. Each sole candidate is evaluated on validation and selected before that model's test predictions; epoch-based controls do not create additional candidates for an exact OLS fit. The smoke-only SGD step does not feed into the full fit.",
+              "score": 4
+            }
+          }
+        }
+      },
+      "first_validation": {
+        "approved": true,
+        "deterministic": true,
+        "feedback": [],
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "rationale": "common.py:Forecaster implements a shared per-channel affine map with a learned bias, consistent with the channel-independent formulation in Section 3.1. For OLS_IN it applies context mean and population standard deviation normalization and reverses the transformation, consistent with Definition 3.4 and Appendix D.2.1. train.py fits the centered inputs and standard-deviation feature by SVD and copies both weights and bias into the model; initialization therefore does not determine the fitted coefficients. The paper does not clearly specify whether OLS parameters are shared across channels, so pooled sharing is a documented assumption rather than an explicit contradiction. The epsilon value is also an assumption because the paper specifies a small constant without fixing its value. Decomposition is not required for the requested OLS models.",
+              "score": 4
+            },
+            "data_and_preprocessing": {
+              "rationale": "common.py:load_data selects features in protocol order and standardizes them using training-only per-channel means and population standard deviations. common.py:windows preserves chronological order and constructs stride-one windows with targets within the requested split, retaining partial batches. Validation and test contexts may use preceding observations while their targets remain in their respective splits. Forge has already validated timestamps and the underlying data.",
+              "score": 4
+            },
+            "experimental_integrity": {
+              "rationale": "predict.py reloads the selected model and training statistics, then exports finite standardized predictions for every stride-one held-out window in chronological order. The declared replay does not refit on test data. Full training and trusted replay evaluation remain future execution steps, which is consistent with this readiness review.",
+              "score": 4
+            },
+            "training_and_selection": {
+              "rationale": "train.py fits one closed-form least-squares solution per model using an SVD solver, consistent with Appendix D.2 and the protocol's OLS optimizer. Its OLS_IN design minimizes forecast error in standardized data units as described in Appendix D.2.1. Each sole candidate is evaluated on validation and selected before that model's test predictions; epoch-based controls do not create additional candidates for an exact OLS fit. The smoke-only SGD step does not feed into the full fit.",
+              "score": 4
+            }
+          }
+        }
+      },
+      "repair_attempts": 0,
+      "status": "complete",
+      "validation_history": [
+        {
+          "approved": true,
+          "deterministic": true,
+          "feedback": [],
+          "semantic": {
+            "approved": true,
+            "feedback": [],
+            "rubric": {
+              "architecture": {
+                "rationale": "common.py:Forecaster implements a shared per-channel affine map with a learned bias, consistent with the channel-independent formulation in Section 3.1. For OLS_IN it applies context mean and population standard deviation normalization and reverses the transformation, consistent with Definition 3.4 and Appendix D.2.1. train.py fits the centered inputs and standard-deviation feature by SVD and copies both weights and bias into the model; initialization therefore does not determine the fitted coefficients. The paper does not clearly specify whether OLS parameters are shared across channels, so pooled sharing is a documented assumption rather than an explicit contradiction. The epsilon value is also an assumption because the paper specifies a small constant without fixing its value. Decomposition is not required for the requested OLS models.",
+                "score": 4
+              },
+              "data_and_preprocessing": {
+                "rationale": "common.py:load_data selects features in protocol order and standardizes them using training-only per-channel means and population standard deviations. common.py:windows preserves chronological order and constructs stride-one windows with targets within the requested split, retaining partial batches. Validation and test contexts may use preceding observations while their targets remain in their respective splits. Forge has already validated timestamps and the underlying data.",
+                "score": 4
+              },
+              "experimental_integrity": {
+                "rationale": "predict.py reloads the selected model and training statistics, then exports finite standardized predictions for every stride-one held-out window in chronological order. The declared replay does not refit on test data. Full training and trusted replay evaluation remain future execution steps, which is consistent with this readiness review.",
+                "score": 4
+              },
+              "training_and_selection": {
+                "rationale": "train.py fits one closed-form least-squares solution per model using an SVD solver, consistent with Appendix D.2 and the protocol's OLS optimizer. Its OLS_IN design minimizes forecast error in standardized data units as described in Appendix D.2.1. Each sole candidate is evaluated on validation and selected before that model's test predictions; epoch-based controls do not create additional candidates for an exact OLS fit. The smoke-only SGD step does not feed into the full fit.",
+                "score": 4
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "status": "complete"
+}

@@ -1,0 +1,25 @@
+{
+  "files": {
+    "README.md": "fa6a35a88a4d4ba97e966090390965dbbf78f0d99f916a3d5419c2a0af9e5eb8",
+    "generated-code/README.md": "29b18e36a81926d4a3ced0d0f29592fcf019875d5310dc5ccce80f9947ce4a01",
+    "generated-code/data.py": "9dca38b34d1c89aac28da9c44d29e2801a090d7bbe70c22aa7f18e9bb312aa67",
+    "generated-code/implementation.md": "6a2445c8f800a7ae1c04f3cfbf2e95103c49d20fc486c0cb473e78dd6d2dce55",
+    "generated-code/models.py": "7c499cab575df74edbac64be45f16905d46c6cc71a6620d567efac753d26a972",
+    "generated-code/predict.py": "208f0ef4e8ecd0b37df1f52ff22a5b3e7bd521ab357992127cbbfb45b857539c",
+    "generated-code/replay.json": "3c4cd71dc439d037e88aca2ab80a128c9077b5d1a5632a235714512ad2300575",
+    "generated-code/train.py": "5ec0dc7ede7b4ffef39e2c37dfd3da6e5c70a8277640e9c24f6571d839efe9e1",
+    "generated-code/training-results.json": "8aa050504574f3f1543f37401be283262d635463d7f7b14946e8e2a13e2b2455",
+    "generated-code/training.json": "ed2d3cf5c1dabee36c6bcf860b3a2145c7e2a76aa35eaf22a6ecefaa687732ce",
+    "protocol.json": "5f7686fdf239bed7936d44e3fbb7ba7de1540f2be6d34ba96b3ac78ce9e95ac3",
+    "provenance.json": "e787c39c45d1e89c8b0c013ee9996f0959664ba726c8d993aebdf6635b1a06d8",
+    "results/GRAPH-RESULTS.md": "0a4ca4d01fa9b140aff9f1bedfa56197ea8c87dddcdeace62dcfe07699996b81",
+    "results/RESULTS.md": "aee5e30f57906896f834363e2eb8ee61fc25ded5499d4502fc27e60c49d07e6c",
+    "results/author-metrics.json": "f54f0578b60fef7b563d825bfcc7429ea654d288debe19566990d52cc04fe96a",
+    "results/benchmark-policy.json": "a39a77f492a6b7374e5d0961f7a64a63a23e20ea9d42c9a115adb1b304680e5e",
+    "results/benchmark.json": "27328b7c870488fcb2805e65b67b52f9a5c05603f22d976e99ddb1c03ef1e84d",
+    "results/comparison.json": "44d4d32bcd285529a690f442dc6bd23a342ae0308dea731dbe52f18c781e9dd5",
+    "results/generated-metrics.json": "95fce6df3f43147d6aa348f5deaff8279b085ea11df71570d3b9c64c1196d62f",
+    "results/graph-report.json": "412abe8d043b05285f72677600fde813149c34c53494b24d024cb4c69088654d"
+  },
+  "note": "Local hash seal; archive its hash externally to detect replacement of the entire seal."
+}
