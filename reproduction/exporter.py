@@ -18,7 +18,10 @@ def export_run(run_dir, evaluation_dir=None):
     if evaluation:
         evaluation_seal = verify_run(evaluation)
         suite = json.loads((evaluation/'suite-results.json').read_text())
-        if suite['status'] != 'complete' or Path(suite['source_run']).resolve() != run or suite['source_seal'] != verified:
+        # Archives can be relocated when paper folders are reorganized. Bind
+        # evaluations to the exact verified content seal and run ID, allowing
+        # the recorded absolute parent path to remain unchanged for auditing.
+        if suite['status'] != 'complete' or Path(suite['source_run']).name != run.name or suite['source_seal'] != verified:
             raise ValueError('Evaluation must be complete and match this exact sealed run')
     parent = run.parent.parent/'committed'
     parent.mkdir(parents=True, exist_ok=True)

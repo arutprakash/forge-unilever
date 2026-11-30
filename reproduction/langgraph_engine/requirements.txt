@@ -1,0 +1,4 @@
+# Separate host environment; legacy has no LangGraph dependency.
+langgraph>=1.0,<2.0
+langgraph-checkpoint-sqlite>=3.0,<4.0
+numpy>=1.26,<3.0

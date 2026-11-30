@@ -54,20 +54,20 @@ For the recovered paper 4 protocol:
 
 ### Recovery artifacts and command
 
-The [corrected protocol](papers/paper4/paper4.1/protocol.json) preserves the
+The [corrected protocol](papers/point-forecasting/paper4/paper4.1/protocol.json) preserves the
 original design choices, changing only the schedule representation. Its
-[rationale](papers/paper4/paper4.1/protocol.md) records the source failed run and
+[rationale](papers/point-forecasting/paper4/paper4.1/protocol.md) records the source failed run and
 the recovery. The original failed run and its audit seal were not modified.
 
 From the repository root:
 
 ```bash
 python3 forge.py run \
-  --paper papers/paper4/paper4.pdf \
+  --paper papers/point-forecasting/paper4/paper4.pdf \
   --dataset datasets/ETTh1.csv \
   --author-repo https://github.com/hqh0728/TimeBase.git \
   --experiment paper4.1 \
-  --protocol papers/paper4/paper4.1/protocol.json \
+  --protocol papers/point-forecasting/paper4/paper4.1/protocol.json \
   --benchmark-suite autoreproduce
 ```
 
