@@ -8,11 +8,40 @@ protocol. The pipeline retains code, checkpoints, results, and audit logs.
 The current runtime supports regularly sampled numeric time-series forecasting
 CSVs. See the [pipeline documentation](reproduction/README.md) for full details.
 
+Browse the [30-paper catalog](papers/README.md) for each paper's PDF, author
+GitHub link, existing experiment artifacts, and command for the current runtime.
+Task-specific limitations and planning-only entries are marked explicitly.
+
 See the [pipeline fix log](FIXES.md) for traced failures, root causes, fixes,
 validation evidence, and recovery commands. The first entry records the paper 4
 learning-rate schedule fix.
 
 ## Architecture
+
+The diagram below describes the **default legacy Python/Docker implementation**.
+An optional [LangGraph implementation](reproduction/langgraph_engine/README.md)
+is selected with `--engine langgraph`; `--engine legacy` preserves the original
+workflow and remains the default. The new engine is written but has not been run
+or tested. No training or evaluation was started while adding it.
+
+See the [LangGraph multi-agent architecture](ARCHITECTURE.md) for the
+paper reproduction and system-improvement graphs, task adapters, verifier loops,
+test isolation, frozen rubric, review gates, and explicit
+implementation scope and remaining validation gaps.
+
+Example engine switch (replace the model with one available to your login):
+
+```bash
+python3 forge.py plan --engine langgraph \
+  --paper papers/point-forecasting/paper1/paper1.pdf \
+  --dataset datasets/ETTh1.csv \
+  --author-repo https://github.com/cure-lab/LTSF-Linear \
+  --experiment paper1.4 \
+  --model YOUR_CODEX_MODEL
+```
+
+`plan` does not run agents or training. Follow the separate engine documentation
+to install its optional dependencies; change to `run` only when ready to execute.
 
 ```mermaid
 flowchart TB
@@ -98,7 +127,7 @@ file-backed Codex ChatGPT login. Missing Docker images build automatically.
 python3 forge.py preflight
 
 python3 forge.py run \
-  --paper papers/paper5/paper5.pdf \
+  --paper papers/point-forecasting/paper5/paper5.pdf \
   --dataset datasets/ETTh1.csv \
   --author-repo https://github.com/MAZiqing/FEDformer \
   --experiment paper5.1 \
@@ -132,7 +161,7 @@ execution attempt; failed attempts are retained. Check `manifest.json` and
 `RESULTS.md` for its completion status and benchmark outcome.
 
 ```text
-papers/paper2/paper2.1/
+papers/point-forecasting/paper2/paper2.1/
 ├── runs/<run-id>/
 │   ├── inputs/                       # PDF, CSV, frozen protocol
 │   ├── author/repo/                  # Pinned author checkout

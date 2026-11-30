@@ -56,6 +56,20 @@ class ExportTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 export_run(run)
 
+    def test_relocated_run_matches_original_evaluation_seal(self):
+        with tempfile.TemporaryDirectory() as base:
+            run = self.fixture(base)
+            evaluation = Path(base)/'evaluation'; evaluation.mkdir()
+            value = {'status':'complete','source_run':'/old/location/runs/test',
+                     'source_seal':verify_run(run)}
+            (evaluation/'suite-results.json').write_text(json.dumps(value))
+            for name in ('RESULTS.md','execution.json','points.txt','high.txt','low.txt','mixed.txt'):
+                (evaluation/name).write_text('{}')
+            seal_run(evaluation)
+            target = export_run(run,evaluation)
+            verify_run(target)
+            self.assertTrue((target/'benchmark/suite-results.json').exists())
+
 
 if __name__ == '__main__':
     unittest.main()

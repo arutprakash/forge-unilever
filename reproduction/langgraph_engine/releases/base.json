@@ -1,0 +1,6 @@
+{
+  "version": "langgraph-base-v1",
+  "planner_checks": ["Trace assumptions and method settings to paper evidence.", "Declare missing assets and unsupported metrics explicitly."],
+  "implementation_checks": ["Implement equations, bias, initialization and normalization as specified.", "Keep test observations and reference feedback out of development."],
+  "review_checks": ["Require source locations and executable evidence for each frozen criterion.", "Treat missing evidence as inconclusive; numerical agreement is not proof of fidelity."]
+}

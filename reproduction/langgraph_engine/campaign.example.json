@@ -1,0 +1,27 @@
+{
+  "purpose": "development",
+  "development_runs": [
+    {"path": "../../papers/point-forecasting/paper1/paper1.4/runs/REPLACE_WITH_LG_DEVELOPMENT_RUN", "family": "linear"}
+  ],
+  "validation_cases": [
+    {
+      "paper": "../../papers/point-forecasting/paper9/paper9.pdf",
+      "dataset": "../../datasets/ETTh1.csv",
+      "author_repo": "https://github.com/lss-1138/SegRNN",
+      "family": "recurrent"
+    }
+  ],
+  "baseline_release": "releases/base.json",
+  "budgets": {
+    "repairs": 2,
+    "tool_calls": 40,
+    "agent_seconds": 900,
+    "training_seconds": 7200,
+    "inference_seconds": 7200,
+    "window_seconds": 60
+  },
+  "proposal_attempts": 2,
+  "minimum_gap_improvement": 0.01,
+  "maximum_time_ratio": 1.2,
+  "output_root": "../improvement-runs"
+}

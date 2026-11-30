@@ -6,3 +6,9 @@ paper1/results/**/*.pth
 paper1/results/**/*.npy
 **/runs/
 **/evaluations/
+paper-dump
+
+# LangGraph checkpoint databases live outside immutable run archives.
+**/graph-state/
+/.venv-langgraph/
+/reproduction/improvement-runs/

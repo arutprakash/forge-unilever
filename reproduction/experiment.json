@@ -1,6 +1,6 @@
 {
   "experiment": "paper1.2",
-  "paper": "../papers/paper1/paper1.pdf",
+  "paper": "../papers/point-forecasting/paper1/paper1.pdf",
   "dataset": "../datasets/ETTh1.csv",
   "author": {
     "url": "https://github.com/cure-lab/LTSF-Linear.git",
