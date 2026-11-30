@@ -19,7 +19,7 @@ paper sections and dataset inspection in /workspace/protocol.md:
  "timestamp_column":"date", "interval_seconds":3600,
  "split":{"train_end":1000,"validation_end":1500,"test_end":2000},
  "standardization":"per-channel training mean and population standard deviation",
- "seed":42,
+ "seed":42, "seeds":[42,43,44],
  "training":{"optimizer":"Adam","learning_rate":0.001,"batch_size":64,
    "max_epochs":50,"patience":5,"schedule":"constant",
    "checkpoint_selection":"lowest validation MSE","training_shuffle":true,"drop_last":false},

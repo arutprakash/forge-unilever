@@ -170,6 +170,7 @@ class DockerAdapterTests(unittest.TestCase):
         manifest = {}
         docker = pipeline.Docker(self.root / 'audit')
         config['protocol'] = self.protocol
+        (self.inputs / 'paper.pdf').write_bytes(b'fixture')
         (self.inputs / 'dataset.csv').write_bytes((pipeline.BASE.parent / 'datasets/ETTh1.csv').read_bytes())
         backend = DockerBackend(config, self.root, self.inputs, 'model', 'login', docker, manifest, Budgets())
         calls = []
@@ -208,16 +209,23 @@ class DockerAdapterTests(unittest.TestCase):
 
         def evaluate(stage, artifact, inputs, prefix):
             mode = 'reference' if stage == 'author' else 'reproduction'
-            return self.backend.evaluate(mode, artifact, self.protocol)
+            metrics = self.backend.evaluate(mode, artifact, self.protocol)
+            metrics['protocol_sha256'] = pipeline.digest(inputs / 'protocol.json')
+            return metrics
 
-        with patch.object(pipeline, 'run_stage', side_effect=stage), \
+        def training(stage, artifact, inputs, argv, timeout):
+            worker = backend.workers['reference' if stage == 'author' else 'reproduction']
+            command(worker, artifact, argv, 'training')
+
+        with patch.object(pipeline, 'training_command', side_effect=training), \
+             patch.object(pipeline, 'run_stage', side_effect=stage), \
              patch.object(pipeline, 'fetch_author', side_effect=fetch), \
              patch.object(pipeline, 'evaluate_stage', side_effect=evaluate), \
              patch.object(DockerWorker, 'command', command), \
              patch.object(backend, 'review_text', return_value=approved()):
             state = build_graph(backend).invoke(initial_state())
         self.assertEqual(state['report']['status'], 'complete', state.get('failure'))
-        self.assertEqual(calls, ['author', 'paper-only', 'train-reference', 'train-reproduction'])
+        self.assertEqual(calls, ['author', 'paper-only'] + ['train-reference'] * 3 + ['train-reproduction'] * 3)
         self.assertEqual(manifest['author_commit'], 'a' * 40)
         self.assertEqual(state['report']['execution_details']['reference_modifications'], [])
 

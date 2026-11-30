@@ -15,6 +15,18 @@ to apply and log these rates; the metric evaluator does not independently prove
 training-schedule adherence. Other schedules and prose descriptions are rejected
 with a schedule-specific error. Existing constant protocols remain supported.
 
+## Repeated-seed evaluation
+
+New runs train both author and generated implementations three times with the
+same seeds (42, 43, 44 by default), in separate workspaces. The final
+comparison uses arithmetic means of independently replayed MSE/MAE values.
+Protocols may specify `seeds` as three distinct nonnegative uint32 values, with
+`seed` equal to the first. Without `seeds`, the host uses `seed` through
+`seed + 2`. Each run receives its active value in `protocol["seed"]`. Per-seed
+metrics are retained in stage `results/metrics.json` and exported reports; full
+artifacts live under `seed-runs/seed-N` in the original run archive. A failed seed
+fails the stage rather than averaging a subset. Historical exports are unchanged.
+
 ## Git-trackable exports
 
 Successful `run` and `benchmark` commands automatically create immutable curated
@@ -104,7 +116,7 @@ Unsupported tasks fail explicitly. To fix the protocol yourself, use
 `--protocol PATH.json`; the preset's `protocol` object is an example schema.
 
 The initial preset uses train/validation/test row boundaries 8640/11520/14400,
-seed 42, Adam LR 0.001, batch 64, at most 50 epochs, patience 5, and all 2,785
+seeds 42–44, Adam LR 0.001, batch 64, at most 50 epochs, patience 5, and all 2,785
 test windows. These are shared experimental controls, not a claim to recover
 the original paper's full training recipe. Different architectural interpretations
 can remain; both implementation reports must document them.

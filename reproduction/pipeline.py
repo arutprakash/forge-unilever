@@ -8,6 +8,7 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -20,7 +21,7 @@ import traceback
 
 from audit import Journal, sha256, seal_run, verify_run
 from configuration import load_config, from_inputs, validate_protocol, validate_dataset
-from benchmark import score, usage
+from benchmark import score, usage, average_runs
 
 BASE = Path(__file__).resolve().parent
 IMAGES = {name: f'forge-{name}:1' for name in ('runtime', 'controller', 'proxy')}
@@ -194,6 +195,8 @@ def run_stage(stage, directory, inputs, repo, model, timeout, prefix, login_volu
     controller_audit = audit / 'controller'
     controller_audit.mkdir()
     stage_prompt = prompt_text if prompt_text is not None else prompt(stage)
+    if prompt_text is None and stage != 'design':
+        stage_prompt += (BASE / 'prompts/training.md').read_text()
     (audit / 'prompt.md').write_text(stage_prompt)
     started = time.monotonic()
     docker.journal.emit('stage_started', stage=stage, prompt_sha256=digest(audit / 'prompt.md'))
@@ -265,7 +268,8 @@ def run_stage(stage, directory, inputs, repo, model, timeout, prefix, login_volu
             save(audit / 'policy.json', policy)
             docker.journal.emit('stage_finished', stage=stage, status='implemented')
             return str(directory)
-        metrics = evaluate_stage(stage, directory, inputs, prefix)
+        train_repetitions(stage, directory, inputs, timeout)
+        metrics = evaluate_repetitions(stage, directory, inputs)
         save(audit / 'artifacts.json', file_inventory(workspace))
         policy.update(status='evaluated', replay_verified=True, elapsed_seconds=time.monotonic()-started,
                       llm_usage=usage(audit / 'codex.jsonl'))
@@ -284,6 +288,76 @@ def run_stage(stage, directory, inputs, repo, model, timeout, prefix, login_volu
             docker.run(['docker', 'rm', '-f', name], check=False)
         docker.run(['docker', 'network', 'rm', network], check=False)
         docker.run(['docker', 'volume', 'rm', ipc], check=False)
+
+
+def training_command(stage, directory, inputs, command, timeout):
+    """Run a declared training entrypoint offline, without controller or repo access."""
+    if (not isinstance(command, list) or len(command) < 2 or
+            command[0] not in ('python', 'python3') or
+            not all(isinstance(x, str) and len(x) <= 10000 and '\x00' not in x for x in command)):
+        raise ValueError('Expected a bounded Python training argv array')
+    workspace = directory / ('generated-code' if stage == 'paper-only' else 'workspace')
+    docker = Docker(directory / 'audit/training')
+    name = 'forge-training-' + uuid.uuid4().hex[:12]
+    seed = json.loads((inputs / 'protocol.json').read_text())['seed']
+    try:
+        docker.run(hardened(name) + mount(workspace, '/workspace') + mount(inputs, '/inputs', True)
+                   + ['-e', f'PYTHONHASHSEED={seed}', IMAGES['runtime']] + command,
+                   timeout=timeout, log=docker.audit / 'execution.log')
+        info = docker.inspect(name, 'container.json')
+        mounts = {m['Destination'] for m in info['Mounts'] if m['Type'] in ('bind', 'volume')}
+        if mounts != {'/workspace', '/inputs'} or info['HostConfig']['NetworkMode'] != 'none':
+            raise RuntimeError('Unexpected training container mounts/network')
+    finally:
+        docker.run(['docker', 'rm', '-f', name], check=False)
+
+
+def train_repetitions(stage, directory, inputs, timeout):
+    protocol = json.loads((inputs / 'protocol.json').read_text())
+    workspace_name = 'generated-code' if stage == 'paper-only' else 'workspace'
+    source = directory / workspace_name
+    if source.is_symlink() or any(path.is_symlink() for path in source.rglob('*')):
+        raise ValueError('Symlink training workspace rejected')
+    declaration = json.loads(safe_file(source, 'training.json').read_text())
+    if set(declaration) != {'smoke_argv', 'train_argv'}:
+        raise ValueError('training.json must declare smoke_argv and train_argv')
+    for seed in protocol['seeds']:
+        run = directory / 'seed-runs' / f'seed-{seed}'
+        run.mkdir(parents=True)
+        (run / 'results').mkdir()
+        seeded_inputs = run / 'inputs'
+        seeded_inputs.mkdir()
+        for filename in ('paper.pdf', 'dataset.csv'):
+            shutil.copyfile(inputs / filename, seeded_inputs / filename)
+        active = {**protocol, 'seed': seed}
+        save(seeded_inputs / 'protocol.json', active)
+        shutil.copytree(source, run / workspace_name)
+        record = run / workspace_name / 'training-results.json'
+        record.unlink(missing_ok=True)
+        training_command(stage, run, seeded_inputs, declaration['train_argv'], timeout)
+        result = json.loads(safe_file(run / workspace_name, 'training-results.json').read_text())
+        loss = result.get('final_loss')
+        if type(loss) not in (int, float) or not math.isfinite(loss):
+            raise ValueError(f'Missing/non-finite final_loss for seed {seed}')
+
+
+def evaluate_repetitions(stage, directory, inputs):
+    protocol = json.loads((inputs / 'protocol.json').read_text())
+    runs = []
+    for seed in protocol['seeds']:
+        run = directory / 'seed-runs' / f'seed-{seed}'
+        seeded_inputs = run / 'inputs'
+        expected = {**protocol, 'seed': seed}
+        if json.loads((seeded_inputs / 'protocol.json').read_text()) != expected:
+            raise ValueError('Seed-run protocol changed')
+        metrics = evaluate_stage(stage, run, seeded_inputs, 'forge-' + uuid.uuid4().hex[:12])
+        if metrics['protocol_sha256'] != digest(seeded_inputs / 'protocol.json'):
+            raise ValueError('Seed-run metrics have different protocol hash')
+        runs.append({'seed': seed, 'metrics': metrics})
+    metrics = average_runs(runs, protocol['seeds'], digest(inputs / 'protocol.json'))
+    (directory / 'results').mkdir(exist_ok=True)
+    save(directory / 'results/metrics.json', metrics)
+    return metrics
 
 
 def evaluate_stage(stage, directory, inputs, prefix):
@@ -390,6 +464,9 @@ def write_report(run_root, config, author, generated, stages):
              'Reference: fresh author inference replay; published numbers are context only.', '',
              '| Model | Metric | Author | Generated | Relative gap | Within tolerance |',
              '|---|---|---:|---:|---:|---|']
+    if report.get('seeds'):
+        lines[6:6] = ['Metrics: arithmetic mean of three independently trained runs; seeds ' +
+                      ', '.join(map(str, report['seeds'])) + '. Per-seed metrics are retained in each stage metrics.json.', '']
     for row in report['models']:
         for metric, values in row['metrics'].items():
             gap = values['relative_gap']

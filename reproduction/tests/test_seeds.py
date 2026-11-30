@@ -1,0 +1,156 @@
+"""Shared-seed execution and averaging contracts, without Docker/model calls."""
+import copy
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+from types import SimpleNamespace
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import pipeline as p
+from benchmark import average_runs, score
+from configuration import validate_protocol
+
+
+class SeedTests(unittest.TestCase):
+    def setUp(self):
+        self.protocol = validate_protocol(json.loads((p.BASE / 'experiment.json').read_text())['protocol'])
+        self.seeds = [42, 43, 44]
+        self.policy = json.loads((p.BASE / 'benchmark-policy.json').read_text())
+
+    def runs(self):
+        return [{'seed': seed, 'metrics': {
+            'protocol_sha256': str(seed), 'dataset_sha256': 'data',
+            'prediction_shape': [2, 1, 1], 'replay_verified': True,
+            'results': [{'model': 'M', 'mse': index + 1., 'mae': (index + 1.) / 2}]}}
+            for index, seed in enumerate(self.seeds)]
+
+    def test_defaults_and_custom_shared_seeds(self):
+        self.assertEqual(self.protocol['seeds'], self.seeds)
+        for bad in ([42] * 3, [42, 43], [42, 43, True],
+                    [42, 43, -1], [42, 43, 2**32], [1, 2, 3]):
+            with self.subTest(seeds=bad), self.assertRaisesRegex(ValueError, 'seeds'):
+                validate_protocol({**self.protocol, 'seeds': bad})
+        custom = [9, 2, 18]
+        self.assertEqual(validate_protocol({**self.protocol, 'seed': 9, 'seeds': custom})['seeds'], custom)
+
+    def test_arithmetic_mean_and_complete_pairing(self):
+        runs = self.runs()
+        metrics = average_runs(runs, self.seeds, 'base')
+        self.assertEqual(metrics['results'], [{'model': 'M', 'mse': 2., 'mae': 1.}])
+        self.assertEqual(metrics['per_seed'], runs)
+        stages = {stage: {'status': 'evaluated'} for stage in ('author', 'paper-only')}
+        self.assertEqual(score(metrics, metrics, self.policy, stages)['seeds'], self.seeds)
+        altered = copy.deepcopy(metrics)
+        altered['results'][0]['mse'] = 0
+        with self.assertRaisesRegex(ValueError, 'Aggregate'):
+            score(metrics, altered, self.policy, stages)
+        altered = copy.deepcopy(metrics)
+        altered['seeds'] = self.seeds[::-1]
+        with self.assertRaisesRegex(ValueError, 'same three'):
+            score(metrics, altered, self.policy, stages)
+        altered = copy.deepcopy(metrics)
+        altered['per_seed'][1]['metrics']['protocol_sha256'] = 'other'
+        with self.assertRaisesRegex(ValueError, 'seed-run protocol'):
+            score(metrics, altered, self.policy, stages)
+
+    def test_rejects_missing_unreplayed_or_incompatible_runs(self):
+        with self.assertRaises(ValueError):
+            average_runs(self.runs()[:-1], self.seeds, 'base')
+        for field, value in [('replay_verified', False), ('dataset_sha256', 'other'),
+                             ('prediction_shape', [3, 1, 1])]:
+            runs = self.runs()
+            runs[2]['metrics'][field] = value
+            with self.assertRaises(ValueError):
+                average_runs(runs, self.seeds, 'base')
+        for value in (float('nan'), -1, True):
+            runs = self.runs()
+            runs[0]['metrics']['results'][0]['mse'] = value
+            with self.assertRaises(ValueError):
+                average_runs(runs, self.seeds, 'base')
+
+    def test_both_stages_train_fresh_and_replay_each_seed(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            inputs = root / 'inputs'
+            inputs.mkdir()
+            p.save(inputs / 'protocol.json', self.protocol)
+            for name in ('paper.pdf', 'dataset.csv'):
+                (inputs / name).write_text('fixture')
+            seen = {}
+            outputs = []
+            for stage, workspace_name in [('author', 'workspace'), ('paper-only', 'generated-code')]:
+                directory = root / stage
+                source = directory / workspace_name
+                source.mkdir(parents=True)
+                (source / 'train.py').write_text('fixture')
+                p.save(source / 'training.json', {'smoke_argv': ['python', 'train.py', '--smoke'],
+                                                 'train_argv': ['python', 'train.py']})
+                calls = []
+                def train(stage, run, seeded_inputs, argv, timeout):
+                    active = json.loads((seeded_inputs / 'protocol.json').read_text())
+                    calls.append(active['seed'])
+                    self.assertEqual(active, {**self.protocol, 'seed': active['seed']})
+                    workspace = run / workspace_name
+                    self.assertFalse((workspace / 'best.pt').exists())
+                    (workspace / 'best.pt').write_text(str(active['seed']))
+                    p.save(workspace / 'training-results.json', {'final_loss': .1})
+                with patch.object(p, 'training_command', side_effect=train):
+                    p.train_repetitions(stage, directory, inputs, 60)
+                seen[stage] = calls
+                replayed = []
+                def evaluate(stage, run, seeded_inputs, prefix):
+                    seed = json.loads((seeded_inputs / 'protocol.json').read_text())['seed']
+                    replayed.append(seed)
+                    metrics = copy.deepcopy(self.runs()[self.seeds.index(seed)]['metrics'])
+                    metrics['protocol_sha256'] = p.digest(seeded_inputs / 'protocol.json')
+                    return metrics
+                with patch.object(p, 'evaluate_stage', side_effect=evaluate):
+                    result = p.evaluate_repetitions(stage, directory, inputs)
+                self.assertEqual(replayed, self.seeds)
+                self.assertEqual(result['results'][0]['mse'], 2.)
+                self.assertEqual(json.loads((directory / 'results/metrics.json').read_text()), result)
+                outputs.append(result)
+                self.assertFalse((source / 'best.pt').exists())
+            self.assertEqual(seen, {'author': self.seeds, 'paper-only': self.seeds})
+            self.assertEqual(outputs[0], outputs[1])
+            self.assertEqual(json.loads((inputs / 'protocol.json').read_text()), self.protocol)
+
+    def test_training_failure_stops_without_an_average(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            source = directory / 'generated-code'
+            source.mkdir()
+            inputs = directory / 'inputs'
+            inputs.mkdir()
+            p.save(inputs / 'protocol.json', self.protocol)
+            for name in ('paper.pdf', 'dataset.csv'):
+                (inputs / name).write_text('fixture')
+            p.save(source / 'training.json', {'smoke_argv': ['python', 'train.py', '--smoke'],
+                                             'train_argv': ['python', 'train.py']})
+            with patch.object(p, 'training_command', side_effect=RuntimeError('failed seed')):
+                with self.assertRaisesRegex(RuntimeError, 'failed seed'):
+                    p.train_repetitions('paper-only', directory, inputs, 60)
+            self.assertFalse((directory / 'results/metrics.json').exists())
+
+    def test_training_container_has_active_seed_and_only_neutral_mounts(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            p.save(root / 'protocol.json', {'seed': 45})
+            info = {'HostConfig': {'NetworkMode': 'none'}, 'Mounts': [
+                {'Type': 'bind', 'Destination': '/workspace'}, {'Type': 'bind', 'Destination': '/inputs'}]}
+            with patch.object(p.Docker, 'run', return_value=SimpleNamespace(returncode=0)) as run, \
+                 patch.object(p.Docker, 'inspect', return_value=info):
+                p.training_command('paper-only', root, root, ['python', 'train.py'], 60)
+            command = run.call_args_list[0].args[0]
+            self.assertIn('PYTHONHASHSEED=45', command)
+            mounts = [command[i+1] for i, x in enumerate(command) if x == '--mount']
+            self.assertEqual(len(mounts), 2)
+            self.assertIn('readonly', mounts[1])
+            self.assertEqual(command[command.index('--network') + 1], 'none')
+
+
+if __name__ == '__main__':
+    unittest.main()

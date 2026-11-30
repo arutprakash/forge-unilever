@@ -255,8 +255,8 @@ The full run archives remain ignored; the snapshots have their own audit seals.
   review criteria and accumulated feedback for cold-start repairs. This verifies
   this paper/configuration, not all supported configurations. Automated tests
   use real LangGraph with explicit mock services and Docker transport mocks.
-- CPU-only runtime, one seed per protocol and forecasting MSE/MAE remain the
-  supported experiment scope. Training budgets and seed are shared protocol
+- CPU-only runtime, three shared seeds per protocol and forecasting MSE/MAE remain the
+  supported experiment scope. Training budgets and seeds are shared protocol
   controls; arbitrary agent code's adherence is assessed through smoke checks,
   source reviews, logs and trusted predictions, not formally proven.
 - Smoke and training loss records and reference modification declarations are
@@ -279,3 +279,12 @@ The full run archives remain ignored; the snapshots have their own audit seals.
   compatibility copy; safe file validation still guards evaluated artifacts.
 - Existing offline controller/worker security assumptions still apply. Structured
   LLM reviews improve traceability but do not prove methodological correctness.
+
+Each implementation is trained independently three times using the same ordered
+`seeds` list (default: `seed` through `seed + 2`, normally 42–44). The host
+provides an active `seed` in each run’s protocol and replays each checkpoint.
+Reported MSE/MAE are arithmetic means of the three per-run metrics, never metrics
+of averaged predictions. Full per-seed workspaces, inputs, logs, checkpoints and
+metrics live under `seed-runs/seed-N`; stage `results/metrics.json` retains the
+individual metrics and averages. Any missing/failed repetition fails the stage.
+The initial workspace is the source template, not a trained checkpoint archive.
