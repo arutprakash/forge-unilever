@@ -1,206 +1,440 @@
-# Forge: Paper-to-Code Reproduction Benchmarking
+# Forge: paper-to-code reproduction
 
-Forge compares an author's implementation with an independent LLM implementation
-generated from a research paper. Inputs are a **PDF path, dataset path, and author
-GitHub URL**. Both implementations run in Docker against a frozen experiment
-protocol. The pipeline retains code, checkpoints, results, and audit logs.
+Forge compares an author's implementation with independently generated code from
+a research paper. Give it a PDF, a forecasting CSV, and the author's GitHub URL.
+It prepares a shared experiment, runs both implementations in isolated Docker
+containers, replays their saved checkpoints, and compares independently computed
+metrics. An optional LLM judge evaluates methodological alignment and explains
+its scores.
 
-The current runtime supports regularly sampled numeric time-series forecasting
-CSVs. See the [pipeline documentation](reproduction/README.md) for full details.
+Start with the default workflow below. The [paper catalog](papers/README.md)
+contains inputs and example commands for all 30 papers; the current execution
+adapter supports **regular numeric time-series point forecasting**. Catalog
+entries marked `plan` need additional assets or task support before execution.
 
-Browse the [30-paper catalog](papers/README.md) for each paper's PDF, author
-GitHub link, existing experiment artifacts, and command for the current runtime.
-Task-specific limitations and planning-only entries are marked explicitly.
+## Contents
 
-See the [pipeline fix log](FIXES.md) for traced failures, root causes, fixes,
-validation evidence, and recovery commands. The first entry records the paper 4
-learning-rate schedule fix.
+- [Setup](#setup)
+- [Run your first paper](#run-your-first-paper)
+- [Run papers 1, 2, and 3](#run-papers-1-2-and-3)
+- [Configure the experiment](#configure-the-experiment)
+- [Find and interpret results](#find-and-interpret-results)
+- [Use the LLM alignment judge](#use-the-llm-alignment-judge)
+- [Monitor, verify, and export](#monitor-verify-and-export)
+- [Choose an engine](#choose-an-engine)
+- [Troubleshooting](#troubleshooting)
+- [Development and further documentation](#development-and-further-documentation)
 
-## Architecture
+## Setup
 
-The diagram below describes the **default legacy Python/Docker implementation**.
-An optional [LangGraph implementation](reproduction/langgraph_engine/README.md)
-is selected with `--engine langgraph`; `--engine legacy` preserves the original
-workflow and remains the default. The new engine is written but has not been run
-or tested. No training or evaluation was started while adding it.
+Run commands from the repository root.
 
-See the [LangGraph multi-agent architecture](ARCHITECTURE.md) for the
-paper reproduction and system-improvement graphs, task adapters, verifier loops,
-test isolation, frozen rubric, review gates, and explicit
-implementation scope and remaining validation gaps.
+| Requirement | Default pipeline |
+|---|---|
+| Python | 3.9 or newer |
+| Docker | Running Docker Engine or Docker Desktop; run Forge as a non-root user |
+| Authentication | Existing file-backed Codex CLI **ChatGPT login** |
+| Inputs | Paper PDF, numeric forecasting CSV, public HTTPS GitHub repository |
+| Compute | CPU runtime; allow at least 4 GB of Docker memory and space for checkpoints and arrays |
 
-Example engine switch (replace the model with one available to your login):
-
-```bash
-python3 forge.py plan --engine langgraph \
-  --paper papers/point-forecasting/paper1/paper1.pdf \
-  --dataset datasets/ETTh1.csv \
-  --author-repo https://github.com/cure-lab/LTSF-Linear \
-  --experiment paper1.4 \
-  --model YOUR_CODEX_MODEL
-```
-
-`plan` does not run agents or training. Follow the separate engine documentation
-to install its optional dependencies; change to `run` only when ready to execute.
-
-```mermaid
-flowchart TB
-    Inputs["Inputs: paper PDF, dataset CSV, author GitHub URL"]
-    Model["Remote OpenAI model inference and authentication"]
-    GitHub["GitHub"]
-
-    subgraph Host["Trusted host"]
-        CLI["forge.py: CLI and orchestrator"]
-        Protocol["Frozen protocol: preset, supplied JSON, or PDF-only design"]
-        Login["Existing Codex login"]
-        Audit["Command logs, event hash chains, artifact hashes, audit seals"]
-        Store["Per-run artifact storage"]
-    end
-
-    subgraph Docker["Docker isolation boundaries — stages execute sequentially"]
-        Fetch["Fetch container: network enabled, no model or credentials<br/>Pin author repository commit"]
-
-        subgraph Author["Author stage"]
-            AC["Fresh Codex controller<br/>Internal network; inference proxy only"]
-            AW["Offline worker: network none<br/>Read-only PDF, CSV, protocol, author checkout<br/>Writable author workspace"]
-            AC -->|"MCP over Unix socket"| AW
-        end
-
-        subgraph Independent["Independent paper-only stage"]
-            GC["Fresh Codex controller<br/>Internal network; inference proxy only"]
-            GW["Offline worker: network none<br/>Read-only PDF, CSV, protocol<br/>Blank writable generated-code workspace<br/>No author checkout, results, or prior session"]
-            GC -->|"MCP over separate Unix socket"| GW
-        end
-
-        Proxy["Stage-specific CONNECT proxy<br/>Exact inference/auth host allowlist"]
-        Auth["Disposable credentials-only volume<br/>Mounted in controllers, never workers"]
-        Replay["Fresh offline replay containers<br/>Saved source and checkpoints; no original prediction cache"]
-        Eval["Trusted offline metric evaluator<br/>Validate replay and recompute MSE/MAE<br/>Does not import generated code"]
-        Judge["Optional post-run AutoReproduce judge<br/>Source text only; no execution tools<br/>Separate from generation sessions"]
-    end
-
-    Inputs --> CLI
-    CLI --> Protocol
-    CLI -->|"Lifecycle and mount control"| Docker
-    GitHub --> Fetch
-    Fetch -->|"Read-only author checkout"| AW
-    Protocol --> AW
-    Protocol --> GW
-    Login --> Auth
-    Auth -.-> AC
-    Auth -.-> GC
-    Auth -.-> Judge
-    AC --> Proxy
-    GC --> Proxy
-    Judge --> Proxy
-    Proxy --> Model
-    AW -->|"Source and checkpoints"| Replay
-    GW -->|"Source and checkpoints"| Replay
-    Replay -->|"Fresh predictions"| Eval
-    Eval -->|"Verified metrics and comparison"| Store
-    AW -->|"Completed source for later review"| Judge
-    GW -->|"Completed source for later review"| Judge
-    Judge -->|"Alignment scores and explanations"| Store
-    CLI --> Audit
-    Audit --> Store
-```
-
-The orchestrator first freezes the protocol, then fetches and runs the author
-implementation, and finally starts a separate paper-only generation session.
-The PDF and CSV enter each worker through read-only input mounts. Workers have
-no internet, login credentials, or Docker socket. The independent session cannot
-access the author checkout, author results, or earlier session history. Remote
-inference still requires the controller's allowlisted network connection; the
-LLM itself is not hosted locally inside Docker.
-
-The optional benchmark judge sees both implementations **after generation**.
-Its findings are saved separately and are not fed back into the generated code.
-Runtime isolation cannot establish what public code a model encountered during
-its original training.
-
-## Run an experiment
-
-Requirements: running Docker, Python 3.9+, a non-root host user, and an existing
-file-backed Codex ChatGPT login. Missing Docker images build automatically.
+The login must be available at `~/.codex/auth.json`, or under `$CODEX_HOME` when
+set. Forge checks for ChatGPT credentials; API-key authentication is not used.
+Host access to Docker and the login file is required. Training workers receive
+neither credentials nor a Docker socket.
 
 ```bash
 python3 forge.py preflight
+```
 
-python3 forge.py run \
-  --paper papers/point-forecasting/paper5/paper5.pdf \
+Proceed when `ready` is `true`. The default pipeline needs only Python's standard
+library on the host. Scientific packages and the pinned Codex CLI are installed
+in Docker images, which build automatically when missing. The first build needs
+network access and can take considerably longer than subsequent starts.
+
+## Run your first paper
+
+Inspect the configuration first:
+
+```bash
+python3 forge.py plan \
+  --paper papers/point-forecasting/paper1/paper1.pdf \
   --dataset datasets/ETTh1.csv \
-  --author-repo https://github.com/MAZiqing/FEDformer \
-  --experiment paper5.1 \
+  --author-repo https://github.com/cure-lab/LTSF-Linear.git \
+  --experiment paper1.three-seeds
+```
+
+`plan` prints configuration without invoking agents, building images, or training.
+For an unfamiliar repository, the actual protocol is designed during `run`.
+
+Start the full run, including the LLM alignment judge:
+
+```bash
+python3 -u forge.py run \
+  --paper papers/point-forecasting/paper1/paper1.pdf \
+  --dataset datasets/ETTh1.csv \
+  --author-repo https://github.com/cure-lab/LTSF-Linear.git \
+  --experiment paper1.three-seeds \
   --benchmark-suite autoreproduce
 ```
 
-Omit `--benchmark-suite autoreproduce` to run only the numerical reproduction
-comparison. To benchmark an existing completed run without retraining:
+Omit `--benchmark-suite autoreproduce` for numerical evaluation only. Add
+`--model MODEL_NAME` to select a model available through your Codex login; when
+omitted, the controller uses its default. Pin the model and `--author-ref COMMIT`
+when comparing experiments across runs.
+
+The default workflow is:
+
+```mermaid
+flowchart TD
+    A[PDF + CSV + author URL] --> B[Select or design shared protocol]
+    B --> C[Validate and freeze controls]
+    C --> D[Fetch and pin author repository]
+    D --> E[Adapt author code in a fresh session]
+    E --> F[Train and replay author code: three seeds]
+    F --> G[Generate independent code from paper in a fresh session]
+    G --> H[Train and replay generated code: same three seeds]
+    H --> I[Compute mean MSE/MAE and compare]
+    I --> J{Alignment judge enabled?}
+    J -->|yes| K[Paper, code, and mixed reviews with explanations]
+    J -->|no| L[Seal results and export]
+    K --> L
+```
+
+The paper-only session sees the PDF, CSV, and frozen protocol. It cannot access
+the author repository, author results, or the author's session history. Coding
+workers run offline; controller inference uses an allowlisted network proxy.
+The LLM judge runs after implementation and does not feed its findings back into
+the default coding workflow. Failed stages are recorded; a comparison requires
+both implementations to complete.
+
+## Run papers 1, 2, and 3
+
+These examples use ETTh1 and create a new timestamped attempt under each
+experiment. Run them sequentially to keep resource use predictable.
+
+| Paper | Method | Author repository |
+|---|---|---|
+| 1 | Linear / NLinear / DLinear | `cure-lab/LTSF-Linear` |
+| 2 | FITS | `VEWOXIC/FITS` |
+| 3 | OLS-Linear | `sir-lab/linear-forecasting` |
+
+```bash
+python3 -u forge.py run \
+  --paper papers/point-forecasting/paper1/paper1.pdf \
+  --dataset datasets/ETTh1.csv \
+  --author-repo https://github.com/cure-lab/LTSF-Linear.git \
+  --experiment paper1.three-seeds --benchmark-suite autoreproduce
+
+python3 -u forge.py run \
+  --paper papers/point-forecasting/paper2/paper2.pdf \
+  --dataset datasets/ETTh1.csv \
+  --author-repo https://github.com/VEWOXIC/FITS.git \
+  --experiment paper2.three-seeds --benchmark-suite autoreproduce
+
+python3 -u forge.py run \
+  --paper papers/point-forecasting/paper3/paper3.pdf \
+  --dataset datasets/ETTh1.csv \
+  --author-repo https://github.com/sir-lab/linear-forecasting.git \
+  --experiment paper3.three-seeds --benchmark-suite autoreproduce
+```
+
+Paper 1 has a built-in DLinear-repository preset. Without `--protocol`, papers 2
+and 3 use a fresh PDF-only protocol-design session. For comparisons that require
+fixed controls, supply the same reviewed protocol on subsequent attempts.
+
+## Configure the experiment
+
+The frozen protocol controls model names, feature order, lookback, horizon,
+chronological splits, standardization, training, seeds, and evaluation.
+Explicit protocol settings take precedence over the paper's experimental
+settings; implementation reports should identify other assumptions.
+
+To start from the DLinear example, extract its protocol object:
+
+```bash
+python3 - <<'PY'
+import json
+from pathlib import Path
+preset = json.loads(Path('reproduction/presets/dlinear-etth1.json').read_text())
+Path('protocol.json').write_text(json.dumps(preset['protocol'], indent=2) + '\n')
+PY
+```
+
+Edit `protocol.json` for the intended method and dataset, then add
+`--protocol protocol.json` to your `plan` or `run` command. This file contains the
+protocol object, rather than the surrounding preset metadata. The schema is
+validated in [configuration.py](reproduction/configuration.py); advanced training
+and learning-rate controls are documented in [reproduction/README.md](reproduction/README.md).
+
+### Three shared seeds
+
+The default pipeline trains **each implementation three times**, with the same
+ordered seed list. The default is `42, 43, 44`. To choose another list, set:
+
+```json
+{"seed": 7, "seeds": [7, 19, 31]}
+```
+
+These are fields within a complete protocol. Supply exactly three distinct
+nonnegative 32-bit integers, with `seed` equal to the first. When `seeds` is
+absent, Forge derives `seed`, `seed + 1`, and `seed + 2`.
+
+Each repetition gets a separate workspace and its active seed in
+`protocol["seed"]`. Checkpoints are selected on validation data and independently
+replayed. The final MSE/MAE are arithmetic means of the three per-run metrics;
+predictions are not averaged. All three repetitions must succeed. Deterministic
+closed-form solvers may return identical results across seeds.
+
+Historical archives retain their original single-seed results. This repetition
+behavior applies to the default engine and its older `--orchestrator langgraph`
+path; the separate experimental `--engine langgraph` has its own execution flow.
+
+### Useful flags
+
+| Flag | Purpose |
+|---|---|
+| `--experiment NAME` | Group attempts under `<paper folder>/NAME/` |
+| `--run-id NAME` | Name one attempt; an existing run directory is refused |
+| `--output-root PATH` | Override the directory containing new run attempts |
+| `--author-ref COMMIT_OR_TAG` | Pin the author repository revision; default is `HEAD` |
+| `--model MODEL_NAME` | Select the Codex model for coding and optional judging |
+| `--protocol FILE` | Supply reviewed controls instead of preset/PDF-only design |
+| `--config FILE` | Supply a full experiment configuration instead of the input flags |
+| `--build` | Force Docker image rebuilds in the default engine |
+| `--no-export` | Keep full archives without creating a curated export |
+
+Use `--config` to change controls such as `stage_timeout_seconds` (normally
+7,200 seconds per coding session/training invocation). Paths for the PDF and CSV
+in a config are resolved relative to that config file. Do not combine `--config`
+with `--paper`, `--dataset`, `--author-repo`, or `--protocol`.
+
+## Find and interpret results
+
+For the default engine, `--experiment paper1.three-seeds` produces:
+
+```text
+papers/point-forecasting/paper1/paper1.three-seeds/
+├── runs/<run-id>/
+│   ├── inputs/                         # PDF, CSV, frozen protocol
+│   ├── author/repo/                    # Pinned author checkout
+│   ├── author/run/
+│   │   ├── workspace/                  # Author source template
+│   │   ├── seed-runs/seed-{42,43,44}/  # Per-seed inputs, training, replay, audit
+│   │   └── results/metrics.json         # Per-seed metrics and averages
+│   ├── paper-only/
+│   │   ├── generated-code/             # Independent source template
+│   │   ├── seed-runs/seed-{42,43,44}/  # Per-seed checkpoints and predictions
+│   │   └── results/metrics.json         # Per-seed metrics and averages
+│   ├── audit/                          # Host commands, events, errors
+│   ├── manifest.json                   # Completion status and provenance
+│   ├── benchmark.json                  # Numerical comparison and policy
+│   ├── RESULTS.md                      # Numerical results to read first
+│   └── audit-seal.json
+├── evaluations/<run-id>/<evaluation-id>/
+│   ├── RESULTS.md                      # LLM alignment scores and comments
+│   ├── suite-results.json              # Structured scores and comments
+│   ├── high.txt / low.txt / mixed.txt   # Detailed judge reasoning
+│   ├── points.txt                      # Paper-derived evaluation criteria
+│   └── audit/                          # Judge transcripts and commands
+└── committed/<run-id>--<evaluation-id>/
+    ├── results/RESULTS.md               # Exported numerical results
+    ├── benchmark/RESULTS.md             # Exported alignment results
+    ├── generated-code/                  # Curated independent source
+    └── provenance.json
+```
+
+Without the optional judge, the export is named `committed/<run-id>/` and has no
+`benchmark/` folder. Full run and evaluation archives are Git-ignored. Curated
+exports are trackable but are not automatically committed or pushed.
+
+The numerical report uses standardized, held-out-test **MSE and MAE**, recomputed
+by trusted Python code over all required stride-one windows. Lower is better.
+The default 5% tolerance applies to each model/metric:
+
+```text
+relative gap = (generated mean − author mean) / abs(author mean)
+```
+
+A positive gap means the generated implementation has a larger error. The
+outcome is `numerical_match`, `metric_mismatch`, or `execution_failure`. An author
+value of zero only matches a generated value of zero. A completed execution may
+still have a metric mismatch; completion and numerical agreement are separate.
+Numerical agreement does not establish architectural fidelity.
+
+## Use the LLM alignment judge
+
+Enable it during `run` with `--benchmark-suite autoreproduce`, or evaluate an
+existing **complete, sealed** default-engine run without retraining:
 
 ```bash
 python3 forge.py benchmark --run-dir PATH_TO_RUN
 ```
 
-## Results and audit records
+Add `--model MODEL_NAME` to select the judge. The integration uses pinned
+[AutoReproduce](https://github.com/AI9Stars/AutoReproduce) evaluators on Forge's
+custom task and protocol, rather than an official ReproduceBench leaderboard task.
 
-Successful pipeline runs also create a small, Git-trackable export under
-`committed/<run-id>/` (with an evaluation suffix when included). It preserves
-generated source, protocol, metrics, benchmark explanations, and provenance.
-Large artifacts, author checkouts, and raw logs stay in ignored run archives.
-Use `--no-export` to opt out, or export existing results:
+| Evaluator | Evidence reviewed | Scoring |
+|---|---|---|
+| `high` | Generated source against paper/protocol-derived key requirements | Five criteria, each out of 20 |
+| `low` | Generated source against the adapted author source | Structure, model details, training details, experimental integrity; each out of 25 |
+| `mixed` | Generated source against both paper requirements and author source | Five criteria, each out of 20 |
+
+Each review produces a score out of 100. New reports include a **Judge comment**
+explaining the main strengths, deductions, and uncertainty, with a link to the
+full component reasoning. Comments also appear in `suite-results.json`. Older
+sealed reports may have scores with reasoning only in the companion `.txt` files.
+
+The judge reads source text without execution tools. Python validates component
+scores and sums them, rather than trusting the LLM's stated total. Judge scores
+are separate qualitative assessments; they do not determine numerical pass/fail.
+The three reviews can disagree because they use different evidence and rubrics.
+
+The suite also reports an upstream numerical gap:
+`abs(author − generated) / max(author, generated)`. This differs from the
+signed author-denominator gap in Forge's numerical report.
+
+## Monitor, verify, and export
+
+The CLI prints the run folder and controller transcript paths as it starts each
+stage. To keep a terminal log:
 
 ```bash
+python3 -u forge.py run \
+  --paper papers/point-forecasting/paper1/paper1.pdf \
+  --dataset datasets/ETTh1.csv \
+  --author-repo https://github.com/cure-lab/LTSF-Linear.git \
+  --experiment paper1.three-seeds \
+  --benchmark-suite autoreproduce > forge-run.log 2>&1
+```
+
+In another terminal, use `tail -f forge-run.log` and inspect the printed run path.
+Coding transcripts are in `<stage>/audit/codex.jsonl`. Per-seed training logs,
+checkpoints, and replay records live under `<stage>/seed-runs/seed-N/`. The
+manifest is finalized at completion; consult live logs while a run is active.
+
+Verify a completed run, evaluation, or curated export:
+
+```bash
+python3 forge.py verify --run-dir PATH_TO_ARCHIVE
+```
+
+Exports are automatic after successful runs and benchmarks. To export manually:
+
+```bash
+python3 forge.py export --run-dir PATH_TO_RUN
 python3 forge.py export --run-dir PATH_TO_RUN --evaluation-dir PATH_TO_EVALUATION
 ```
 
-Exports have their own audit seal and reproduction instructions. They are not
-automatically committed or pushed to Git.
+The supplied evaluation must match that exact run and seal. Exports preserve
+small source files, metrics, judge responses, protocol, and provenance. Large
+checkpoints, predictions, inputs, raw transcripts, and the author checkout remain
+in the full archive. Retraining or that original archive is required for replay.
 
-`paper2.1` means experiment 1 of paper 2. Each directory under `runs/` is one
-execution attempt; failed attempts are retained. Check `manifest.json` and
-`RESULTS.md` for its completion status and benchmark outcome.
+Treat sealed artifacts as immutable. Editing one invalidates verification. Keep
+the printed seal hash separately if you need to detect replacement of the entire
+local seal. Historical paths inside relocated paper archives may describe their
+original location; use the current catalog paths for new runs.
 
-```text
-papers/point-forecasting/paper2/paper2.1/
-├── runs/<run-id>/
-│   ├── inputs/                       # PDF, CSV, frozen protocol
-│   ├── author/repo/                  # Pinned author checkout
-│   ├── author/run/                   # Author execution, replay, metrics
-│   ├── paper-only/generated-code/    # Independent code and checkpoints
-│   ├── paper-only/replay/            # Fresh inference outputs
-│   ├── paper-only/results/           # Trusted metrics
-│   ├── audit/                       # Commands and hash-chained events
-│   ├── manifest.json
-│   ├── benchmark.json
-│   ├── RESULTS.md
-│   └── audit-seal.json
-└── evaluations/<run-id>/<evaluation-id>/
-    ├── RESULTS.md
-    ├── suite-results.json
-    ├── audit/                       # Judge transcripts and commands
-    ├── upstream/                    # Pinned evaluator source
-    └── audit-seal.json
-```
+## Choose an engine
 
-Verify an experiment or evaluation folder:
+There are three execution paths. Their CLI selectors are distinct:
+
+| Path | Selector | When to use it |
+|---|---|---|
+| Default Python/Docker pipeline | Omit `--engine`, or use `--engine legacy` | Standard three-seed runs and optional AutoReproduce judging described above |
+| Earlier LangGraph orchestrator | `--engine legacy --orchestrator langgraph` | Existing Docker services plus planning/readiness reviews and bounded repair loops; compatible legacy output layout |
+| Separate experimental LangGraph engine | `--engine langgraph` | New frozen contracts, branch verifiers, streaming test inference, persistence, and development improvement workflow |
+
+### Earlier LangGraph orchestrator
+
+Requires Python 3.10+ and the optional orchestration dependency:
 
 ```bash
-python3 forge.py verify --run-dir PATH_TO_RUN_OR_EVALUATION
+python3.10 -m venv /tmp/forge-orchestration-env
+/tmp/forge-orchestration-env/bin/python -m pip install -r reproduction/requirements-orchestration.txt
+/tmp/forge-orchestration-env/bin/python forge.py run \
+  --paper papers/point-forecasting/paper1/paper1.pdf \
+  --dataset datasets/ETTh1.csv \
+  --author-repo https://github.com/cure-lab/LTSF-Linear.git \
+  --experiment paper1.orchestration \
+  --orchestrator langgraph --planning-repairs 2 --execution-repairs 2 \
+  --benchmark-suite autoreproduce
 ```
 
-Seals detect changes relative to the recorded hashes. Archive the printed seal
-hash externally to detect replacement of the entire local seal.
+This path adds `GRAPH-RESULTS.md` and `graph-report.json`, including structured
+review rationales and readiness/final-review consistency. Its final alignment
+review is separate from the optional AutoReproduce suite. See the
+[orchestration guide](reproduction/orchestration/README.md).
 
-## What the benchmark means
+### Separate experimental engine
 
-Forge's numerical comparison checks execution completion and whether generated
-MSE and MAE fall within a configured 5% relative difference from the freshly
-executed author reference. This is a Forge policy; similar metrics do not prove
-equivalent architecture or faithful reproduction of every paper detail.
+This engine remains a distinct implementation requiring runtime validation.
+Do not assume its training/repetition contracts or reports match the default
+engine. It needs Python 3.10+ and a separate environment:
 
-The optional integration invokes pinned upstream
-[AutoReproduce evaluators](https://github.com/AI9Stars/AutoReproduce) for paper,
-code, and mixed alignment, plus its performance-gap calculation. FITS is a custom
-task using Forge's protocol and existing Codex login, so these results are not
-official ReproduceBench leaderboard scores. Judge judgments, adaptations, source
-commit, prompts, and responses are retained for review.
+```bash
+python3.10 -m venv .venv-langgraph
+.venv-langgraph/bin/python -m pip install -r reproduction/langgraph_engine/requirements.txt
+.venv-langgraph/bin/python forge.py plan --engine langgraph \
+  --paper papers/point-forecasting/paper1/paper1.pdf \
+  --dataset datasets/ETTh1.csv \
+  --author-repo https://github.com/cure-lab/LTSF-Linear.git \
+  --experiment paper1.experimental
+```
+
+Change `plan` to `run` to execute. Use `--engine langgraph` for that engine's
+`benchmark` and `export` commands too. Its interrupted-run recovery uses
+`--resume PATH_TO_RUN` with identical input, model, mode, phase, budget, and
+release flags. The default engine has no equivalent automatic resume command.
+
+For frozen releases, controlled/published modes, development/validation/held-out
+phases, and the `improve` campaign command, follow the
+[experimental engine guide](reproduction/langgraph_engine/README.md) and
+[architecture reference](ARCHITECTURE.md).
+
+## Troubleshooting
+
+| Symptom | What to check |
+|---|---|
+| `preflight` reports `docker_daemon: false` | Start Docker and confirm the current user/process can access its socket; a permission restriction can look like an unavailable daemon |
+| Login is missing or rejected | Check the file-backed Codex ChatGPT login and the `$CODEX_HOME` used by this process |
+| First run spends a long time building | Read `audit/build-*.log`; verify registry/network access and Docker disk space |
+| Protocol is rejected | Check CSV feature names, regular ordered timestamps, split coverage, supported optimizer/schedule, and exactly three distinct seeds |
+| Training or replay fails | Read `audit/failure.log`, stage error logs, and the affected seed's `audit/training` or `audit/evaluation-service` logs |
+| Judge fails after training completes | Numerical results can still be valid; inspect the separate evaluation report, then rerun `benchmark` against the completed sealed run |
+| A run ID already exists | Use a new ID or let Forge generate one; failed attempts are retained |
+| Verification fails | Compare against the original archive; files may have changed, disappeared, or been added after sealing |
+| Wrong engine's export/benchmark command fails | Read the run manifest and use the matching engine selector |
+| A paper needs weights, GPU, probabilistic output, or missing-value masks | Check its catalog entry and adapter support; point-forecasting support alone does not provide those capabilities |
+
+Default-engine failures do not resume automatically. Fix the underlying issue and
+start a new attempt. Keep the failed archive for diagnosis. See [FIXES.md](FIXES.md)
+for recorded problems and recovery procedures.
+
+## Development and further documentation
+
+Run the host unit tests without launching a paper experiment:
+
+```bash
+python3 -m unittest discover -s reproduction/tests -v
+```
+
+LangGraph and NumPy tests require their optional dependencies; missing packages
+cause those tests to be skipped. To include the earlier orchestration and trusted
+evaluator tests, install `reproduction/requirements-orchestration.txt` and NumPy
+in a temporary Python 3.10+ environment, then run the same discovery command.
+Docker isolation integration tests are opt-in; see
+[test_docker_isolation.py](reproduction/tests/test_docker_isolation.py).
+
+| Reference | What it covers |
+|---|---|
+| [Paper catalog](papers/README.md) | Current folders, datasets, repositories, and runnable/planning-only entries |
+| [Pipeline reference](reproduction/README.md) | Detailed controls, isolation, scoring, and export behavior |
+| [Configuration validator](reproduction/configuration.py) | Accepted protocol fields and dataset checks |
+| [Numerical policy](reproduction/benchmark-policy.json) | Metrics, reference, and tolerance |
+| [Alignment integration](reproduction/suites.py) | Judge execution, score parsing, comments, and reports |
+| [Earlier orchestration guide](reproduction/orchestration/README.md) | Bounded graph reviews using legacy Docker services |
+| [Experimental engine guide](reproduction/langgraph_engine/README.md) | New engine setup, contracts, persistence, and improvement campaigns |
+| [Architecture](ARCHITECTURE.md) | Experimental graph design and implementation scope |
+| [Fix log](FIXES.md) | Traced failures and documented fixes |

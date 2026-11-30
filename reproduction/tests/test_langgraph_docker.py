@@ -1,5 +1,6 @@
 """Host adapter contracts with Docker transport and model calls mocked."""
 import json
+import hashlib
 from pathlib import Path
 import sys
 import tempfile
@@ -210,7 +211,7 @@ class DockerAdapterTests(unittest.TestCase):
         def evaluate(stage, artifact, inputs, prefix):
             mode = 'reference' if stage == 'author' else 'reproduction'
             metrics = self.backend.evaluate(mode, artifact, self.protocol)
-            metrics['protocol_sha256'] = pipeline.digest(inputs / 'protocol.json')
+            metrics['protocol_sha256'] = hashlib.sha256(json.dumps(json.loads((inputs / 'protocol.json').read_text()), sort_keys=True).encode()).hexdigest()
             return metrics
 
         def training(stage, artifact, inputs, argv, timeout):

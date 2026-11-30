@@ -351,10 +351,12 @@ def evaluate_repetitions(stage, directory, inputs):
         if json.loads((seeded_inputs / 'protocol.json').read_text()) != expected:
             raise ValueError('Seed-run protocol changed')
         metrics = evaluate_stage(stage, run, seeded_inputs, 'forge-' + uuid.uuid4().hex[:12])
-        if metrics['protocol_sha256'] != digest(seeded_inputs / 'protocol.json'):
+        expected_hash = hashlib.sha256(json.dumps(expected, sort_keys=True).encode()).hexdigest()
+        if metrics['protocol_sha256'] != expected_hash:
             raise ValueError('Seed-run metrics have different protocol hash')
         runs.append({'seed': seed, 'metrics': metrics})
-    metrics = average_runs(runs, protocol['seeds'], digest(inputs / 'protocol.json'))
+    protocol_hash = hashlib.sha256(json.dumps(protocol, sort_keys=True).encode()).hexdigest()
+    metrics = average_runs(runs, protocol['seeds'], protocol_hash)
     (directory / 'results').mkdir(exist_ok=True)
     save(directory / 'results/metrics.json', metrics)
     return metrics

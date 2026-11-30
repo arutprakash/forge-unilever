@@ -1,6 +1,7 @@
 """Shared-seed execution and averaging contracts, without Docker/model calls."""
 import copy
 import json
+import hashlib
 from pathlib import Path
 import sys
 import tempfile
@@ -105,7 +106,7 @@ class SeedTests(unittest.TestCase):
                     seed = json.loads((seeded_inputs / 'protocol.json').read_text())['seed']
                     replayed.append(seed)
                     metrics = copy.deepcopy(self.runs()[self.seeds.index(seed)]['metrics'])
-                    metrics['protocol_sha256'] = p.digest(seeded_inputs / 'protocol.json')
+                    metrics['protocol_sha256'] = hashlib.sha256(json.dumps(json.loads((seeded_inputs / 'protocol.json').read_text()), sort_keys=True).encode()).hexdigest()
                     return metrics
                 with patch.object(p, 'evaluate_stage', side_effect=evaluate):
                     result = p.evaluate_repetitions(stage, directory, inputs)
@@ -117,6 +118,45 @@ class SeedTests(unittest.TestCase):
             self.assertEqual(seen, {'author': self.seeds, 'paper-only': self.seeds})
             self.assertEqual(outputs[0], outputs[1])
             self.assertEqual(json.loads((inputs / 'protocol.json').read_text()), self.protocol)
+
+    def test_protocol_hash_matches_real_evaluator(self):
+        try:
+            import numpy as np
+        except ImportError:
+            self.skipTest('NumPy required for evaluator integration')
+        import importlib.util
+        from datetime import datetime, timedelta
+        spec = importlib.util.spec_from_file_location('seed_evaluator', p.BASE / 'docker/evaluate.py')
+        evaluator = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(evaluator)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            inputs = root / 'inputs'
+            inputs.mkdir()
+            protocol = {**self.protocol, 'features': ['x'], 'models': ['M'],
+                        'lookback': 3, 'horizon': 2,
+                        'split': {'train_end': 10, 'validation_end': 15, 'test_end': 21}}
+            p.save(inputs / 'protocol.json', protocol)
+            start = datetime(2020, 1, 1)
+            dataset = inputs / 'dataset.csv'
+            dataset.write_text('date,x\n' + ''.join(
+                f'{start + timedelta(hours=i)},{i}\n' for i in range(21)))
+            for seed in self.seeds:
+                run = root / 'stage/seed-runs' / f'seed-{seed}'
+                (run / 'inputs').mkdir(parents=True)
+                p.save(run / 'inputs/protocol.json', {**protocol, 'seed': seed})
+                (run / 'generated-code/output').mkdir(parents=True)
+                (run / 'results').mkdir()
+                np.save(run / 'generated-code/output/M.npy', np.zeros((5, 2, 1)))
+            def evaluate(stage, run, seeded_inputs, prefix):
+                active = json.loads((seeded_inputs / 'protocol.json').read_text())
+                return evaluator.evaluate(dataset, active, run / 'generated-code',
+                                          run / 'results', run / 'generated-code')
+            with patch.object(p, 'evaluate_stage', side_effect=evaluate):
+                result = p.evaluate_repetitions('paper-only', root / 'stage', inputs)
+            expected = hashlib.sha256(json.dumps(protocol, sort_keys=True).encode()).hexdigest()
+            self.assertEqual(result['protocol_sha256'], expected)
+            self.assertEqual(result['run_count'], 3)
 
     def test_training_failure_stops_without_an_average(self):
         with tempfile.TemporaryDirectory() as temporary:

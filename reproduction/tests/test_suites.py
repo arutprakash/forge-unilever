@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from suites import answer, parse_score
+from suites import answer, parse_score, judge_comment, alignment_rows
 
 
 class SuiteTests(unittest.TestCase):
@@ -24,6 +24,22 @@ class SuiteTests(unittest.TestCase):
         self.assertEqual(parse_score(text,'low')['score'],90)
         with self.assertRaises(ValueError):
             parse_score(text.replace('Model Details','Other'),'low')
+
+    def test_judge_explains_score_and_report_keeps_evidence_link(self):
+        text = ('Overall Structure: 24/25\nModel Details: 21/25\n'
+                'Training Details: 23/25\nExperimental Integrity: 22/25\n\n'
+                'Score explanation: train.py preserves the architecture | deductions reflect '
+                'missing validation-based selection in train_model.\n')
+        result = {**parse_score(text, 'low'), 'comment': judge_comment(text)}
+        self.assertEqual(result['score'], 90)
+        rows = '\n'.join(alignment_rows({'low': result}))
+        self.assertIn('Judge comment', rows)
+        self.assertIn('missing validation-based selection', rows)
+        self.assertIn(r'architecture \| deductions', rows)
+        self.assertIn('[Details](low.txt)', rows)
+        for invalid in ('', 'Score explanation: Fine.', text + text):
+            with self.assertRaisesRegex(ValueError, 'Score explanation'):
+                judge_comment(invalid)
 
     def test_incomplete_judge_is_not_a_result(self):
         with tempfile.TemporaryDirectory() as folder:

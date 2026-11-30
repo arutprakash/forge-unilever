@@ -296,3 +296,9 @@ structured alignment judging, and deterministic partial reports. The default
 legacy workflow remains available. See [orchestration/README.md](orchestration/README.md)
 for architecture, optional installation, an inexpensive mock example, production
 commands, worker contracts, checkpointing, tests and limitations.
+
+Alignment reports include a judge comment beside each score explaining the main
+strengths, deductions, and uncertainty. Detailed component reasoning is linked
+from each row (`high.txt`, `low.txt`, `mixed.txt`); `suite-results.json` also
+preserves each comment. The judge must supply an explanation for a new scored
+evaluation. Comments do not alter the rubric or the locally summed score.
