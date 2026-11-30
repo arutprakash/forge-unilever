@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from suites import answer, parse_score, judge_comment, alignment_rows
+from suites import answer, parse_score, judge_comment, alignment_rows, judge_score_instructions
 
 
 class SuiteTests(unittest.TestCase):
@@ -24,6 +24,15 @@ class SuiteTests(unittest.TestCase):
         self.assertEqual(parse_score(text,'low')['score'],90)
         with self.assertRaises(ValueError):
             parse_score(text.replace('Model Details','Other'),'low')
+
+    def test_stage_scoring_rubric_is_explicit(self):
+        low=judge_score_instructions('low')
+        self.assertIn('exactly four categories',low)
+        for label in ('Overall Structure','Model Details','Training Details','Experimental Integrity'):
+            self.assertIn(label,low)
+        self.assertIn('does not replace',low)
+        self.assertIn('exactly five',judge_score_instructions('high'))
+        with self.assertRaises(ValueError):judge_score_instructions('other')
 
     def test_judge_explains_score_and_report_keeps_evidence_link(self):
         text = ('Overall Structure: 24/25\nModel Details: 21/25\n'

@@ -1,0 +1,185 @@
+{
+  "suite": "AutoReproduce",
+  "status": "complete",
+  "upstream_url": "https://github.com/AI9Stars/AutoReproduce",
+  "upstream_commit": "e1a6c9220fadd9f6fae3b5e891eda7fe18989223",
+  "source_run": "/Users/adelaiderow/forge-unilever/papers/point-forecasting/paper1/paper1.three-seeds/runs/20261130T192655Z-9e492a-hash-recovery",
+  "source_seal": {
+    "verified_files": 769,
+    "seal_sha256": "fb489eceb76eea6c547adcd394e41d5185e325aca62b973948774b5fd5ea1459"
+  },
+  "scope": "custom-task evaluation; not an official ReproduceBench leaderboard result",
+  "judge_model_requested": null,
+  "alignment": {
+    "high": {
+      "components": [
+        20.0,
+        20.0,
+        20.0,
+        18.0,
+        12.0
+      ],
+      "score": 90.0,
+      "maximum": 100,
+      "comment": "The three model implementations match their specified forecasting operations, and the windowing and standardization largely follow the protocol. Deductions reflect the missing hourly timestamp check, the absence of runs for all required seeds, and the lack of reported test MSE and MAE.",
+      "reasoning_file": "high.txt"
+    },
+    "low": {
+      "components": [
+        23.0,
+        19.0,
+        24.0,
+        21.0
+      ],
+      "score": 87.0,
+      "maximum": 100,
+      "comment": "The replica preserves the main forecasting paths, decomposition and training procedure, but missing linear biases change every model. Individual-channel support, protocol validation and smoke-run behavior also differ.",
+      "reasoning_file": "low.txt"
+    },
+    "mixed": {
+      "components": [
+        17.0,
+        17.0,
+        17.0,
+        18.0,
+        11.0
+      ],
+      "score": 80.0,
+      "maximum": 100,
+      "comment": "The three forecasting architectures preserve the paper\u2019s core mechanisms, and preprocessing and checkpoint selection closely follow the protocol. The generated models omit the reference biases, while the supplied training workflow runs one seed per invocation and does not calculate the required test metrics.",
+      "reasoning_file": "mixed.txt"
+    }
+  },
+  "adaptations": [
+    "Existing Codex ChatGPT login replaces upstream query_model API transport; upstream o1/temp=0.6 is not reproduced.",
+    "Recursive Python source is bundled into one top-level file for upstream glob readers; no candidate/reference code executes.",
+    "FITS and the frozen Forge protocol replace curated ReproduceBench tasks/reference code.",
+    "Key points are generated retrospectively from PDF and frozen protocol, not preregistered for this existing run.",
+    "Source and paper text are untrusted judge inputs; alignment scores are model judgments, not proof of correctness."
+  ],
+  "images": {
+    "runtime": "sha256:e49ff16a47559ee64ae4ae849287cc7b36dca543401a2473f55ad9c2897debff",
+    "controller": "sha256:423bf347f3a11fe52330482b8103fb8d9d95ab1d264bd6e10ea2fd11602bf1d1",
+    "proxy": "sha256:93df5adae724ebfc8c94048e8f2d494f9bc0e5a6e7f873784c9d750afc26bd26"
+  },
+  "upstream_files": {
+    "cal_per_gap.py": {
+      "bytes": 1200,
+      "sha256": "aaeeb47d600138746bf2c7ee304824ac8c2d50b09b6df80ad5bdc87fa9aeff9f"
+    },
+    "eval_high.py": {
+      "bytes": 4552,
+      "sha256": "c3878a7ea3c93d8d8b9315a6433d945a959785844bcf770e784da7bd613144f9"
+    },
+    "eval_low.py": {
+      "bytes": 10239,
+      "sha256": "55b521ec2616ef58c9da08584fa74ee7633d11d549a7f3a2d451aad5b218f9af"
+    },
+    "eval_mixed.py": {
+      "bytes": 11117,
+      "sha256": "ea9e0ce1b6d904c1e11ad3bcfa3c01bb5beeeaf634d019d32a5c7c3548be3f1c"
+    },
+    "exp_config.py": {
+      "bytes": 9006,
+      "sha256": "3fd9a685693361bbce98fcf426fede32a05905abb522706053ea49137b3793b7"
+    },
+    "summarize_points.py": {
+      "bytes": 3773,
+      "sha256": "c7d342289d4e71715a8c043cdd68a13728e5875f7a4a8798b59a3685f2b26539"
+    }
+  },
+  "adapter_sha256": "92ad90d416c08f83af5974fcc0057c95deea84c78c97bb5a3a77ef5a179207a9",
+  "orchestrator_sha256": "5b54fd3dd965492f38f18876601bdbd6313a30e217da7696d633db4b0ede3c64",
+  "judge_usage": {
+    "points": {
+      "turns": 1,
+      "tokens": {
+        "input_tokens": 30645,
+        "cached_input_tokens": 8448,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 746,
+        "reasoning_output_tokens": 0
+      },
+      "models": [],
+      "usd": null,
+      "usd_note": "Subscription cost is not inferred from token counts."
+    },
+    "high": {
+      "turns": 1,
+      "tokens": {
+        "input_tokens": 13564,
+        "cached_input_tokens": 8448,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 496,
+        "reasoning_output_tokens": 0
+      },
+      "models": [],
+      "usd": null,
+      "usd_note": "Subscription cost is not inferred from token counts."
+    },
+    "low": {
+      "turns": 1,
+      "tokens": {
+        "input_tokens": 16937,
+        "cached_input_tokens": 8448,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 862,
+        "reasoning_output_tokens": 0
+      },
+      "models": [],
+      "usd": null,
+      "usd_note": "Subscription cost is not inferred from token counts."
+    },
+    "mixed": {
+      "turns": 1,
+      "tokens": {
+        "input_tokens": 18007,
+        "cached_input_tokens": 8448,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1008,
+        "reasoning_output_tokens": 0
+      },
+      "models": [],
+      "usd": null,
+      "usd_note": "Subscription cost is not inferred from token counts."
+    }
+  },
+  "execution": {
+    "execution_rate": 1.0,
+    "metric_gaps": [
+      {
+        "model": "Linear",
+        "metric": "mse",
+        "gap": 0.0004422335743727375
+      },
+      {
+        "model": "Linear",
+        "metric": "mae",
+        "gap": 0.0013875253640778856
+      },
+      {
+        "model": "NLinear",
+        "metric": "mse",
+        "gap": 0.00041037696949834955
+      },
+      {
+        "model": "NLinear",
+        "metric": "mae",
+        "gap": 0.00029762178522842273
+      },
+      {
+        "model": "DLinear",
+        "metric": "mse",
+        "gap": 0.0002946043874280264
+      },
+      {
+        "model": "DLinear",
+        "metric": "mae",
+        "gap": 0.001894649961734624
+      }
+    ],
+    "mean_gap_across_model_metrics": 0.0007878353403900076,
+    "formula": "abs(reference-candidate)/max(reference,candidate); zero/zero=0",
+    "scope": "custom FITS/task metrics; not the 13-task official aggregate"
+  }
+}

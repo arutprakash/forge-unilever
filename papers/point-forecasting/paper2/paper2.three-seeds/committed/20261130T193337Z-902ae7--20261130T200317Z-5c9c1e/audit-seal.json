@@ -1,0 +1,28 @@
+{
+  "files": {
+    "README.md": "08bfb28f7e5098f1a95bf44b431a448452bff2c98f6dcb668be719af275f08d9",
+    "benchmark/RESULTS.md": "f7d2eb8a546ad73975d3dcbf698f99b18a5763c8fb957480eee7939e26371f05",
+    "benchmark/execution.json": "62aa1ad5a2c148b165969d35eae7690f97e363486d0da55971db45d4d124ed4d",
+    "benchmark/high.txt": "fc7db336f04a481d4e8283bd01708a7ec209429abc1896836cbbc29a83b1609a",
+    "benchmark/low.txt": "74237f8f38dfe8c8ce8eacc46ede9b634ba09ba299aa5a6b29be499bfa54cc10",
+    "benchmark/mixed.txt": "0a26b751bca5ebe15c76ae34817004dce91a3a5a0a53e14c922398e1504eda87",
+    "benchmark/points.txt": "1ba49330f918d6a6f628828e7c16ddc456a7eac2947feaa2313f5ce56ca1c80a",
+    "benchmark/suite-results.json": "17c581d2dea5584cb22dddb200c3c9c48edb8b37b4d3058d689c4d66f5d77523",
+    "generated-code/README.md": "dfcd0aa7f9c2975c5f8790fb03e2ab1609d52d0c1abe4fc3e7c6f6e37246d093",
+    "generated-code/data.py": "c522d94abfc4094f270467757f2c3132984bcb343768d3a3ed6e79818659c11d",
+    "generated-code/implementation.md": "96614afd95d385b1d14f38609fe57c75698855e22ee80f15266b02ef1e2b368f",
+    "generated-code/models.py": "f42c42e05038db5d853ba9b2db0af1ebaff7bed7adb68a6c420fc210831b0c57",
+    "generated-code/predict.py": "875d4618ea51480b8e6f6fdb1b09acb8141b8899c875a7096c7cc5f76fc93049",
+    "generated-code/replay.json": "0c543b214219e161dac701bfa48d9c4cef3cd5b0727f2e7111d1547e06b30f0a",
+    "generated-code/train.py": "b2d3ece9c931a25cbb3c9142da7a2e290e1d8a985dc20a52a507c558ab140c02",
+    "protocol.json": "3a1aa6467e714120477ee7e2bcb37d626263326cc30a8194a98ba92be7cbaca3",
+    "provenance.json": "9e2bf007bc0971083832e72a6b41412a0d045b6872dd5042f323e9fef6b87560",
+    "results/RESULTS.md": "4a8d428e55fc41346bc97aed50dcdc39de74c1e6159243613513d487b4ee4d76",
+    "results/author-metrics.json": "e8f2b17842d1c57c823a76d83db4fd4f0e63e7975006344f9f9c0d5f31109f9e",
+    "results/benchmark-policy.json": "a39a77f492a6b7374e5d0961f7a64a63a23e20ea9d42c9a115adb1b304680e5e",
+    "results/benchmark.json": "73c9bcc56c45fd6ced5e60c5e7e47c0ef076b13243af480cff2a9e1db0c18147",
+    "results/comparison.json": "c6b65ef82b41d19eb0bb0f1404056cb9ca9667f712cbf2d9f7c522b5eb4de968",
+    "results/generated-metrics.json": "b1777f3f247fc11dc228d0101b8629a9f3565b654cb29f181596a6e1c016812a"
+  },
+  "note": "Local hash seal; archive its hash externally to detect replacement of the entire seal."
+}

@@ -1,0 +1,55 @@
+1. **Key Point:** OLS forecasting model
+
+   **Reference Code Implementation Summary:** In `model.py`, `OLS.fit_ols_solutions` fits an affine map with an intercept when `instance_norm=False`. The `train.py` configuration sets `individual=False`, pooling windows from all seven channels to learn shared temporal weights while forecasting each channel from its own history.
+
+   **Generated Code Analysis & Comparison:** `models.py` defines a 720-to-96 affine map in `Forecast.forward`, and `train.py` fits both weights and bias. Each channel uses only its own history. However, `Forecast.weight` and `Forecast.bias` are channel-specific, and `train.py` solves seven separate regressions rather than the reference’s pooled regression.
+
+   **Score:** 13/20 points
+
+   **Reasoning for Score:** The requested affine, channel-independent forecasting structure and intercept are present. The separate fitted coefficients change the training objective and predictions relative to the reference’s shared model, so the implementations are not fully equivalent.
+
+2. **Key Point:** OLS_IN model and instance normalization
+
+   **Reference Code Implementation Summary:** `model.py` centers each window and channel, appends `sqrt(variance + 1e-5)` as a regression feature, and adds the window mean back in `OLS.predict`. Its configured regression is shared across channels.
+
+   **Generated Code Analysis & Comparison:** `Forecast.forward` centers each window and channel, multiplies the bias by the window population standard deviation plus `1e-8`, and restores the mean. This is the augmented form of the specified normalized linear model and returns predictions on the standardized dataset scale. It uses channel-specific weights and a different stability convention from the reference.
+
+   **Score:** 14/20 points
+
+   **Reasoning for Score:** The central normalization and standard-deviation-scaled bias are implemented correctly, including the implied row-sum-one constraint. The distinct fitted models and stability term can produce different predictions from the reference, particularly for low-variance windows.
+
+3. **Key Point:** Closed-form least-squares fitting
+
+   **Reference Code Implementation Summary:** `OLS.fit_ols_solutions` constructs sliding-window regressions and uses scikit-learn `Ridge` with the SVD solver. It includes an intercept for OLS and uses centered inputs plus a standard-deviation feature without an intercept for OLS_IN. The reference uses a small nonzero ridge penalty, whereas this criterion explicitly requires unregularized least squares.
+
+   **Generated Code Analysis & Comparison:** `train.py` calls SciPy `lstsq` with the SVD-based `gelsd` driver and all horizon targets. It appends ones for OLS and uses centered inputs and targets with a standard-deviation feature and no extra intercept for OLS_IN. Prediction applies the same `1e-8` convention used in fitting. The solves are per channel rather than pooled.
+
+   **Score:** 16/20 points
+
+   **Reasoning for Score:** The solver, intercept treatment, and OLS_IN regression satisfy the explicit unregularized fitting requirement. The separate channel regressions and differing stability convention prevent equivalence to the reference fit.
+
+4. **Key Point:** Frozen hyperparameters and evaluation protocol
+
+   **Reference Code Implementation Summary:** `common.py` reads the protocol’s features, standardizes using training-only population statistics, and evaluates stride-one windows at the supplied boundaries. `predict.py` produces test forecasts; `common.evaluate` calculates MSE but not MAE.
+
+   **Generated Code Analysis & Comparison:** `load_data`, `train.py`, and `predict.py` use protocol-provided features, lengths, boundaries, batch size, and training-only population standardization. Test starts cover every eligible window at stride one, and forecasts remain in standardized units. The code seeds one run from `p['seed']`; no orchestration of all three specified seeds is shown. It saves test predictions but does not calculate or report test MSE or MAE, and it does not check hourly timestamp spacing.
+
+   **Score:** 10/20 points
+
+   **Reasoning for Score:** The data transformation and window boundaries match the frozen protocol, conditional on the supplied protocol and dataset. Missing test metrics and absent evidence of the three-seed runs are material omissions; hourly sampling is also unverified.
+
+5. **Key Point:** Training and selection setup
+
+   **Reference Code Implementation Summary:** `train.py` fits each model on training data, evaluates validation MSE, saves its sole closed-form candidate, and selects both models before any test evaluation. Gradient settings are not used for the actual fit.
+
+   **Generated Code Analysis & Comparison:** Generated `train.py` likewise fits only training windows, evaluates and saves the sole candidate for each model, and uses no iterative optimizer in the actual fit. Its SGD step is confined to the smoke path. It generates OLS test forecasts before fitting and validating OLS_IN, unlike the reference’s ordering.
+
+   **Score:** 15/20 points
+
+   **Reasoning for Score:** Each model’s test forecasts are generated after that model’s sole candidate is selected, and the closed-form treatment is appropriate. The ordering leaves the OLS test output accessible before OLS_IN selection, so it does not preserve the reference’s stronger separation of all selection from all test access.
+
+**Overall Score:** 68/100 points
+
+The implementation captures the core affine and instance-normalized least-squares mechanisms, but its per-channel fitting differs from the reference’s shared model. Its evaluation also omits the required reported test metrics and does not demonstrate the full three-seed protocol.
+
+Score explanation: The core forecasting and stable closed-form fitting are present, with correct training-only standardization and window construction. Deductions reflect channel-specific rather than pooled fitting, different normalization stability, missing reported test metrics and three-seed orchestration, and test forecasts being generated before both models are selected.

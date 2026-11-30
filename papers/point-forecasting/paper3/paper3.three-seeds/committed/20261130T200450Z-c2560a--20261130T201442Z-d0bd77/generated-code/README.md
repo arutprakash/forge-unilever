@@ -1,0 +1,1 @@
+Run `python train.py` to fit both closed-form models and produce checkpoints, validation logs and test forecasts. `python train.py --smoke` checks a training-only batch and writes smoke-results.json. Inference commands are specified in replay.json. Inputs must be mounted at /inputs. Training is CPU-only and uses one thread.

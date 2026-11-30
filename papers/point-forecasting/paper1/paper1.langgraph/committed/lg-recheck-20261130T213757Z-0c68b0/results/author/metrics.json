@@ -1,0 +1,236 @@
+{
+  "protocol_sha256": "8f2cfd1cccfac2aacc81af92f03f3bffed386563352af5a586238f4d623e4646",
+  "dataset_sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066",
+  "prediction_shape": [
+    2785,
+    96,
+    7
+  ],
+  "test_target_start_rows": [
+    11520,
+    14304
+  ],
+  "mean": [
+    7.937742245659508,
+    2.0210386567335163,
+    5.079770601157927,
+    0.7461858799957015,
+    2.781762386375555,
+    0.7884531235540096,
+    17.1282616982271
+  ],
+  "scale": [
+    5.81274940914376,
+    2.0901046504075986,
+    5.51879357903625,
+    1.9263792741329897,
+    1.0235226594952223,
+    0.6302366362251974,
+    9.176491024944383
+  ],
+  "units": "standardized",
+  "replay_verified": true,
+  "aggregation": "arithmetic_mean",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "run_count": 3,
+  "per_seed": [
+    {
+      "seed": 42,
+      "metrics": {
+        "protocol_sha256": "8f2cfd1cccfac2aacc81af92f03f3bffed386563352af5a586238f4d623e4646",
+        "dataset_sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066",
+        "prediction_shape": [
+          2785,
+          96,
+          7
+        ],
+        "test_target_start_rows": [
+          11520,
+          14304
+        ],
+        "mean": [
+          7.937742245659508,
+          2.0210386567335163,
+          5.079770601157927,
+          0.7461858799957015,
+          2.781762386375555,
+          0.7884531235540096,
+          17.1282616982271
+        ],
+        "scale": [
+          5.81274940914376,
+          2.0901046504075986,
+          5.51879357903625,
+          1.9263792741329897,
+          1.0235226594952223,
+          0.6302366362251974,
+          9.176491024944383
+        ],
+        "units": "standardized",
+        "results": [
+          {
+            "model": "Linear",
+            "mse": 0.3858072190356011,
+            "mae": 0.4083132950827395,
+            "forecast_elements": 1871520,
+            "predictions_sha256": "7dc450023a440419a9eced750caa7baaf39ac3cb9ea197736d976e6dc236a0fe"
+          },
+          {
+            "model": "NLinear",
+            "mse": 0.3786296056190337,
+            "mae": 0.39845708014415193,
+            "forecast_elements": 1871520,
+            "predictions_sha256": "8fed0f28a033c050259597ab26956e2630b0bbf7852d20e7a9ac25637ad56e66"
+          },
+          {
+            "model": "DLinear",
+            "mse": 0.38167453656871264,
+            "mae": 0.4060282303905024,
+            "forecast_elements": 1871520,
+            "predictions_sha256": "2c67279c176fe2d4f70c71041500d8201e769d80d3e37c878be1f5fa96420e9e"
+          }
+        ],
+        "replay_verified": true
+      }
+    },
+    {
+      "seed": 43,
+      "metrics": {
+        "protocol_sha256": "ad4102399603f00bc165d766d0ff5d9ab562a869eefbc0937b6833e6bca61220",
+        "dataset_sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066",
+        "prediction_shape": [
+          2785,
+          96,
+          7
+        ],
+        "test_target_start_rows": [
+          11520,
+          14304
+        ],
+        "mean": [
+          7.937742245659508,
+          2.0210386567335163,
+          5.079770601157927,
+          0.7461858799957015,
+          2.781762386375555,
+          0.7884531235540096,
+          17.1282616982271
+        ],
+        "scale": [
+          5.81274940914376,
+          2.0901046504075986,
+          5.51879357903625,
+          1.9263792741329897,
+          1.0235226594952223,
+          0.6302366362251974,
+          9.176491024944383
+        ],
+        "units": "standardized",
+        "results": [
+          {
+            "model": "Linear",
+            "mse": 0.3779146105503925,
+            "mae": 0.40186216617898823,
+            "forecast_elements": 1871520,
+            "predictions_sha256": "6e6b15cf5f188454fb94af71e9354af2e581030678b5bf8e7d74534570ac926a"
+          },
+          {
+            "model": "NLinear",
+            "mse": 0.3933904894517285,
+            "mae": 0.4100044848110186,
+            "forecast_elements": 1871520,
+            "predictions_sha256": "f5d9148aef2078d9d4429645d6b431e527a2b8cbe686224bd92814016a56b87a"
+          },
+          {
+            "model": "DLinear",
+            "mse": 0.3761974730931154,
+            "mae": 0.3997122343350027,
+            "forecast_elements": 1871520,
+            "predictions_sha256": "1ab544bbf9e4b4b2265a96a627e0a14413fe77a2636f19531fe89d50b427f3c5"
+          }
+        ],
+        "replay_verified": true
+      }
+    },
+    {
+      "seed": 44,
+      "metrics": {
+        "protocol_sha256": "eef984e84632c3a5f63e98d4b01480629c775dc1e4827a82028e2e71fbac9c11",
+        "dataset_sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066",
+        "prediction_shape": [
+          2785,
+          96,
+          7
+        ],
+        "test_target_start_rows": [
+          11520,
+          14304
+        ],
+        "mean": [
+          7.937742245659508,
+          2.0210386567335163,
+          5.079770601157927,
+          0.7461858799957015,
+          2.781762386375555,
+          0.7884531235540096,
+          17.1282616982271
+        ],
+        "scale": [
+          5.81274940914376,
+          2.0901046504075986,
+          5.51879357903625,
+          1.9263792741329897,
+          1.0235226594952223,
+          0.6302366362251974,
+          9.176491024944383
+        ],
+        "units": "standardized",
+        "results": [
+          {
+            "model": "Linear",
+            "mse": 0.38673952032234865,
+            "mae": 0.4089508437092834,
+            "forecast_elements": 1871520,
+            "predictions_sha256": "27e87afca1ad56a4b4e4ce7f027077bb07eb5e363ff45b41038ea4683769e22b"
+          },
+          {
+            "model": "NLinear",
+            "mse": 0.3988099177585154,
+            "mae": 0.41532795920877963,
+            "forecast_elements": 1871520,
+            "predictions_sha256": "fbfc1baccc1eca78002fdfa6b381afbf1c998e44cfda397b5504cdd0d67d9463"
+          },
+          {
+            "model": "DLinear",
+            "mse": 0.3849970585827108,
+            "mae": 0.4088737196175544,
+            "forecast_elements": 1871520,
+            "predictions_sha256": "53390efecbdb2894ad5d962629610e247b260e92f6a7e44252576c33d2884392"
+          }
+        ],
+        "replay_verified": true
+      }
+    }
+  ],
+  "results": [
+    {
+      "model": "Linear",
+      "mse": 0.38348711663611407,
+      "mae": 0.406375434990337
+    },
+    {
+      "model": "NLinear",
+      "mse": 0.3902766709430925,
+      "mae": 0.4079298413879834
+    },
+    {
+      "model": "DLinear",
+      "mse": 0.38095635608151296,
+      "mae": 0.40487139478101986
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+The five criteria below define what to check. No implementation code or results were supplied, so replication cannot yet be scored.
+
+1. **Linear: direct temporal forecasting.** For each of the seven channels, apply the same learned temporal linear map independently to the ordered 336-step history to predict all 96 future steps at once:
+   \[
+   \hat X_i = W X_i,\qquad W\in\mathbb{R}^{96\times336}.
+   \]
+   The model must share weights across channels, without mixing channels or recursively feeding predictions back as inputs. The paper expresses the operation as \(WX_i\); the supplied text does not settle whether an implementation must include a bias.
+
+2. **NLinear: last-value normalization.** For each input window and channel, subtract its last observed value, apply a shared temporal linear layer, and add that same value to every predicted step:
+   \[
+   s_i=X_{336,i},\qquad
+   \hat X_i=W(X_i-s_i\mathbf 1_{336})+s_i\mathbf 1_{96}.
+   \]
+   The reference value must come from the input window, not from future observations. Forecast channels independently and directly.
+
+3. **DLinear: decomposition and two forecasting branches.** Extract a trend using a length-25 moving average and define the remainder as the input minus that trend. Apply separate shared temporal linear layers to the two components and sum their outputs:
+   \[
+   X_{\mathrm{trend}}=\operatorname{MA}_{25}(X),\qquad
+   X_{\mathrm{rem}}=X-X_{\mathrm{trend}},
+   \]
+   \[
+   \hat X_i=W_{\mathrm{trend}}X_{\mathrm{trend},i}
+              +W_{\mathrm{rem}}X_{\mathrm{rem},i}.
+   \]
+   The moving average must preserve the 336-step length, and the two branches must each produce 96 steps without cross-channel mixing. The paper specifies initializing DLinear weights to \(1/L\) for its **weight-visualization experiment**; it does not establish that as a requirement for the main forecasting results.
+
+4. **Frozen forecasting hyperparameters and preprocessing.** Use ETTh1’s specified seven features in the given order, with lookback \(L=336\), horizon \(T=96\), hourly observations, and stride 1. Standardize each channel using its training-set mean and population standard deviation. Use chronological boundaries at rows 8640, 11520, and 14400 for the ends of train, validation, and test, respectively. Forecast targets must stay within their assigned split; validation and test histories may use preceding observations as context.
+
+5. **Training, selection, and evaluation.** Train each of Linear, NLinear, and DLinear separately for seeds 42, 43, and 44, using Adam, learning rate 0.001 with a constant schedule, batch size 64, shuffled training windows, and `drop_last=false`. Train for at most 50 epochs with patience 5, select the checkpoint with lowest validation MSE, and evaluate the test set only after selection. Report MSE and MAE in standardized units across **all** test windows and their forecast steps and channels:
+   \[
+   \operatorname{MSE}=\frac1N\sum_{j=1}^{N}(\hat y_j-y_j)^2,\qquad
+   \operatorname{MAE}=\frac1N\sum_{j=1}^{N}|\hat y_j-y_j|.
+   \]

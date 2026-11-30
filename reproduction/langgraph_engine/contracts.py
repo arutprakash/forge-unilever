@@ -86,6 +86,19 @@ def contract(value):
     value['protocol'] = validate_protocol(value['protocol'])
     if not isinstance(value['method_settings'], dict) or not value['method_settings']:
         raise ValueError('Explicit method-specific settings are required')
+    choices = value['method_settings'].get('paper_choices')
+    if not isinstance(choices, dict) or not choices:
+        raise ValueError('method_settings.paper_choices must distinguish explicit requirements from assumptions')
+    for name, choice in choices.items():
+        if (not isinstance(name, str) or not isinstance(choice, dict) or
+                set(choice) != {'status', 'value', 'evidence'} or
+                choice['status'] not in ('explicit', 'assumption', 'unspecified', 'not_applicable') or
+                not isinstance(choice['evidence'], list)):
+            raise ValueError('Invalid paper choice evidence classification')
+        if choice['status'] == 'explicit' and not choice['evidence']:
+            raise ValueError('Explicit method choices require paper evidence')
+        if choice['status'] in ('unspecified', 'not_applicable') and choice['value'] is not None:
+            raise ValueError('Unspecified choices cannot impose architecture values')
     if not isinstance(value['rubric'], list) or len(value['rubric']) != 5:
         raise ValueError('Freeze exactly five paper-derived rubric criteria')
     for i, point in enumerate(value['rubric'], 1):

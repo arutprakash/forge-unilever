@@ -86,3 +86,98 @@ metric evaluator does not independently establish training-schedule adherence.
 
 For future entries, record a unique fix ID, date, affected run, failure, root cause,
 changed files, recovery steps, validation, and any remaining limitations.
+
+## FIX-002 — New engine review scope, seed execution, and training evidence
+
+Date: 2026-11-30. Status: regression checks pass; live validation is recorded below.
+
+### Failures and causes
+
+Initial Paper 1 `--engine langgraph` attempts exposed several engine-level issues:
+
+- The controller did not explicitly forward the frozen tool-call budget into its
+  MCP subprocess; Codex's environment filtering prevented tool initialization.
+- Shared review instructions required source/execution evidence even at the
+  pre-implementation protocol stage.
+- A simplified paper equation/parameter count was interpreted as a prohibition
+  on biases, conflicting with preserving the original author architecture.
+- The protocol accepted three seeds, while the new engine originally trained and
+  evaluated only one checkpoint per model.
+- Reviewers lacked the trusted evaluator interface/source and requested that
+  candidates implement host-owned metrics and seed selection.
+- Planner retries lacked the previous draft and accumulated review feedback, so
+  a correction could disappear during a later repair.
+- Training evidence could contain epoch claims while stdout logs were empty.
+  A fixable evidence gap could stop as inconclusive without a pre-test repair.
+- Failure summaries could lose reviewer findings or collapse inconclusive into a
+  generic failure.
+
+### Changes and invariants
+
+The new engine now passes the tool budget explicitly, labels each review stage,
+and supplies reviewers with read-only host evaluator source and an execution
+contract. The contract identifies raw candidate training data versus host-scaled
+final windows. No protected test values are exposed to development or review.
+
+`method_settings.paper_choices` classifies explicit, assumed, unspecified and
+inapplicable details. Unspecified choices cannot impose architectural values.
+Paper omissions alone do not justify removing biases; original author defaults
+are preserved and independent defaults are documented for alignment review.
+Explicit paper requirements remain enforceable.
+
+The host trains each model once per active seed in separate workspaces, validates
+all seed records, snapshots each checkpoint, and performs two fresh streaming
+passes per model and seed. Trusted per-seed MSE/MAE are averaged arithmetically.
+Missing seeds, mismatched coverage or inconsistent replay cannot pass. OLS/Ridge
+use solver/validation evidence rather than fabricated optimizer epochs.
+
+Training stdout must record each actual epoch or solver invocation, with its
+model, seed, validation metric and window counts. Host checks compare these logs
+with the evidence and protocol. Reviewers additionally inspect source and
+checkpoint selection metadata; matching declarations are not proof of optimizer
+internals.
+
+Planner repairs receive the prior contract and all previous review feedback.
+Actionable inconclusive findings can use the bounded pre-test repair loop while
+retaining the original verdict. Unsupported assets/tasks remain unsupported.
+There is no return to implementation after final test exposure. Failure reports
+retain findings and unknowns, and distinguish inconclusive outcomes.
+
+### Validation
+
+`reproduction/tests/test_new_engine.py` exercises both branches and all three
+seeds using mocked Docker transport and the real trusted metric evaluator. It
+checks two fresh passes, per-seed results, metric averaging rather than prediction
+ensembling, stage-specific evidence, architecture evidence classification,
+checkpoint/epoch/seed selection, solver evidence, stdout coverage, repair-history
+persistence and failure reasons. Existing evaluator/isolation/export tests remain
+part of the suite. These tests are not a claim that every catalog paper has run.
+
+Live Paper 1 validation archive:
+`papers/point-forecasting/paper1/paper1.langgraph/runs/lg-20261130T203336Z-43c937/`.
+Its manifest and RESULTS.md are the authority for the final outcome. Earlier
+failed/interrupted archives are retained unchanged. A future run uses the repaired
+engine; finalized historical attempts are not resumed or silently rewritten.
+
+### Final Paper 1 validation outcome
+
+All six training runs passed source/training review. All 36 chronological
+inference passes completed, covering all three models and seeds 42/43/44 in both
+branches with two fresh passes per checkpoint. Every per-seed replay passed and
+the independently computed arithmetic-mean comparison was `numerical_match`.
+The original numerical archive remains sealed and unchanged.
+
+A result-review scope/provenance gap was resolved through a separate audited
+`recheck`, with no retraining, inference, protected observation reads or model
+changes. The recheck passed numerical-record review and completed all three
+alignment assessments, retaining comments and detailed responses:
+
+- Full completed report: `papers/point-forecasting/paper1/paper1.langgraph/runs/lg-recheck-20261130T214252Z-e076ac/RESULTS.md`.
+- Curated export: `papers/point-forecasting/paper1/paper1.langgraph/committed/lg-recheck-20261130T214252Z-e076ac/`.
+
+Runtime image IDs are pinned independently of mutable tags. Result-only review
+archives preserve original runtime identity while recording their separate review
+environment. Stage-specific alignment instructions prevent a five-criterion paper
+rubric from replacing the four-category code rubric; malformed judgments receive
+bounded retries rather than numeric rescaling. Recheck regression tests verify
+that the original seal is unchanged and no training/inference service is invoked.

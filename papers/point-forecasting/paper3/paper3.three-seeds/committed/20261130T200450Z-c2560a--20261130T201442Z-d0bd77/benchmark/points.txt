@@ -1,0 +1,33 @@
+The five criteria below cover the requested **OLS and OLS_IN forecasting experiment**. No code was provided, so they are criteria for evaluation rather than scores or findings about an implementation.
+
+1. **OLS forecasting model.** Fit an unconstrained affine map from the 720 historical values to all 96 future values:
+   \[
+   \hat{\mathbf y}=A\mathbf x+\mathbf b,\qquad
+   A\in\mathbb R^{96\times720},\quad \mathbf b\in\mathbb R^{96}.
+   \]
+   Forecast each of the seven channels using that channel’s own history, without cross-channel inputs. Fit the intercept as well as the temporal weights.
+
+2. **OLS_IN model and instance normalization.** For each input window and channel, compute its temporal mean \(\mu(\mathbf x)\) and standard deviation \(\sigma(\mathbf x)\). The paper’s instance-normalized linear model is
+   \[
+   \mathbf x'=\frac{\mathbf x-\mu(\mathbf x)}{\sigma(\mathbf x)+\varepsilon},
+   \qquad
+   \hat{\mathbf y}=(A\mathbf x'+\mathbf b)(\sigma(\mathbf x)+\varepsilon)+\mu(\mathbf x).
+   \]
+   Its equivalent augmented-regression form is
+   \[
+   \hat{\mathbf y}=\widetilde A\mathbf x+\mathbf b\,\sigma(\mathbf x),
+   \qquad \widetilde A\mathbf 1=\mathbf 1,
+   \]
+   with the small stability term accounted for if used. Check that normalization is per instance and channel, and that the output is restored to the standardized dataset scale. A constant intercept in the augmented regression is not equivalent to the paper’s standard-deviation-scaled bias.
+
+3. **Closed-form least-squares fitting.** Fit both variants by minimizing forecast MSE, without ridge or lasso regularization. Use a numerically stable least-squares or SVD/pseudoinverse solver. For OLS, append a constant feature to the design matrix to fit the intercept. For OLS_IN, form each regression row from
+   \[
+   \mathbf z_i=[\,\mathbf x_i-\mu_i\mathbf 1,\ \sigma_i\,],
+   \qquad
+   \mathbf r_i=\mathbf y_i-\mu_i\mathbf 1,
+   \]
+   and solve \(\min_B\|ZB-R\|_F^2\) without an additional constant intercept; use the same stability convention at prediction time. The general least-squares solution is \(B^\star=Z^{+}R\). Preserve the row-sum-one constraint when expressing the fitted model in the equivalent \(\widetilde A\mathbf x+\mathbf b\sigma(\mathbf x)\) form.
+
+4. **Frozen hyperparameters and evaluation protocol.** Use lookback \(720\), horizon \(96\), hourly sampling, the seven specified features, and seeds \(42,43,44\). Standardize each channel using its training mean and **population** standard deviation. Use the specified boundaries: train end \(10452\), validation end \(13936\), and test end \(17420\). Evaluate every eligible test window at stride 1 and report MSE and MAE in standardized units. These frozen values take precedence over differing paper settings.
+
+5. **Training and selection setup.** Fit using training data only, select any applicable checkpoint or candidate by lowest validation MSE, and access test results only after selection. The frozen protocol specifies batch size \(64\), shuffled training, no dropped final batch, learning rate \(0.001\), constant schedule, maximum \(50\) epochs, and patience \(5\). Since the named optimizer is OLS and the paper’s OLS models are closed-form solutions, an exact least-squares fit does not require gradient epochs or a learning-rate schedule; those settings should not silently turn OLS into an iterative optimizer.

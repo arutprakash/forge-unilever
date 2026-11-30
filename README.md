@@ -186,8 +186,8 @@ predictions are not averaged. All three repetitions must succeed. Deterministic
 closed-form solvers may return identical results across seeds.
 
 Historical archives retain their original single-seed results. This repetition
-behavior applies to the default engine and its older `--orchestrator langgraph`
-path; the separate experimental `--engine langgraph` has its own execution flow.
+behavior applies to all three execution paths, including `--engine langgraph`.
+The separate engine also performs two fresh streaming inference passes per seed.
 
 ### Useful flags
 
@@ -369,8 +369,9 @@ review is separate from the optional AutoReproduce suite. See the
 
 ### Separate experimental engine
 
-This engine remains a distinct implementation requiring runtime validation.
-Do not assume its training/repetition contracts or reports match the default
+This experimental engine has regression tests and a validated Paper 1 run,
+including three seeds and fresh streaming replay. Other papers still require
+method-specific validation. Its contracts and report layout differ from the default
 engine. It needs Python 3.10+ and a separate environment:
 
 ```bash
@@ -386,7 +387,10 @@ python3.10 -m venv .venv-langgraph
 Change `plan` to `run` to execute. Use `--engine langgraph` for that engine's
 `benchmark` and `export` commands too. Its interrupted-run recovery uses
 `--resume PATH_TO_RUN` with identical input, model, mode, phase, budget, and
-release flags. The default engine has no equivalent automatic resume command.
+release flags. The default engine has no equivalent automatic resume command. A sealed new-engine
+run stopped only by result review can use `recheck --engine langgraph --run-dir
+PATH_TO_RUN`: this creates a separate review archive without retraining, changing
+models, or reading protected observations. See the engine guide for eligibility.
 
 For frozen releases, controlled/published modes, development/validation/held-out
 phases, and the `improve` campaign command, follow the

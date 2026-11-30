@@ -63,11 +63,15 @@ def export(root):
         save(folder/'provenance.json',{'engine':'langgraph','source_run':str(root),'source_seal':verified,
              'inputs':manifest['inputs'],'images':read_json(root/'images.json'),
              'release':manifest['release'],'engine_sources':manifest['engine_sources'],
+             'recheck_origin':manifest.get('recheck'),
              'author_commit':state['author'].get('author_commit'),
              'excludes':['checkpoints','predictions','author checkout','input PDF/CSV','raw transcripts']})
+        for branch in ('author','generated'):
+            destination=folder/'results'/branch;destination.mkdir(parents=True)
+            shutil.copyfile(safe_file(root,f'results/{branch}/metrics.json'),destination/'metrics.json')
         if (root/'alignment/suite-results.json').exists():
             (folder/'benchmark').mkdir()
-            for name in ('suite-results.json','high.txt','low.txt','mixed.txt'):
+            for name in ('RESULTS.md','suite-results.json','high.txt','low.txt','mixed.txt'):
                 if (root/'alignment'/name).is_file():shutil.copyfile(root/'alignment'/name,folder/'benchmark'/name)
         (folder/'README.md').write_text('# LangGraph reproduction export\n\nSee RESULTS.md, contract.json and provenance.json. Generated code uses the streaming inference contract described in reproduction/langgraph_engine/README.md. Original archives retain model checkpoints.\n')
         seal_run(folder);folder.rename(dest)
@@ -166,6 +170,9 @@ def run(config, model, run_id=None, resume=None, release_file=None, budgets=None
                '- Epoch records are declarations checked against logs, not trusted optimizer instrumentation.',
                '- Post-test feedback is never routed to implementation agents.', '']
         if state.get('error') or manifest.get('error'):lines+=['Error: '+str(state.get('error') or manifest.get('error')),'']
+        if state.get('comparison',{}).get('seeds'):
+            lines += ['Metrics are arithmetic means over shared seeds: '+
+                      ', '.join(map(str,state['comparison']['seeds']))+'.', '']
         if state.get('comparison',{}).get('models'):
             lines+=['| Model | Metric | Author | Generated | Relative gap |','|---|---|---:|---:|---:|']
             for row in state['comparison']['models']:
@@ -214,4 +221,88 @@ def benchmark(run_dir,model):
     finally:
         service.close();save(root/'evaluation.json',result)
         seal=seal_run(root);print(f'LangGraph evaluation: {root}\nSeal: {seal}',flush=True)
+    return root
+
+
+def recheck(run_dir, model=None, no_export=False):
+    """Re-review complete numerical evidence after a result-review-only stop.
+
+    No training, inference, protected data reads or feedback to implementations.
+    The original sealed archive is verified before and after a separate review.
+    """
+    dependency_check()
+    from .workflow import Workflow
+    from benchmark import score
+    source=Path(run_dir).resolve();original=verify_run(source)
+    old=read_json(source/'manifest.json');state=read_json(source/'graph-result.json')
+    if (old.get('engine')!='langgraph' or old['status']!='inconclusive' or
+            state.get('status')!='inconclusive' or not (source/'test-exposure.json').exists() or
+            not all(state.get(branch,{}).get('status')=='accepted' for branch in ('author','generated')) or
+            not all(branch in state.get('metrics',{}) for branch in ('author','generated'))):
+        raise ValueError('Recheck requires a sealed result-review-only inconclusive run with both branches accepted')
+    for branch in ('author','generated'):
+        record=state[branch]
+        for value in [record['locked'],*record['trained_seeds'].values()]:
+            if not Path(value).resolve().is_relative_to(source):
+                raise ValueError('Recheck branch artifact is outside its sealed source archive')
+    stages={branch:{'status':'evaluated','training_review':state[branch]['training_review']['verdict']}
+            for branch in ('author','generated')}
+    comparison=score(state['metrics']['author'],state['metrics']['generated'],
+                     old['config']['benchmark_policy'],stages)
+    if comparison!=state['comparison']:
+        raise ValueError('Original comparison differs from recomputed trusted records')
+    name='lg-recheck-'+datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+uuid.uuid4().hex[:6]
+    root=source.parent/name;root.mkdir()
+    origin={'source_run':str(source),'source_seal':original,
+            'original_images':read_json(source/'images.json'),
+            'original_input_hashes':old.get('inputs',{}),'scope':'Post-test result review only; no training, inference, data or model changes.'}
+    save(root/'recheck-origin.json',origin)
+    events=[json.loads(line) for line in (source/'audit/events.jsonl').read_text().splitlines()]
+    save(root/'original-stream-events.json',[event for event in events if event['event'] in ('stream_started','stream_complete')])
+    shutil.copytree(source/'inputs',root/'inputs')
+    for filename in ('contract.json','contract-lock.json','comparison.json','test-exposure.json'):
+        shutil.copyfile(source/filename,root/filename)
+    for branch in ('author','generated'):
+        path=root/'results'/branch;path.mkdir(parents=True)
+        save(path/'metrics.json',state['metrics'][branch])
+    manifest={**old,'status':'running','model':model if model is not None else old['model'],
+              'engine_sources':engine_identity(),'recheck':origin,
+              'started_utc':datetime.now(timezone.utc).isoformat()}
+    save(root/'manifest.json',manifest)
+    service=Services(root,old['config'],manifest['model'],old['budgets'])
+    workflow=Workflow(service,old['config'],old['release'],old['budgets'],old['mode'],old['phase'],old['suite'])
+    started=time.monotonic()
+    state={**state,'status':'evaluated'}
+    try:
+        state.update(workflow.result_verify(state))
+        if state['status']=='verified':state.update(workflow.alignment(state))
+        state.update(workflow.report(state))
+        if verify_run(source)!=original:raise ValueError('Original archive changed during recheck')
+        manifest['status']='complete' if state['status']=='verified' else 'inconclusive'
+        manifest['alignment_status']=state.get('alignment',{}).get('status','not_run')
+    except BaseException as exc:
+        manifest.update(status='failed',error=str(exc));raise
+    finally:
+        service.close()
+        manifest['elapsed_seconds']=time.monotonic()-started
+        manifest['finished_utc']=datetime.now(timezone.utc).isoformat()
+        save(root/'graph-result.json',state);save(root/'manifest.json',manifest)
+        lines=['# LangGraph result recheck','',f'Status: {manifest["status"]}',
+               'Numerical comparison: '+state['comparison']['outcome'],
+               'Shared seeds: '+', '.join(map(str,state['comparison']['seeds'])),
+               'Original sealed run: '+str(source),'',origin['scope'],'',
+               'See comparison.json, results/, agents/result-verifier/, and alignment/ for evidence.']
+        lines += ['', '| Model | Metric | Author mean | Generated mean | Relative gap |',
+                  '|---|---|---:|---:|---:|']
+        for row in state['comparison']['models']:
+            for metric,value in row['metrics'].items():
+                gap=f'{value["relative_gap"]:+.2%}' if value['relative_gap'] is not None else 'undefined'
+                lines.append(f'| {row["model"]} | {metric} | {value["author"]:.6f} | {value["generated"]:.6f} | {gap} |')
+        if (root/'alignment/RESULTS.md').exists():
+            lines += ['', '[Alignment scores and comments](alignment/RESULTS.md)']
+        if manifest.get('error'):lines+=['',manifest['error']]
+        (root/'RESULTS.md').write_text('\n'.join(lines)+'\n')
+        seal=seal_run(root);print(f'Rechecked report: {root/"RESULTS.md"}\nSeal: {seal}',flush=True)
+    if manifest['status']=='complete' and not no_export:print(f'Curated export: {export(root)}',flush=True)
+    if manifest['status']!='complete':raise RuntimeError('Result recheck did not pass; inspect '+str(root/'RESULTS.md'))
     return root

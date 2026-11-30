@@ -1,0 +1,18 @@
+1. **Instance normalization and frequency representation: [20/20 points]**  
+   In `models.py`, `FITS.forward` computes a separate mean and population variance for each window and channel, normalizes the input, and applies `torch.fft.rfft` along the time axis. The spectrum remains complex through the learned layer. After reconstruction, the same scale and mean are restored. The `1e-5` variance stabilizer is a numerical choice not fixed by the criterion.
+
+2. **Low-pass filtering and complex interpolation: [19/20 points]**  
+   `FITS.forward` retains the first `cutoff` non-DC bins and discards higher frequencies. `FITS.linear` is one complex-valued linear layer shared across channels, with output size approximately `cutoff * 456 / 360`. One point is deducted because the band excludes DC and uses a separate zero DC output; this is consistent with zero-mean normalization but differs from a cutoff convention that counts DC among the retained bins.
+
+3. **Forecast reconstruction and supervision: [20/20 points]**  
+   `FITS.forward` constructs a zero-padded spectrum with zero DC, calls `irfft` at length 456, and scales by `456/360` to account for FFT length. `train.py` tests both forecast-only and combined backcast-plus-forecast time-domain MSE, records the selected mode, and uses validation forecast MSE for selection. `predict.py` returns the final 96 points.
+
+4. **Hyperparameters and selection: [16/20 points]**  
+   `train.py` reads the look-back, horizon, features, optimizer settings, and training parameters from the supplied protocol. It searches daily-harmonic-based cutoffs using validation MSE, with constant learning rate and early stopping when configured as specified. However, it runs only `p['seed']`, which is 42, and never iterates over the required seeds 43 and 44. Actual selected cutoff and training results are not provided, so they cannot be verified.
+
+5. **Training and evaluation setup: [14/20 points]**  
+   `data.py` computes per-channel training means and population standard deviations, and `Windows` creates stride-one chronological windows. `train.py` shuffles training windows, keeps incomplete batches, and selects checkpoints by validation forecast MSE with patience; test predictions are produced only after selection. However, `predict.py` saves forecasts without calculating or reporting test MSE or MAE, and there are no per-seed results or aggregate across the three seeds. The actual CSV and runtime outputs are unavailable, so split coverage and execution cannot be independently verified.
+
+**Final score: 89/100 points**
+
+Score explanation: The FITS frequency-domain model, reconstruction, validation selection, and data preparation closely follow the criteria. The main deductions are for running only one prescribed seed and omitting test metric reporting and the across-seed aggregate; runtime results and dataset contents were not provided.

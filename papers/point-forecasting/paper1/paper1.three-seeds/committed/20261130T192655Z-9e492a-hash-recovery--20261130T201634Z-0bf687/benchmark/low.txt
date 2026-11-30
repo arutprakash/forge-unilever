@@ -1,0 +1,30 @@
+**Similarities**
+
+- **Forward structure:** `models.py:Forecast` follows the same three shared-channel forecasting paths as the standard models. Linear projects the lookback dimension to the horizon; NLinear subtracts the last observation, projects, and adds it back; DLinear projects seasonal and trend components separately and sums them. Outputs have shape `[batch, horizon, channels]`.
+- **DLinear decomposition:** `Forecast.forward` uses replicate padding of 12 points on each side and a stride-1 average pool of width 25. This matches `models/DLinear.py:moving_avg` and `series_decomp` for the configured kernel.
+- **Training settings:** Both training scripts use Adam, mean squared error, protocol-specified learning rate and batch size, and the same constant or exponential learning-rate formula. They use the same epoch limit and patience-based stopping rule.
+- **Data and evaluation:** For valid protocol boundaries and finite data, both standardize using training-set population statistics, construct the same windows, shuffle training batches with a seeded generator, calculate element-weighted validation MSE, and predict from the best-validation model.
+
+**Differences**
+
+- **Linear biases:** `models.py:Forecast.__init__` sets `bias=False` for every projection. The standard `models/Linear.py`, `models/NLinear.py`, and `models/DLinear.py` use `nn.Linear` with its default `bias=True`. This removes one learned horizon-length bias from Linear and NLinear and two from DLinear, changing their representable functions, parameter counts, initialization and training outcomes.
+- **NLinear gradient:** `models/NLinear.py:Model.forward` detaches the last observation; `Forecast.forward` does not. Forward values agree apart from the missing bias, and parameter gradients agree when inputs do not require gradients, as in these training loops. Input gradients differ if the model is used in a larger differentiable pipeline.
+- **Individual-channel mode:** The standard models implement individual per-channel projections, while `Forecast` only implements shared projections. The supplied `core.py:make_model` always sets `individual=False`, so this does not change the stated experiment but limits general architectural equivalence.
+- **Protocol handling:** Standard `train.py` rejects protocols that do not specify Adam, shuffled training and `drop_last=False`. Generated `train.py` always uses Adam and `drop_last=False`, but follows `training_shuffle` without rejecting false. Consequently, behavior differs for unsupported configurations. Generated `data.py` also rejects non-finite data and clamps window starts to the lookback, whereas standard `core.py:Windows` rejects starts before it.
+- **Smoke run:** Standard `train.py` performs one update on at most two samples for the first model; generated `train.py` performs an update for each model with up to four samples. This changes the smoke procedure, though not the full training loop.
+
+**Scoring**
+
+Overall Structure: 23/25 (The three forward paths and temporal/channel handling match closely. Full credit is reduced because the generated model omits the standard models’ individual-channel path.)
+
+Model Details: 19/25 (The decomposition, pooling and projection layout match in shared mode, but all projections lack learned biases. NLinear also has different input-gradient behavior, and individual-channel projections are absent.)
+
+Training Details: 24/25 (Adam, MSE, batch sizing, learning-rate schedule and stopping settings match for a supported protocol. The generated script does not enforce all optimizer and batching protocol requirements.)
+
+Experimental Integrity: 21/25 (Preprocessing, windows, gradient updates and validation selection mostly match for valid data and the supported protocol. The changed model parameters affect initialization and results; protocol validation, boundary handling and smoke execution also differ.)
+
+Total Score: 87/100
+
+The implementations are **not completely equivalent**. The shared forecasting design and main training procedure are closely replicated, but the missing biases change the models being trained. No paper or separate protocol file was supplied, so equivalence to requirements beyond the provided code cannot be verified.
+
+Score explanation: The replica preserves the main forecasting paths, decomposition and training procedure, but missing linear biases change every model. Individual-channel support, protocol validation and smoke-run behavior also differ.

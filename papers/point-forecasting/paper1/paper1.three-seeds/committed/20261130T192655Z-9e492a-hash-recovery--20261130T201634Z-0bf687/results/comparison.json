@@ -1,0 +1,68 @@
+{
+  "models": [
+    {
+      "model": "Linear",
+      "metrics": {
+        "mse": {
+          "author": 0.37944585414243687,
+          "generated": 0.37927805044607854,
+          "difference": -0.00016780369635832626,
+          "relative_gap": -0.0004422335743727375,
+          "absolute_relative_gap": 0.0004422335743727375,
+          "within_tolerance": true
+        },
+        "mae": {
+          "author": 0.4026550828701072,
+          "generated": 0.40321455328996236,
+          "difference": 0.000559470419855157,
+          "relative_gap": 0.0013894532657262816,
+          "absolute_relative_gap": 0.0013894532657262816,
+          "within_tolerance": true
+        }
+      }
+    },
+    {
+      "model": "NLinear",
+      "metrics": {
+        "mse": {
+          "author": 0.3851560111978629,
+          "generated": 0.38499795204120346,
+          "difference": -0.00015805915665945136,
+          "relative_gap": -0.00041037696949834955,
+          "absolute_relative_gap": 0.00041037696949834955,
+          "within_tolerance": true
+        },
+        "mae": {
+          "author": 0.4042141050368683,
+          "generated": 0.4040938021133127,
+          "difference": -0.00012030292355558192,
+          "relative_gap": -0.00029762178522842273,
+          "absolute_relative_gap": 0.00029762178522842273,
+          "within_tolerance": true
+        }
+      }
+    },
+    {
+      "model": "DLinear",
+      "metrics": {
+        "mse": {
+          "author": 0.3837634957816812,
+          "generated": 0.3838765875085921,
+          "difference": 0.00011309172691092995,
+          "relative_gap": 0.00029469120474988217,
+          "absolute_relative_gap": 0.00029469120474988217,
+          "within_tolerance": true
+        },
+        "mae": {
+          "author": 0.4069999289628602,
+          "generated": 0.40777251514307244,
+          "difference": 0.0007725861802122536,
+          "relative_gap": 0.0018982464743446039,
+          "absolute_relative_gap": 0.0018982464743446039,
+          "within_tolerance": true
+        }
+      }
+    }
+  ],
+  "outcome": "numerical_match"
+}

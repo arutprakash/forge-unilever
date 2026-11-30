@@ -1,0 +1,47 @@
+{
+  "models": [
+    {
+      "model": "OLS",
+      "metrics": {
+        "mse": {
+          "author": 0.43202255689931923,
+          "generated": 0.4341019736216859,
+          "difference": 0.002079416722366667,
+          "relative_gap": 0.00481321331295964,
+          "absolute_relative_gap": 0.00481321331295964,
+          "within_tolerance": true
+        },
+        "mae": {
+          "author": 0.4448749118469394,
+          "generated": 0.4496981003922934,
+          "difference": 0.004823188545354018,
+          "relative_gap": 0.010841673506222466,
+          "absolute_relative_gap": 0.010841673506222466,
+          "within_tolerance": true
+        }
+      }
+    },
+    {
+      "model": "OLS_IN",
+      "metrics": {
+        "mse": {
+          "author": 0.4357197736745956,
+          "generated": 0.4456078394152636,
+          "difference": 0.009888065740668028,
+          "relative_gap": 0.02269363553845192,
+          "absolute_relative_gap": 0.02269363553845192,
+          "within_tolerance": true
+        },
+        "mae": {
+          "author": 0.4471208384104494,
+          "generated": 0.46180798213775853,
+          "difference": 0.014687143727309115,
+          "relative_gap": 0.03284826486621177,
+          "absolute_relative_gap": 0.03284826486621177,
+          "within_tolerance": true
+        }
+      }
+    }
+  ],
+  "outcome": "numerical_match"
+}

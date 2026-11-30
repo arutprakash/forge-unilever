@@ -1,0 +1,13 @@
+1. **Linear: [20/20 points]** `models.py` defines `self.first` as a 336-to-96 linear layer and applies it after transposing channels into a batch-like dimension. The same weights therefore forecast each channel independently and directly. Its lack of bias is consistent with the criterion’s stated uncertainty about bias.
+
+2. **NLinear: [20/20 points]** In `Forecast.forward`, `last = x[:, :, -1:]` takes the last value from each input channel. The model subtracts it before the shared temporal layer and adds it back to every forecast step. It neither uses future values nor mixes channels.
+
+3. **DLinear: [20/20 points]** `Forecast.forward` uses replicate padding of 12 steps on each side followed by a length-25 moving average, preserving the input length. It forecasts the remainder and trend through separate shared linear layers and sums the results. The criterion does not require the special weight initialization used for the paper’s visualization experiment.
+
+4. **Frozen forecasting hyperparameters and preprocessing: [18/20 points]** `load_data` selects features in protocol order and standardizes them using the training rows’ means and population standard deviations. `Windows` uses stride 1, keeps targets within their splits, and permits preceding observations as context. The protocol supplies the prescribed dimensions and boundaries. However, `load_data` does not read or check the timestamp column, so hourly spacing is not verified; whether the supplied CSV actually has hourly observations is unknown.
+
+5. **Training, selection, and evaluation: [12/20 points]** `train.py` implements the specified Adam settings, shuffled training batches, constant schedule, epoch limit, patience, and lowest-validation-MSE checkpoint selection. It selects all models before `predict.py` generates forecasts for all test windows. However, it runs only `p['seed']`—42 under the supplied protocol—rather than all three seeds, and neither file computes or reports test MSE or MAE. The saved predictions are in standardized units, but the required evaluation is incomplete.
+
+**Total: 90/100 points**
+
+Score explanation: The three model implementations match their specified forecasting operations, and the windowing and standardization largely follow the protocol. Deductions reflect the missing hourly timestamp check, the absence of runs for all required seeds, and the lack of reported test MSE and MAE.

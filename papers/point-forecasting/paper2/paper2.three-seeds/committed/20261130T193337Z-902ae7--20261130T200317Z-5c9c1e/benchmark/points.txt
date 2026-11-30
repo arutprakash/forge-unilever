@@ -1,0 +1,29 @@
+No implementation was provided, so these are **five evaluation criteria**, not replication scores. The frozen protocol takes precedence where it specifies an experimental choice.
+
+1. **Instance normalization and frequency representation.** For each input window and channel, apply reversible instance-wise normalization to obtain a zero-mean series, then use a real FFT along the time axis. Preserve the complex representation, including amplitude and phase:
+   \[
+   X(f)=|X(f)|e^{j\theta(f)}
+       =|X(f)|\bigl(\cos\theta(f)+j\sin\theta(f)\bigr).
+   \]
+   After the inverse transform, reverse the same instance normalization so the output is in the input’s standardized units. The paper does not specify every numerical detail of normalization, such as its epsilon.
+
+2. **Low-pass filtering and complex interpolation.** Retain low-frequency components up to the selected cutoff frequency (COF) and discard higher frequencies. Apply a **single complex-valued linear layer** to interpolate the retained spectrum; complex weights must be able to represent amplitude scaling and phase shifts. For input length \(L_i\) and output length \(L_o\), the paper defines
+   \[
+   \eta_{\mathrm{freq}}
+   =\frac{L_o/2}{L_i/2}
+   =\frac{L_o}{L_i}
+   =\eta.
+   \]
+   Thus a retained band of length \(K\) is mapped to approximately \(\eta K\) frequency coefficients. Share this layer’s weights across the seven channels, as in the paper’s multivariate FITS setup.
+
+3. **Forecast reconstruction and supervision.** Interpolate a 360-point look-back into a combined look-back and forecast of 456 points:
+   \[
+   \eta_{\mathrm{Fore}}=1+\frac{H}{L}
+   =1+\frac{96}{360}
+   =\frac{19}{15}.
+   \]
+   Zero-pad the interpolated spectrum to the required inverse-transform size, handle the zero-frequency component consistently with normalization, and apply an inverse real FFT with output length 456. Check any FFT length-dependent amplitude scaling so the reconstructed signal has the correct scale. Use time-domain MSE for supervision; the paper examines both forecast-only and combined backcast-plus-forecast loss, so the chosen variant must be identified and assessed accordingly. Evaluate the final 96 output points as the forecast.
+
+4. **Hyperparameters and selection.** Fix look-back \(L=360\), horizon \(H=96\), and the seven specified features. Choose the COF using validation performance, consistent with the paper’s harmonic-based cutoff search; do not claim a unique cutoff is mandated by the paper or protocol. Use the frozen protocol’s Adam learning rate of \(0.001\), batch size 64, maximum 50 epochs, patience 5, constant learning rate, and seeds 42, 43, and 44. These frozen choices override the paper’s broader look-back search and five-run reporting.
+
+5. **Training and evaluation setup.** Use training-channel means and population standard deviations for standardization, with the specified chronological split boundaries: 10,452, 13,936, and 17,420. Shuffle training windows, retain the final incomplete batch, and select the checkpoint with the lowest validation MSE, using patience 5. Select hyperparameters and checkpoints without consulting test results. Evaluate all eligible test windows at stride 1, reporting forecast-horizon MSE and MAE in standardized units for each prescribed seed and an aggregate across seeds.

@@ -1,0 +1,213 @@
+{
+  "run_id": "20261130T200450Z-c2560a",
+  "experiment": "paper3.three-seeds",
+  "started_utc": "2026-11-30T20:04:50.273449+00:00",
+  "finished_utc": "2026-11-30T20:14:42.052879+00:00",
+  "stages": {
+    "author": {
+      "status": "evaluated",
+      "elapsed_seconds": 289.167210875,
+      "llm_usage": {
+        "turns": 1,
+        "tokens": {
+          "input_tokens": 269759,
+          "cached_input_tokens": 228224,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 4362,
+          "reasoning_output_tokens": 304
+        },
+        "models": [],
+        "usd": null,
+        "usd_note": "Subscription cost is not inferred from token counts."
+      }
+    },
+    "paper-only": {
+      "status": "evaluated",
+      "elapsed_seconds": 226.88824729200002,
+      "llm_usage": {
+        "turns": 1,
+        "tokens": {
+          "input_tokens": 195738,
+          "cached_input_tokens": 165248,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 3850,
+          "reasoning_output_tokens": 82
+        },
+        "models": [],
+        "usd": null,
+        "usd_note": "Subscription cost is not inferred from token counts."
+      }
+    }
+  },
+  "source_seal": {
+    "verified_files": 612,
+    "seal_sha256": "8cd6fa3011eda8c6e45e3ad20ed88d9c7a976e42a5b392f69cc40f5d6460a8b7"
+  },
+  "evaluation_id": "20261130T201442Z-d0bd77",
+  "evaluation_seal": {
+    "verified_files": 171,
+    "seal_sha256": "3be78daedabc2c71cb80eb6b060a66fdf1a63f1cf2995fb4fabaa1d4a5f1ad23"
+  },
+  "author": {
+    "url": "https://github.com/sir-lab/linear-forecasting.git",
+    "ref": "HEAD"
+  },
+  "author_commit": "9abf0db2b73ff27ebdaf8b852d9eca0fed660b71",
+  "inputs": {
+    "dataset.csv": {
+      "bytes": 2589657,
+      "sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066"
+    },
+    "paper.pdf": {
+      "bytes": 969981,
+      "sha256": "46c4ec662bb221f87d44f0fb874f85c1f66f84c8daa830109dd221e7ce879f61"
+    },
+    "protocol.json": {
+      "bytes": 959,
+      "sha256": "1b265bb9b2e2be0f905cfc330a5c2176c5c50fda31dd6620d7adab26dba6f0e9"
+    }
+  },
+  "images": {
+    "runtime": {
+      "tag": "forge-runtime:20db5c5ae344",
+      "id": "sha256:e49ff16a47559ee64ae4ae849287cc7b36dca543401a2473f55ad9c2897debff",
+      "repo_digests": [
+        "forge-runtime@sha256:e49ff16a47559ee64ae4ae849287cc7b36dca543401a2473f55ad9c2897debff"
+      ]
+    },
+    "controller": {
+      "tag": "forge-controller:20db5c5ae344",
+      "id": "sha256:423bf347f3a11fe52330482b8103fb8d9d95ab1d264bd6e10ea2fd11602bf1d1",
+      "repo_digests": [
+        "forge-controller@sha256:423bf347f3a11fe52330482b8103fb8d9d95ab1d264bd6e10ea2fd11602bf1d1"
+      ]
+    },
+    "proxy": {
+      "tag": "forge-proxy:20db5c5ae344",
+      "id": "sha256:93df5adae724ebfc8c94048e8f2d494f9bc0e5a6e7f873784c9d750afc26bd26",
+      "repo_digests": [
+        "forge-proxy@sha256:93df5adae724ebfc8c94048e8f2d494f9bc0e5a6e7f873784c9d750afc26bd26"
+      ]
+    }
+  },
+  "pipeline_sources": {
+    "audit.py": "704e90974beae7c74a8e956e62f1bc0abfb83b75af3a28ecbb55d590c8a958b0",
+    "benchmark.py": "3214b4faf44a1b20bb68578d9545226f75e93be475c21271393bfdee6fb6b8e4",
+    "configuration.py": "3f51734232883761456fec4c139b3a070bcbafd5d7af277a14e0bc49fd838562",
+    "exporter.py": "1b369a2fcdeac823290a581284ca41ae9a8cf34ec09fd4035c58d002d7eacb39",
+    "pipeline.py": "5786ea0874b01326af7e61e23d96f504ea07fe0f24843b24b430aca47afd95e0",
+    "suites.py": "5b54fd3dd965492f38f18876601bdbd6313a30e217da7696d633db4b0ede3c64"
+  },
+  "copied_files": {
+    "generated-code/README.md": {
+      "source": "paper-only/generated-code/README.md",
+      "origin": "run",
+      "sha256": "4861bf816cc5b4aa9af66466328c32a1e3da3f722394899bfbd454954809ee23"
+    },
+    "generated-code/implementation.md": {
+      "source": "paper-only/generated-code/implementation.md",
+      "origin": "run",
+      "sha256": "d5a51be3aa33cfae05f9980d53303176646a156f5bad7cc86b43821ceb55f43c"
+    },
+    "generated-code/models.py": {
+      "source": "paper-only/generated-code/models.py",
+      "origin": "run",
+      "sha256": "015de0a1de42fd235eb9fb1472dc8a85456dac021fb6e3e34ab0ebcdffc43ec7"
+    },
+    "generated-code/predict.py": {
+      "source": "paper-only/generated-code/predict.py",
+      "origin": "run",
+      "sha256": "632d80cea5fd4915862327c232dbd6ceab4f46d7e1579d5d77b93639fa404b42"
+    },
+    "generated-code/replay.json": {
+      "source": "paper-only/generated-code/replay.json",
+      "origin": "run",
+      "sha256": "280da3b6821b4be7ef3bca6bc86454f3271a608888139f4cb057b634115df57f"
+    },
+    "generated-code/train.py": {
+      "source": "paper-only/generated-code/train.py",
+      "origin": "run",
+      "sha256": "7417c142e55c39de1aeaabc2ec5d72f99935134c4597c28a35c65a25f3d0dedc"
+    },
+    "protocol.json": {
+      "source": "inputs/protocol.json",
+      "origin": "run",
+      "sha256": "1b265bb9b2e2be0f905cfc330a5c2176c5c50fda31dd6620d7adab26dba6f0e9"
+    },
+    "results/RESULTS.md": {
+      "source": "RESULTS.md",
+      "origin": "run",
+      "sha256": "8726d359e44b1c61e1354d34781566923c8c4dd52930cd16523a5bf18d123bad"
+    },
+    "results/benchmark.json": {
+      "source": "benchmark.json",
+      "origin": "run",
+      "sha256": "a1f5d3e947bcf4a889a2dad9ec3ba68e1b0c3697956e38676bae677394c2dc78"
+    },
+    "results/comparison.json": {
+      "source": "comparison.json",
+      "origin": "run",
+      "sha256": "59ae1e62cca22a64fd6a8fb46a7a90f46dca96a612eadede1e5507a7d5e48bf7"
+    },
+    "results/benchmark-policy.json": {
+      "source": "benchmark-policy.json",
+      "origin": "run",
+      "sha256": "a39a77f492a6b7374e5d0961f7a64a63a23e20ea9d42c9a115adb1b304680e5e"
+    },
+    "results/author-metrics.json": {
+      "source": "author/run/results/metrics.json",
+      "origin": "run",
+      "sha256": "9b7eac7ac861514b2c631b8ddcb31549ae1c723f2b236a71efb0773274aa0096"
+    },
+    "results/generated-metrics.json": {
+      "source": "paper-only/results/metrics.json",
+      "origin": "run",
+      "sha256": "3bf5b2add31b0e210136a4def3de84feb37f690d65f6a611b4de2c006786f017"
+    },
+    "benchmark/RESULTS.md": {
+      "source": "RESULTS.md",
+      "origin": "evaluation",
+      "sha256": "d98fd73b83b19b8199abfd563307f8c60a4a158a38e99a308de952716af19377"
+    },
+    "benchmark/suite-results.json": {
+      "source": "suite-results.json",
+      "origin": "evaluation",
+      "sha256": "cde701d12ca564552bfa67cbd6668c9e8f9bf175309ff8ec493b57d38b564131"
+    },
+    "benchmark/execution.json": {
+      "source": "execution.json",
+      "origin": "evaluation",
+      "sha256": "edd27a6513603a025b04c4b022f55f992224fda9e877abfb84b6d7598f6fcaa9"
+    },
+    "benchmark/points.txt": {
+      "source": "points.txt",
+      "origin": "evaluation",
+      "sha256": "9974b089963f5a3b426098da59313b4904d9de0b376f87980f4b838f3caa58c6"
+    },
+    "benchmark/high.txt": {
+      "source": "high.txt",
+      "origin": "evaluation",
+      "sha256": "8deb27d4d14dcae7f3aa1a3fe0abe2225c37be956971a470a55e3aa0eef1282a"
+    },
+    "benchmark/low.txt": {
+      "source": "low.txt",
+      "origin": "evaluation",
+      "sha256": "a50c99ad4e965a5cb42bdd818612ec319c1127f335468afac931e83e29f79d0d"
+    },
+    "benchmark/mixed.txt": {
+      "source": "mixed.txt",
+      "origin": "evaluation",
+      "sha256": "41365e78ecb4bf91b15ccecafc480265c6198105ab10496d90f379eff8246c98"
+    }
+  },
+  "exclusions": [
+    "author checkout",
+    "checkpoints",
+    "prediction arrays",
+    "dataset",
+    "paper PDF",
+    "raw transcripts",
+    "credentials"
+  ],
+  "note": "Curated subset; original full run/evaluation seals are references, not included full archives."
+}

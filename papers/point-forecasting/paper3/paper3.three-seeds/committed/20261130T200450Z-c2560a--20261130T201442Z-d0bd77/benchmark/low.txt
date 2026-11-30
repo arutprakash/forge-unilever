@@ -1,0 +1,30 @@
+**Similarities:**
+
+- Both models map a lookback window to a multi-step forecast using a linear transformation. Neither contains convolutions, attention, activations, or an encoder-decoder stack.
+- For `OLS_IN`, standard `model.py:OLS.fit_ols_solutions` and generated `models.py:Forecast.forward` center each context, use its standard deviation as an additional predictor, and add the context mean back to the forecast.
+- Both preprocessing paths standardize each feature using the training split’s mean and population standard deviation, replacing zero standard deviations with one. They use the same training, validation, and test window boundaries and produce forecasts shaped `[batch, horizon, channel]`.
+- Both actual training paths use a single SVD-based fit, with no learning-rate schedule or iterative gradient updates. Their validation MSE is the mean squared error over all forecast elements.
+
+**Differences:**
+
+- **Channel sharing:** Standard `train.py:train` sets `individual=False`, so `model.py:OLS` pools all channel windows and fits one shared coefficient matrix and bias. Generated `train.py:main` fits each channel independently, and `models.py:Forecast` stores separate weights and biases per channel. The generated model therefore has more parameters and can produce materially different forecasts.
+- **Regularization:** Standard `OLS` uses `sklearn.linear_model.Ridge` with `alpha=1e-5`. Generated `train.py` uses unregularized `scipy.linalg.lstsq`. Even with shared data, the coefficients can differ, particularly for ill-conditioned or rank-deficient windows.
+- **Instance normalization:** Standard `OLS` appends `sqrt(variance + 1e-5)`; generated `train.py` and `Forecast.forward` use `sqrt(variance) + 1e-8`. These differ most for nearly constant contexts and change both fitting and prediction.
+- **Experiment ordering:** Standard `train.py` fits and validates all models before evaluating either on test data. Generated `train.py` evaluates the first model on test before fitting the second. Its code does not use the test result to alter the second fit, but this ordering weakens separation between model development and test evaluation.
+- **Smoke path:** Standard `train.py:smoke` first fits a small shared OLS model, copies its coefficients into a linear layer, verifies predictions, and takes an SGD step. The generated smoke path takes an SGD step from zero-initialized per-channel models. Neither smoke step is part of actual fitting.
+
+**Scoring:**
+
+Overall Structure: 18/25 (Both use direct linear multi-horizon forecasts and the same broad centering and mean-restoration flow. The generated model’s channel-specific transformations replace the standard model’s shared transformation.)
+
+Model Details: 15/25 (The linear forecasting and normalization mechanisms are similar, but channel-specific parameters and the different standard-deviation formula change the implemented model. There are no other spatial or temporal modules to compare.)
+
+Training Details: 16/25 (Both use a single SVD-based solution and elementwise MSE for validation, with no learning-rate decay in actual fitting. However, independent unregularized least squares differs from the shared ridge objective; batch size only controls evaluation batching, and the smoke SGD settings do not govern actual training.)
+
+Experimental Integrity: 17/25 (Training-only scaling, window boundaries, and evaluation targets match. Separate channel fitting, the altered normalized design matrix, and unregularized fitting change the experiment; test evaluation also begins before all models are fitted. The provided protocol’s actual values and resulting numerical impact are not shown.)
+
+Total Score: 66/100
+
+The segments are **not completely equivalent** in model definition or experimental execution. The scores reflect a shared forecasting framework and preprocessing, alongside differences that can change fitted coefficients and test behavior.
+
+Score explanation: Both implementations use direct linear forecasts, training-only scaling, matching window boundaries, and closed-form fitting. Separate channel models, unregularized fitting, a different normalization formula, and earlier test access prevent equivalence.

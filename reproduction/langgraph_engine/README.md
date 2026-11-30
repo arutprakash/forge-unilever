@@ -2,9 +2,12 @@
 
 This implementation is separate from `reproduction/pipeline.py`. Select it with
 `--engine langgraph`; omit the flag or use `--engine legacy` for existing behavior.
-Implementation is **written but unvalidated**: no agents, training, inference,
-benchmark campaigns, test suites or dependency installation were run while adding
-it, as requested. First runtime validation is still required.
+The engine has host regression coverage and a Paper 1 CPU validation with three
+shared seeds, full fresh replay, result review, and alignment scoring. It remains
+experimental; this is not validation of every paper in the catalog. Unsupported
+task adapters and missing assets are still reported explicitly. See
+[FIX-002](../../FIXES.md#fix-002--new-engine-review-scope-seed-execution-and-training-evidence)
+for causes, changes, tests and the numerical/review archive references.
 
 ## Setup — perform when ready
 
@@ -223,3 +226,65 @@ fine-tune model weights. No official held-out campaign is launched automatically
 | `alignment.py` | Pinned upstream evaluator integration with frozen criteria |
 | `runner.py` | SQLite persistence, immutable results, exports and recovery |
 | `prompts/`, `releases/` | Versioned role instructions and baseline checks |
+
+## Reliability and repeated-seed execution
+
+The host now trains every model once for each of the three shared protocol seeds
+in isolated workspaces. Training reads the active `protocol.seed`; candidate code
+must not loop over `protocol.seeds`. Every training-evidence model entry records
+its seed. Closed-form OLS/Ridge solvers record solver/validation evidence instead
+of artificial optimizer epochs. Each seed has its own checkpoint snapshot and two
+fresh streaming inference passes. Results are the arithmetic means of independently
+recomputed per-seed MSE/MAE; no prediction ensembling or partial-seed averages.
+Per-seed training lives under `branches/<branch>/training-N/seed-S/`; trusted
+metrics live under `results/<branch>/seed-S/metrics.json`, with the combined record
+at `results/<branch>/metrics.json`.
+
+Contracts classify architecture details in `method_settings.paper_choices` as
+explicit, assumption, unspecified or not_applicable, with evidence. Unspecified
+choices cannot impose values. Parameter-count shorthand is not proof that biases
+are absent. For unspecified details the author branch preserves author defaults
+and independent code documents framework defaults; differences remain visible to
+alignment review. Directly evidenced paper requirements still apply.
+
+Review requests identify their stage. Protocol review does not demand nonexistent
+source/checkpoints; implementation review does not demand full training results.
+Reviewers receive the host execution contract and read-only evaluator source,
+without test data, so host metrics/seed orchestration are not incorrectly demanded
+from candidate implementations. Unknowns and findings survive in failure reports;
+inconclusive and unsupported outcomes remain distinct. Alignment reports include
+judge explanations and detailed reasoning links.
+
+Regression tests exercise both branches, all seeds, fresh replay, real trusted
+metric computation, stage-specific evidence, evidence classifications and failure
+reasons with synthetic data and mocked Docker transport. These checks do not
+establish successful reproduction for every paper or provide missing task adapters.
+
+### Recheck a result-review-only stop
+
+For a sealed `inconclusive` run whose author/generated branches were accepted and
+whose full numerical evaluation completed, re-review the existing evidence with:
+
+```bash
+.venv-langgraph/bin/python forge.py recheck --engine langgraph --run-dir PATH_TO_RUN
+```
+
+This creates a new run archive referencing the verified original seal. It
+recomputes the comparison from recorded per-seed metrics, supplies result-review
+provenance and prior attestations, and can finish alignment/export. It does not
+retrain, rerun inference, read protected observations or send post-test findings
+to implementation agents. Source/training failures cannot use this command.
+The original archive remains unchanged. Result review concerns numerical records
+and provenance; architectural judgments remain in their earlier reviews and
+final alignment, rather than being reopened as a numerical-record gate.
+
+Runtime images are pinned to recorded IDs. Resuming requires those exact images;
+a mutable tag being rebuilt by another run cannot silently swap the environment.
+A separate result-only recheck records its review images independently while
+retaining the original training/inference image IDs in provenance. Preflight also
+checks SQLite checkpoint support, rather than checking only LangGraph and NumPy.
+
+Alignment scoring keeps the four-category `/25` code rubric separate from the
+five-criterion `/20` paper/mixed rubric. Invalid score formats receive bounded
+text-only retries; valid partial scores and attempted responses are retained if
+an assessment still fails. No score rescaling or post-test model feedback occurs.
