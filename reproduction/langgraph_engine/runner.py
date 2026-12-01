@@ -14,6 +14,7 @@ import uuid
 from audit import sha256, seal_run, verify_run
 from pipeline import save, file_inventory
 from .contracts import identity, read_json, release, safe_file
+from .methodology import describe_reference, paper_discrepancies
 from .services import Services, BASE, profile_csv, inventory
 
 DEFAULT_BUDGETS={'repairs':2,'tool_calls':40,'agent_seconds':900,
@@ -166,9 +167,16 @@ def run(config, model, run_id=None, resume=None, release_file=None, budgets=None
                f'- Execution / protocol verification: {state.get("status","interrupted")}',
                f'- Numerical comparison: {state.get("comparison",{}).get("outcome","unavailable")}',
                f'- Alignment stage: {state.get("alignment",{}).get("status","not_run")}',
+               '- Reference acceptance means author-code fidelity; paper-only fidelity is assessed separately.',
                '- Method and training verifiers supply evidence, not correctness proofs.',
                '- Epoch records are declarations checked against logs, not trusted optimizer instrumentation.',
                '- Post-test feedback is never routed to implementation agents.', '']
+        differences=paper_discrepancies(state.get('author',{}))
+        if differences:
+            lines+=['## Author reference versus paper', '',
+                    'The reference preserves author code; these differences do not assert paper fidelity.', '']
+            lines+=['- '+row['choice']+': '+row['description'].replace('\n',' ') for row in differences]
+            lines+=['']
         if state.get('error') or manifest.get('error'):lines+=['Error: '+str(state.get('error') or manifest.get('error')),'']
         if state.get('comparison',{}).get('seeds'):
             lines += ['Metrics are arithmetic means over shared seeds: '+
@@ -249,6 +257,8 @@ def recheck(run_dir, model=None, no_export=False):
             for branch in ('author','generated')}
     comparison=score(state['metrics']['author'],state['metrics']['generated'],
                      old['config']['benchmark_policy'],stages)
+    if 'reference_scope' in state['comparison']:
+        comparison=describe_reference(comparison,state['author'])
     if comparison!=state['comparison']:
         raise ValueError('Original comparison differs from recomputed trusted records')
     name='lg-recheck-'+datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+uuid.uuid4().hex[:6]

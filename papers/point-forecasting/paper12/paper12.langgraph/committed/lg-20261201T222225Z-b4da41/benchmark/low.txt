@@ -1,0 +1,39 @@
+## Similarities
+
+- Both forecasting paths create four input scales using average pooling with kernel and stride 2, apply two PDM blocks, and sum forecasts from all scales.
+- Both use a 25-step, endpoint-replicated moving average to decompose representations into seasonal and trend components. Their temporal mixing uses two linear layers with GELU: seasonal mixing runs fine to coarse, and trend mixing runs coarse to fine, with sequential residual additions.
+- Both use a 16-to-32-to-16 channel MLP, a temporal projection to the 96-step horizon, and a projection to the seven output features. These modules operate in materially different contexts, however.
+- Training uses Adam, mean squared error on the summed forecast, the supplied batch size and learning rate, the same schedule for the stated protocol, shuffled training windows, and patience-based early stopping. Both seed Python, NumPy, and PyTorch.
+- Both fit per-feature population statistics on training rows only, standardize development data, construct the same stride-one training and validation windows, and select by validation MSE. Neither training loop uses test targets.
+
+## Differences
+
+- **Input processing and representation:** The standard `Model.forecast` normalizes each scale per window with learned affine parameters, then reshapes the seven features into independent univariate series. `DataEmbedding_wo_pos` applies a bias-free, circular kernel-3 convolution and dropout. Generated `TimeMixer.forward` instead embeds all seven features jointly with a biased 7-to-16 linear layer and has no model normalization or dropout. This changes both feature interaction and temporal input processing.
+- **PDM computation:** In the configured standard `PastDecomposableMixing.forward`, each feature is processed independently, and the mixed seasonal and trend representations pass through `out_cross_layer` before being added to the original representation. The generated `PDM.forward` has a corresponding residual and channel MLP, but operates on jointly embedded features. Its temporal MLP dimensions and mixing order otherwise match the configured standard path.
+- **Forecast heads and output:** The standard shares one 16-to-1 projection across scales and features, reshapes the result back into features, sums scales, and applies finest-scale per-window denormalization. The generated model uses a separate 16-to-7 projection at each scale and returns the sum directly. These choices change parameter sharing and predictions.
+- **Paper evidence and branch roles:** Paper p. 5 Eq. 6 specifies a sum of scale predictions. The verified author source adds denormalization after that sum; this is a documented paper-versus-author discrepancy, not evidence that either branch should be rewritten. The generated joint linear embedding, absence of model normalization and dropout, and default linear biases are documented paper-only assumptions; bias and normalization are unspecified paper choices, so their presence or absence is not independently a paper violation.
+- **Experimental checks and numerical behavior:** Standard `train.py` checks timestamp spacing; generated training reads feature columns and does not check timestamps. The standard embedding uses explicit Kaiming initialization for its convolution, whereas the generated linear embedding uses PyTorch defaults. Validation sums errors in the model’s floating-point precision in the standard code and converts errors to double before summation in generated code, which can slightly affect selection near ties. Actual equivalence of outcomes cannot be established from source alone.
+
+## Scoring
+
+Both follow the multiscale PDM-to-FMM outline, including the direction of mixing and the ensemble forecast. The deduction reflects the different input representation, normalization, and output flow, which make the forward computations materially different.
+
+Overall Structure: 17/25
+
+The decomposition and temporal mixing match in kernel, activation, dimensions, and order, but embedding, feature independence, dropout, initialization, projection sharing, and denormalization differ. The paper’s unspecified bias and normalization do not justify treating either choice as a paper requirement.
+
+Model Details: 15/25
+
+The configured optimizer, ensemble MSE, batch size, learning rate, constant schedule, and epoch limit agree. The score reflects their equivalent training settings; different model parameters still produce different optimization trajectories.
+
+Training Details: 25/25
+
+Scaling, window boundaries, gradient updates, seeds, validation coverage, and early stopping agree. The deduction reflects the missing timestamp-interval check and different initialization and validation accumulation precision; the supplied code alone does not establish actual runs or results.
+
+Experimental Integrity: 23/25
+
+Total Score: 80/100
+
+The segments are **not completely equivalent** in model definition or experimental integrity. The score indicates substantial agreement in the controlled training protocol and broad architecture, alongside consequential differences in the computations being trained.
+
+Score explanation: Shared multiscale mixing and controlled training are strengths; input representation, normalization, output heads, initialization, and timestamp checking account for the deductions, while actual run behavior remains unverified.

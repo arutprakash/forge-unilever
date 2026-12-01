@@ -1,0 +1,23 @@
+1. **Target identity and role separation.** The candidate implements OLS using scikit-learn’s `LinearRegression`, matching the selected paper-only target in Appendix E. No author-reference implementation, source comparison, or `paper_discrepancies` record is provided, so the author branch and its role separation cannot be verified. That absence warrants a deduction; it does not establish that the author computations were changed.
+
+Score: [14/20 points]
+
+2. **Forecast model and channel independence.** The code fits a separate `LinearRegression` for each channel and uses its weights and fitted intercept to forecast that channel from its own context. With the specified protocol dimensions, the mapping is 720 to 336, matching the affine model and controlled separate-fit assumption. The author branch cannot be reviewed against its source because neither is supplied.
+
+Score: [17/20 points]
+
+3. **OLS fitting and solver evidence.** Dense `LinearRegression().fit(x, y)` uses scikit-learn’s ordinary least-squares path with its default fitted intercept, consistent with the specified SVD solver and MSE objective. The fitted coefficients and intercept are saved as the sole checkpoint, and validation MSE is recorded. The code and declared solver support the implementation, but no execution record or saved checkpoint is supplied to verify an actual run.
+
+Score: [18/20 points]
+
+4. **Training preprocessing and boundaries.** The code reads features in protocol order, computes per-channel training means and population standard deviations, replaces zero standard deviations with one, and standardizes both inputs and targets. Its window construction keeps targets within the training and validation boundaries while allowing validation context to cross the boundary. These behaviors match the stated contract.
+
+Score: [20/20 points]
+
+5. **Checkpoint, streaming, and host protocol.** The checkpoint contains the fitted parameters and validation MSE, and the prediction program accepts streaming JSON windows and returns forecasts. The supplied material does not show host execution evidence for all three seeds, complete stride-one test coverage, or MSE and MAE aggregation. Those host responsibilities should not be demanded from the candidate, but their absence limits verification of the shared protocol.
+
+Score: [17/20 points]
+
+Total: **86/100 points**
+
+Score explanation: The paper-only implementation closely matches the affine, channel-independent OLS and preprocessing requirements; deductions reflect the unavailable author-reference review and missing execution and host-evaluation evidence.

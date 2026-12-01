@@ -1,0 +1,237 @@
+{
+  "mode": "controlled",
+  "adapter": "point_forecasting",
+  "protocol": {
+    "dataset": "SuppliedCSV",
+    "models": [
+      "FITS"
+    ],
+    "lookback": 360,
+    "horizon": 96,
+    "features": [
+      "HUFL",
+      "HULL",
+      "MUFL",
+      "MULL",
+      "LUFL",
+      "LULL",
+      "OT"
+    ],
+    "split": {
+      "train_end": 10452,
+      "validation_end": 13936,
+      "test_end": 17420
+    },
+    "standardization": "per-channel training mean and population standard deviation",
+    "seed": 42,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "training": {
+      "optimizer": "Adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "max_epochs": 50,
+      "patience": 5,
+      "schedule": "constant",
+      "checkpoint_selection": "lowest validation MSE",
+      "training_shuffle": true,
+      "drop_last": false
+    },
+    "evaluation": {
+      "units": "standardized",
+      "metrics": [
+        "mse",
+        "mae"
+      ],
+      "stride": 1,
+      "all_test_windows": true,
+      "test_only_after_selection": true
+    },
+    "timestamp_column": "date",
+    "interval_seconds": 3600
+  },
+  "method_settings": {
+    "paper_choices": {
+      "pipeline": {
+        "status": "explicit",
+        "value": "Zero-mean instance normalization, rFFT, low-pass filter, one complex-valued linear interpolation, zero padding, irFFT, inverse normalization",
+        "evidence": [
+          "PDF p. 4, Figure 2 and section 3.2"
+        ],
+        "support": {
+          "page": 4,
+          "quote": "Initially, the time series is normalized\nto zero-mean, followed by rFFT for frequency domain projection. After LPF, a single complex-valued\nlinear layer interpolates the frequency. Zero padding and irFFT then revert this back to the time\ndomain, with iRIN finally reversing the normalization."
+        }
+      },
+      "shared_weights": {
+        "status": "explicit",
+        "value": "Share interpolation weights across multivariate channels",
+        "evidence": [
+          "PDF p. 5, section 3.3, Weight Sharing"
+        ],
+        "support": {
+          "page": 5,
+          "quote": "FITS handles multivariate tasks by sharing weights as in (Zeng et al., 2023),\nbalancing performance and efficiency."
+        }
+      },
+      "output_span": {
+        "status": "explicit",
+        "value": "Extend lookback to lookback plus horizon",
+        "evidence": [
+          "PDF pp. 5\u20136, section 4.1"
+        ],
+        "support": {
+          "page": 6,
+          "quote": "window, with length L, to a combination of the look-back window and forecasting horizon, with\nlength L+H."
+        }
+      },
+      "frequency_interpolation": {
+        "status": "explicit",
+        "value": "Linearly project frequency bands with interpolation rate output length divided by input length",
+        "evidence": [
+          "PDF pp. 4\u20135, section 3.3"
+        ],
+        "support": {
+          "page": 5,
+          "quote": "the frequency band 1 \u223c f in the original\nsignal is linearly projected to the frequency band 1 \u223c \u03b7f in the output signal."
+        }
+      },
+      "frequency_padding": {
+        "status": "explicit",
+        "value": "Zero-pad interpolated representation and introduce a zero-frequency component before irFFT",
+        "evidence": [
+          "PDF p. 5, section 3.3"
+        ],
+        "support": {
+          "page": 5,
+          "quote": "After performing frequency interpolation, the complex frequency representation is\nzero-padded to a length of Lo/2, where Lo represents the desired output length. Prior to applying the\nirFFT, an additional zero is introduced as the representation\u2019s zero-frequency component."
+        }
+      },
+      "bias": {
+        "status": "unspecified",
+        "value": null,
+        "evidence": [
+          "PDF pp. 4\u20135, sections 3.2\u20133.3 describe a complex linear layer without specifying bias."
+        ]
+      },
+      "initialization": {
+        "status": "unspecified",
+        "value": null,
+        "evidence": [
+          "PDF pp. 4\u20135, sections 3.2\u20133.3 do not specify initialization."
+        ]
+      },
+      "normalization_formula": {
+        "status": "unspecified",
+        "value": null,
+        "evidence": [
+          "PDF p. 4, section 3.2 specifies zero-mean reversible instance normalization but not a complete formula or axes."
+        ]
+      },
+      "discrete_bins_and_padding_indices": {
+        "status": "unspecified",
+        "value": null,
+        "evidence": [
+          "PDF pp. 3\u20135, sections 3.1\u20133.3 leave discrete endpoints, rounding and array indexing ambiguous."
+        ]
+      },
+      "loss": {
+        "status": "assumption",
+        "value": "Mean squared error averaged over batch, time and channels on backcast plus forecast; validation selection uses forecast-only MSE.",
+        "evidence": [
+          "PDF p. 4, section 3.2 allows MSE and backcast supervision; p. 8, Table 4 distinguishes F and B+F, without prescribing a choice for this task."
+        ]
+      },
+      "dimensions_and_bins": {
+        "status": "assumption",
+        "value": "One shared complex linear map from 60 to 76 coefficients; 360 input and 456 output samples, seven channels. Use rFFT bins 1 through 60 inclusive, exclude DC, map to 76 bins, prepend zero DC and append zeros to 229 total rFFT bins. The cutoff and floor rounding are controlled choices, not paper-specified values.",
+        "evidence": [
+          "PDF pp. 4\u20136, sections 3.3 and 4.1 describe rate, cutoff and output span but do not fix discrete endpoints or rounding."
+        ]
+      },
+      "instance_normalization": {
+        "status": "assumption",
+        "value": "For each sample and channel subtract the lookback temporal mean and divide by sqrt(population variance + 1e-5), without learned affine parameters; invert using the same mean and scale.",
+        "evidence": [
+          "PDF p. 4, section 3.2 specifies reversible zero-mean instance normalization, not its full formula."
+        ]
+      },
+      "fft_convention": {
+        "status": "assumption",
+        "value": "Use PyTorch default FFT normalization, irFFT output length 456, and multiply inverse output by 456/360 before inverse instance normalization.",
+        "evidence": [
+          "PDF pp. 3\u20135, sections 3.1\u20133.3 do not specify FFT normalization or amplitude correction."
+        ]
+      }
+    },
+    "paper_only_defaults": "For unspecified linear bias and initialization use the selected PyTorch complex Linear framework defaults; do not interpret omitted paper details as prohibitions. Frequency padding is specified conceptually by the paper; exact discrete padding placement is the documented assumption above.",
+    "author_reference": "Preserve the requested author repository model and its actual architecture, indexing, normalization, bias, initialization and padding. Apply common protocol controls; record paper/source discrepancies without forcing either branch to match the other.",
+    "training_preprocessing": "Training receives raw train+validation CSV rows, not standardized values. Candidate fits per-feature mean and population std on rows [0, train_end), replaces zero std by one, and standardizes its train/validation inputs and targets. The host does not supply a scaler or standardized training CSV.",
+    "host_responsibilities": "Per execution-contract.json training, inference, evaluation and aggregation: invoke once per active seed, provide standardized final inference windows, evaluate all stride-one test windows and compute element-weighted MSE and MAE, check replay and aggregate per-seed metrics. Candidates do not implement host seed repetition or evaluation.",
+    "window_convention": "Half-open row intervals; supervised target horizons belong wholly to their split, with earlier historical context permitted across boundaries. Training windows and validation windows have complete lookback and horizon. Select checkpoint by forecast MSE on validation.",
+    "training_loss_policy": "The common protocol fixes optimization and forecast-only validation checkpoint selection but does not prescribe a shared training loss. The paper-only branch uses the B+F MSE specified in paper_choices.loss as a controlled assumption. The author-reference branch retains its actual method-specific training loss and model computations; record any difference."
+  },
+  "rubric": [
+    {
+      "id": 1,
+      "criterion": "Check common protocol dataset identifier, ordered seven features, dimensions, chronological half-open split, training controls and candidate-owned training preprocessing; inspect candidate source and later execution evidence against contract.json protocol and execution-contract.json training_preprocessing.",
+      "evidence": [
+        "contract.json protocol",
+        "execution-contract.json training_preprocessing"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 2,
+      "criterion": "For the paper-only branch check zero-mean reversible instance normalization, rFFT, LPF, a single complex linear interpolation, zero padding, irFFT and inverse normalization in the paper order; check documented formula and bin assumptions separately from explicit requirements.",
+      "evidence": [
+        "paper p. 4, Figure 2 and section 3.2",
+        "contract.json method_settings.paper_choices"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 3,
+      "criterion": "For the paper-only branch check shared channel weights and output spanning lookback plus horizon; inspect assumed dimensions and frequency indexing as controlled choices, and treat unspecified bias and initialization as framework defaults rather than paper prohibitions.",
+      "evidence": [
+        "paper p. 5, section 3.3",
+        "paper pp. 5\u20136, section 4.1",
+        "contract.json method_settings.paper_choices"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 4,
+      "criterion": "For the paper-only branch check time-domain B+F training MSE as the controlled assumption in contract.json method_settings.paper_choices.loss. For the author-reference branch preserve its actual method-specific training loss and model computations and record any difference. For both branches check forecast-only validation MSE checkpoint selection and streamed forecast interface under the common controls; the host owns test-window coverage, metrics and seed repetition.",
+      "evidence": [
+        "paper p. 4, section 3.2",
+        "paper p. 8, Table 4",
+        "contract.json method_settings.paper_choices.loss",
+        "contract.json protocol",
+        "execution-contract.json training, inference, evaluation and aggregation"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 5,
+      "criterion": "Check that the author-reference branch preserves the requested actual author model and method-specific defaults under common controls, and record evidenced paper/source discrepancies rather than requiring it to adopt paper-only assumptions; absence of required source or execution evidence makes the relevant finding inconclusive.",
+      "evidence": [
+        "contract.json method_settings.author_reference",
+        "execution-contract.json review"
+      ],
+      "max_score": 20
+    }
+  ],
+  "assumptions": [
+    "No proposed protocol or previous contract was supplied; controlled settings above are reproducible selections, not a claimed published experiment. Profile default boundaries are interpreted as exclusive row endpoints; profile contains 17,420 rows and date plus seven listed measurements.",
+    "The cutoff, B+F training loss, normalization and discrete FFT conventions are independent paper-only implementation assumptions, not established author-code behavior. Common protocol training controls do not fix training loss; the author branch retains its actual method-specific training loss and model defaults, with differences recorded. Both branches select checkpoints by forecast-only validation MSE.",
+    "Three selected seeds and the optimizer, batch size, training budget, schedule and selection rules are controlled adaptations, rather than the paper's five random runs and validation grid search (paper p. 6, section 4.2).",
+    "Observations and author repository source are not mounted in the supplied planning inputs; host-provided raw development data and actual author model are required in later stages. No pretrained weights are specified as necessary. No test data or execution evidence was examined.",
+    "MSE and MAE are supported standardized point-forecast metrics; SMAPE, anomaly metrics and other unsupported task adapters are outside this controlled evaluation. MAE is a host control, not a substitute for a paper metric."
+  ],
+  "unresolved": [],
+  "target_claim": "Paper pp. 6\u20137, section 4.3 and Tables 1\u20133 claim FITS can provide competitive long-term forecasting with high efficiency; the paper includes cases where it is not best. This controlled task evaluates FITS point forecasts on the supplied seven-feature CSV under contract.json controls, with standardized MSE and MAE, and does not reproduce all published datasets, baselines, efficiency measurements, or comparative claims."
+}

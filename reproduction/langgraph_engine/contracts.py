@@ -48,8 +48,9 @@ def safe_file(root, relative):
     return candidate
 
 
-def review(value, artifact_hash):
-    if set(value) != {'verdict', 'artifact_hash', 'findings', 'unknowns'}:
+def review(value, artifact_hash, branch_role=None):
+    required = {'verdict', 'artifact_hash', 'findings', 'unknowns'}
+    if not required.issubset(value) or set(value) - required - {'paper_discrepancies'}:
         raise ValueError('Verifier output has invalid fields')
     if value['verdict'] not in VERDICTS or value['artifact_hash'] != artifact_hash:
         raise ValueError('Verifier verdict does not bind to reviewed artifacts')
@@ -60,6 +61,18 @@ def review(value, artifact_hash):
             raise ValueError('Invalid verifier finding')
         if not isinstance(item['evidence'], list) or not item['evidence']:
             raise ValueError('Findings require evidence references')
+    discrepancies = value.get('paper_discrepancies', [])
+    if not isinstance(discrepancies, list):
+        raise ValueError('paper_discrepancies must be a list')
+    if discrepancies and branch_role not in (None, 'author_reference', 'result_review'):
+        raise ValueError('paper_discrepancies is reserved for author-reference reviews and final result summaries; paper-only issues belong in blocking findings')
+    for row in discrepancies:
+        if (not isinstance(row, dict) or set(row) != {'choice', 'description', 'paper_evidence', 'author_evidence'} or
+                not all(isinstance(row[key], str) and row[key].strip() for key in ('choice', 'description')) or
+                not all(isinstance(row[key], list) and row[key] and
+                        all(isinstance(item, str) and item.strip() for item in row[key])
+                        for key in ('paper_evidence', 'author_evidence'))):
+            raise ValueError('Paper discrepancies require paper and author evidence')
     if value['verdict'] == 'pass' and (value['findings'] or value['unknowns']):
         raise ValueError('Pass requires no unresolved findings/unknowns')
     return value
@@ -91,12 +104,19 @@ def contract(value):
         raise ValueError('method_settings.paper_choices must distinguish explicit requirements from assumptions')
     for name, choice in choices.items():
         if (not isinstance(name, str) or not isinstance(choice, dict) or
-                set(choice) != {'status', 'value', 'evidence'} or
+                not {'status', 'value', 'evidence'}.issubset(choice) or
+                set(choice) - {'status', 'value', 'evidence', 'support'} or
                 choice['status'] not in ('explicit', 'assumption', 'unspecified', 'not_applicable') or
                 not isinstance(choice['evidence'], list)):
             raise ValueError('Invalid paper choice evidence classification')
         if choice['status'] == 'explicit' and not choice['evidence']:
             raise ValueError('Explicit method choices require paper evidence')
+        if choice['status'] == 'explicit':
+            support = choice.get('support')
+            if (not isinstance(support, dict) or set(support) != {'page', 'quote'} or
+                    type(support['page']) is not int or support['page'] < 1 or
+                    not isinstance(support['quote'], str) or not support['quote'].strip()):
+                raise ValueError('Explicit method choices require support with a 1-based PDF page and literal quote')
         if choice['status'] in ('unspecified', 'not_applicable') and choice['value'] is not None:
             raise ValueError('Unspecified choices cannot impose architecture values')
     if not isinstance(value['rubric'], list) or len(value['rubric']) != 5:

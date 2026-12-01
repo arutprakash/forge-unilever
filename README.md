@@ -259,7 +259,11 @@ A positive gap means the generated implementation has a larger error. The
 outcome is `numerical_match`, `metric_mismatch`, or `execution_failure`. An author
 value of zero only matches a generated value of zero. A completed execution may
 still have a metric mismatch; completion and numerical agreement are separate.
-Numerical agreement does not establish architectural fidelity.
+Numerical agreement does not establish architectural fidelity. In the new
+LangGraph engine, reference acceptance means faithful to the author repository
+under shared controls; the independent branch is judged against the paper.
+Paper/source differences are reported explicitly rather than forcing the author
+model to change. See the engine guide for evidence and discrepancy records.
 
 ## Use the LLM alignment judge
 

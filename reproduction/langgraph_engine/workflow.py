@@ -10,6 +10,8 @@ from typing import TypedDict
 from configuration import validate_dataset
 from pipeline import save, file_inventory, hardened, mount, IMAGES
 from benchmark import score, average_runs
+from .methodology import BRANCH_ROLES, validate_paper_support, paper_discrepancies, describe_reference, review_requirements
+from .planning import PROTOCOL_SCHEMA, target_catalog, validate_targets
 from audit import sha256
 from .execution import execution_contract, validate_training, review_reason, can_repair_review
 from .contracts import (ADAPTERS, blueprint, commands, contract, identity, read_json,
@@ -68,7 +70,7 @@ class Workflow:
     def inputs(self, name, extra=None, development=False):
         folder=self.root/'agent-inputs'/name
         values={'release.json':self.release,'settings.json':{'mode':self.mode,'budgets':self.budgets,
-                'adapters':ADAPTERS,'protocol_schema':json.loads((BASE.parent/'presets/dlinear-etth1.json').read_text())['protocol']}}
+                'adapters':ADAPTERS,'branch_roles':BRANCH_ROLES,'protocol_schema':PROTOCOL_SCHEMA}}
         values.update(extra or {})
         values['execution-contract.json'] = execution_contract(values.get('protocol.json'))
         if folder.exists():
@@ -87,6 +89,9 @@ class Workflow:
         stage = ('protocol' if key.startswith('protocol-review-') else
                  'training' if '-training-verify-' in key else
                  'results' if key == 'result-verifier' else 'implementation')
+        branch = 'author' if key.startswith('author-') else 'generated' if key.startswith('generated-') else None
+        if branch:
+            scope = review_requirements(branch,stage) + ' ' + scope
         if stage == 'protocol':
             scope = ('PRE-IMPLEMENTATION PROTOCOL REVIEW ONLY. Evaluate whether the contract '
                      'is coherent, supported and traceable to paper evidence under its controlled '
@@ -110,8 +115,10 @@ class Workflow:
         for name, source in {'evaluate.py': BASE.parent/'docker/evaluate.py',
                              'seed-execution.py': BASE/'workflow.py',
                              'training-service.py': BASE/'services.py',
+                             'training-validation.py': BASE/'execution.py',
                              'aggregation.py': BASE.parent/'benchmark.py',
                              'contracts.py': BASE/'contracts.py',
+                             'methodology.py': BASE/'methodology.py',
                              'pipeline.py': BASE.parent/'pipeline.py',
                              'audit.py': BASE.parent/'audit.py'}.items():
             target = evidence/name
@@ -122,19 +129,49 @@ class Workflow:
         scope += (' Trusted host training, streaming evaluation and aggregation source is mounted '
                   'read-only at /evidence. Assess the candidate interface against execution-contract.json; '
                   'do not require candidate code to duplicate host metric computation or seed orchestration.')
-        out=self.s.agent(key,prompt('verify',{'stage':stage,'scope':scope,'artifact_hash':signature,
-                         'checks':self.release['review_checks']}),inputs,attachments)
-        return review(read_json(safe_file(out,'review.json')),signature)
+        feedback=''
+        for attempt in range(self.budgets['repairs']+1):
+            role=BRANCH_ROLES[branch]['role'] if branch else 'result_review' if stage == 'results' else 'host_review'
+            request={'stage':stage,'branch_role':role,
+                     'scope':scope,'checks':self.release['review_checks'],'artifact_hash':signature}
+            if feedback:
+                request['output_feedback']=(feedback+' Preserve substantive findings; correct the schema or verdict, '
+                                            'never erase problems just to obtain a pass.')
+            name=key+(f'-format-{attempt}' if attempt else '')
+            out=self.s.agent(name,prompt('verify',request),inputs,attachments)
+            try:
+                return review(read_json(safe_file(out,'review.json')),signature,
+                              branch_role=role)
+            except (ValueError,KeyError,TypeError) as exc:
+                feedback=str(exc)
+        raise ValueError('Reviewer output remained invalid after bounded retries: '+feedback)
 
     def understand(self,state):
-        inputs=self.inputs('understanding')
-        out=self.s.agent('understanding',prompt('understand'),inputs)
-        return {'specification':specification(read_json(safe_file(out,'specification.json'))),'plan_attempt':0}
+        inputs=self.inputs('understanding',{'paper-pages.json':self.s.paper_pages()})
+        feedback=''
+        for attempt in range(self.budgets['repairs']+1):
+            key='understanding'+(f'-format-{attempt}' if attempt else '')
+            out=self.s.agent(key,prompt('understand',{'output_feedback':feedback}),inputs)
+            try:
+                value=specification(read_json(safe_file(out,'specification.json')))
+                target_catalog(value,self.s.paper_pages())
+                return {'specification':value,'plan_attempt':0}
+            except (ValueError,KeyError,TypeError) as exc:
+                feedback=str(exc)+' Preserve genuine uncertainties; do not invent supporting evidence.'
+        raise ValueError('Paper target understanding remained invalid after bounded retries: '+feedback)
 
     def plan(self,state):
         attempt=state.get('plan_attempt',0)+1
         if self.config.get('_frozen_contract'):
             value=contract(self.config['_frozen_contract'])
+            if value['mode']!=self.mode:raise ValueError('Frozen contract changed experiment mode')
+            if ADAPTERS[value['adapter']]['supported']:validate_dataset(self.config['dataset'],value['protocol'])
+            if ADAPTERS[value['adapter']]['supported'] and any(c['status']=='explicit' for c in value['method_settings']['paper_choices'].values()):
+                validate_paper_support(value,self.s.paper_pages())
+            if ADAPTERS[value['adapter']]['supported'] and 'target_models' in value['method_settings']:
+                validate_targets(value,state['specification'],self.s.paper_pages(),
+                                 (self.config.get('protocol') or {}).get('models'),
+                                 (self.config.get('protocol') or {}).get('training',{}).get('optimizer'))
             return {'proposal':value,'plan_attempt':attempt,'error':''}
         extra={'specification.json':state['specification']}
         if self.config.get('protocol'):extra['proposed_protocol.json']=self.config['protocol']
@@ -146,6 +183,8 @@ class Workflow:
         out=self.s.agent(f'plan-{attempt}',prompt('plan',{'checks':self.release['planner_checks']}),inputs)
         try:
             value=contract(read_json(safe_file(out,'contract.json')))
+            if ADAPTERS[value['adapter']]['supported'] and any(c['status']=='explicit' for c in value['method_settings']['paper_choices'].values()):
+                validate_paper_support(value,self.s.paper_pages())
             if value['mode']!=self.mode:raise ValueError('Planner changed experiment mode')
             if self.config.get('protocol') and value['protocol']!=self.config['protocol']:
                 # Validation fills optional defaults; compare normalized protocols.
@@ -153,6 +192,9 @@ class Workflow:
                 if value['protocol']!=validate_protocol(self.config['protocol']):
                     raise ValueError('Planner changed supplied common protocol')
             if ADAPTERS[value['adapter']]['supported']:
+                validate_targets(value,state['specification'],self.s.paper_pages(),
+                                 (self.config.get('protocol') or {}).get('models'),
+                                 (self.config.get('protocol') or {}).get('training',{}).get('optimizer'))
                 validate_dataset(self.config['dataset'],value['protocol'])
             save(self.root/f'proposal-{attempt}.json',value)
             return {'proposal':value,'plan_attempt':attempt,'error':''}
@@ -168,7 +210,7 @@ class Workflow:
         if value['unresolved']:
             return {'protocol_review':{'verdict':'inconclusive','unknowns':value['unresolved']}}
         inputs=self.inputs(f'protocol-review-{state["plan_attempt"]}',{'contract.json':value,'specification.json':state['specification']})
-        result=self.verifier(f'protocol-review-{state["plan_attempt"]}','Verify paper-derived contract, actual adapter scope, all five rubric points, dependencies, and explicit assumptions.',inputs,{},identity(value))
+        result=self.verifier(f'protocol-review-{state["plan_attempt"]}','First verify TARGET IDENTITY: primary contribution versus comparison baselines, target_models mappings, and the actual estimator/fitting algorithm. Independently check the PDF abstract, contributions and experiments; a valid quote alone does not establish primary status. Reject a baseline-only default or replacing a closed-form estimator with gradient training. Then verify paper-derived contract, actual adapter scope, all five rubric points, dependencies, and explicit assumptions.',inputs,{},identity(value))
         return {'protocol_review':result,
                 'planning_feedback':state.get('planning_feedback',[])+[result]}
 
@@ -198,10 +240,11 @@ class Workflow:
             extra={'contract.json':value,'protocol.json':p}
             if b.get('feedback'):extra['feedback.json']=b['feedback']
             inputs=self.inputs(f'{branch}-development-{attempt}',extra,True)
-            detail={'branch':branch,'checks':self.release['implementation_checks']}
+            detail={'branch':branch,'role':BRANCH_ROLES[branch]['role'],
+                    'checks':self.release['implementation_checks'],
+                    'scope':BRANCH_ROLES[branch]['requirements']}
             if branch=='author':
-                detail['scope']='Use actual model classes from /author-repo. Copy minimal dependencies into workspace; preserve architecture. Save adaptation.patch against original source and document all changes. No unrelated reimplementation.'
-            else:detail['scope']='Paper-only implementation. No author artifacts, code, results, or reference-specific hints are available.'
+                detail['scope']+=' Copy minimal author dependencies and save adaptation.patch. Document paper/source differences; do not change author computations to erase them.'
             output=self.s.agent(f'{branch}-implement-{attempt}',prompt('implement',detail),inputs,
                                 {'/author-repo':repo} if repo else {},b.get('source'))
             if (output/'blocker.json').exists():
@@ -220,7 +263,7 @@ class Workflow:
             if repo:attachments['/author-repo']=repo
             h=identity(inventory(b['source']))
             scope='Verify executable method and frozen rubric. No reference code may be used.'
-            if repo:scope='Review adaptations against /author-repo. Require the real author implementation and unchanged method, with declared protocol adaptations.'
+            if repo:scope='Verify the adapted reference preserves the actual requested author model under shared protocol controls. Paper/source differences belong in paper_discrepancies, not blocking findings; changes to author computations are repairable reference-integrity findings.'
             result=self.verifier(f'{branch}-verify-{b["attempt"]}',scope,inputs,attachments,h)
             return {'review':result,'feedback':result,'status':'approved' if result['verdict']=='pass' else 'repair' if can_repair_review(result) else result['verdict']}
         def route(b):
@@ -253,9 +296,19 @@ class Workflow:
                 return {'status':'repair','feedback':{'training_failure':str(exc)},'error':str(exc)}
         def training_review(b):
             if b['status']!='trained':return {}
-            inputs=self.inputs(f'{branch}-training-review-inputs',{'contract.json':value,'protocol.json':p})
+            approval={'branch_role':BRANCH_ROLES[branch]['role'],
+                      'implementation_review':b['review'],
+                      'reviewed_source_inventory':inventory(b['source']),
+                      'locked_source_inventory':inventory(b['locked']),
+                      'lock_record':read_json(Path(b['locked']).parent/f'lock-{b["attempt"]}.json')}
+            extra={'contract.json':value,'protocol.json':p,'source-approval.json':approval}
+            if repo:
+                extra['adaptation-record.json']={'reference_commit':commit,
+                    'patch':safe_file(b['source'],'adaptation.patch').read_text()}
+            inputs=self.inputs(f'{branch}-training-review-inputs-{b["attempt"]}',extra)
             folder=Path(b['trained']).parent.parent
             attachments={'/review':folder}
+            if repo:attachments['/author-repo']=repo
             result=self.verifier(f'{branch}-training-verify-{b["attempt"]}',
                 'Training verification: inspect every seed folder and compare its stdout logs, epoch or solver declarations, checkpoints and active protocol seed. All three seeds and every model are required. Closed-form solvers have validation and solver evidence rather than optimizer epochs. Optimizer declarations alone are not independent proof. No test data exists.',
                 inputs,attachments,identity(inventory(folder)))
@@ -317,6 +370,7 @@ class Workflow:
             save(self.root/'results'/branch/'metrics.json',metrics[branch])
         stages={k:{'status':'evaluated','training_review':state[k]['training_review']['verdict']} for k in metrics}
         comparison=score(metrics['author'],metrics['generated'],self.config['benchmark_policy'],stages)
+        comparison=describe_reference(comparison,state['author'])
         save(self.root/'comparison.json',comparison)
         return {'metrics':metrics,'comparison':comparison,'status':'evaluated'}
 
@@ -361,6 +415,7 @@ class Workflow:
         # Trusted numerical records remain primary. Narrative cannot overwrite them.
         payload={'status':state.get('status'),'comparison':state.get('comparison'),
                  'alignment':state.get('alignment'),'result_review':state.get('result_review'),
+                 'author_paper_discrepancies':paper_discrepancies(state.get('author',{})),
                  'mode':self.mode,'limitations':['Verifier judgments are advisory evidence, not correctness proofs.',
                  'Training epoch records are untrusted declarations checked against launch logs, not optimizer instrumentation.']}
         save(self.root/'verified-records.json',payload)

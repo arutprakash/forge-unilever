@@ -1,0 +1,25 @@
+**1. Target identity and role separation.** The reference `train.py` selects the author’s `OLS` class with shared channels, no instance normalization, and Ridge regularization. The generated `train.py` selects scikit-learn `LinearRegression` with no regularization, as required for the paper-only branch. The supplied discrepancy evidence records the author’s Ridge-versus-paper OLS difference; that difference is not a fault in either branch. Both implementations use the requested target under their respective roles.
+
+Score: [20/20 points]
+
+**2. Forecast structure.** The reference uses a shared Ridge model across channels, with an intercept when instance normalization is disabled. The generated code fits one model per channel and stores coefficients and intercepts; `forecast` applies each channel’s weights only to its own context. With the protocol dimensions, it maps 720 inputs to 336 outputs per channel. The separate fits are the frozen controlled assumption, not a paper-explicit sharing choice. Both branches satisfy their respective requirements.
+
+Score: [20/20 points]
+
+**3. Fitting and solver.** The reference uses scikit-learn Ridge with `solver='svd'` and nonzero alpha; that is a documented author–paper discrepancy. The generated code fits dense training windows with `LinearRegression()`, whose default includes an intercept and uses a least-squares solver, then records solver and validation evidence with the checkpoint. It performs no iterative training. The source supports the requested approach, though no execution result is supplied to independently confirm the actual numerical solve.
+
+Score: [19/20 points]
+
+**4. Training preprocessing.** Both training scripts read features in protocol order, compute per-channel means and population standard deviations from training rows only, replace zero standard deviations with one, and standardize development data before constructing inputs and targets. The generated window helper keeps training and validation targets within their respective chronological boundaries while permitting preceding context across the validation boundary. This matches the frozen preprocessing criterion.
+
+Score: [20/20 points]
+
+**5. Checkpoint, inference, and evaluation support.** The generated script saves weights, biases, seed, solver, and validation MSE; its streaming predictor loads that checkpoint and returns forecasts for input windows. The reference similarly records validation MSE and exposes streaming prediction. The generated training code uses the seed supplied by the protocol, but the provided evidence does not show host invocations for all three seeds, full test-window coverage, or MSE/MAE aggregation. The criterion requires assessing those from host evidence, which is not included, so those outcomes remain unverified.
+
+Score: [16/20 points]
+
+**Overall Score: 95/100 points**
+
+The supplied code supports a faithful paper-only implementation and preserves the distinct author-reference computation. The deductions reflect the absence of execution and host evaluation evidence, rather than treating the documented Ridge discrepancy as a defect.
+
+Score explanation: The implementations satisfy their respective model roles and the stated preprocessing and forecast requirements; solver execution and host-level seed and test evaluation remain unverified from the supplied evidence.

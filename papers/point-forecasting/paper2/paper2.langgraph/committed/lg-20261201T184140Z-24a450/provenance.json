@@ -1,0 +1,186 @@
+{
+  "engine": "langgraph",
+  "source_run": "/Users/adelaiderow/forge-unilever/papers/point-forecasting/paper2/paper2.langgraph/runs/lg-20261201T184140Z-24a450",
+  "source_seal": {
+    "verified_files": 2374,
+    "seal_sha256": "dbf86bda0fd4e71f3dbc0efce53831f9e22ee8b165419aa9627ec55b4d079dbd"
+  },
+  "inputs": {
+    "paper.pdf": "92ccf9c1b94ea80be7fd474ad86f3b1b6536d04dcf258e5f85b80a2785d42c6c",
+    "dataset.csv": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066"
+  },
+  "images": {
+    "runtime": "sha256:47486676be19349a8892a3e6d4602a9bdc3492b8c855f8e6f4725b9e5044a451",
+    "controller": "sha256:63e31c7927c4de58c1eac4f3ea8f55df0c8f40ae601aa8fe76553f97131a8ac6",
+    "proxy": "sha256:d4a2cb16d6e2927a8297696c6900f9cf79a4e6d91b3a87da6c91e77e0ae78c72"
+  },
+  "release": {
+    "version": "langgraph-base-v1",
+    "planner_checks": [
+      "Trace assumptions and method settings to paper evidence.",
+      "Declare missing assets and unsupported metrics explicitly."
+    ],
+    "implementation_checks": [
+      "Implement equations, bias, initialization and normalization as specified.",
+      "Keep test observations and reference feedback out of development."
+    ],
+    "review_checks": [
+      "Require source locations and executable evidence for each frozen criterion.",
+      "Treat missing evidence as inconclusive; numerical agreement is not proof of fidelity."
+    ]
+  },
+  "engine_sources": {
+    "langgraph": {
+      "README.md": {
+        "bytes": 16914,
+        "sha256": "8c324725405567011c3574e42efc26ce1602226ff826e9f558530fac8de18f56"
+      },
+      "__init__.py": {
+        "bytes": 77,
+        "sha256": "27aebe656b03f42f19afa4fa223254eb1bbedd6c6d1de99b1071bcad43da5616"
+      },
+      "alignment.py": {
+        "bytes": 5988,
+        "sha256": "2e3fc3bededf01cdb4937675b9640937907ee3419a06c25260857a767629eabf"
+      },
+      "campaign.example.json": {
+        "bytes": 766,
+        "sha256": "51313ebb5b1550fbd30fba47c4d22cdfbfbe623340d89f2fa4abb9243835fb20"
+      },
+      "cli.py": {
+        "bytes": 5612,
+        "sha256": "1874915e0a47cfd8045982dbcedcf98983781aec2afa8602f1253e2b167e4b3a"
+      },
+      "contracts.py": {
+        "bytes": 10259,
+        "sha256": "ec110854aa53bcd95481fd1579bbd50e4b8eaaebc9cda30d9e28b1714ac3c9d8"
+      },
+      "controller.py": {
+        "bytes": 1642,
+        "sha256": "7c84abfc734c412db2706fcbd96224de65cb1659362ff0e6dadbc206c61821a6"
+      },
+      "execution.py": {
+        "bytes": 6234,
+        "sha256": "dcd21be27e6b83635816ac0afda8c945b88b85596319aaa86b236c454ce49a1d"
+      },
+      "improvement.py": {
+        "bytes": 14357,
+        "sha256": "c8b974799f99741684906f3ca712993d8abca0362cebecbd3dace42834a450c8"
+      },
+      "methodology.py": {
+        "bytes": 4075,
+        "sha256": "82de208f984919e0f838ac54f328f942914edda6476e38240c45e7d9f4b13825"
+      },
+      "prompts/base.md": {
+        "bytes": 1232,
+        "sha256": "3dad864e6ba9df4a1e4ffeee638320179541291e0dfb1dcef0ddbd15c12255b4"
+      },
+      "prompts/implement.md": {
+        "bytes": 5441,
+        "sha256": "331819f6c699b3188c76f771dd18ff516974cf1fe263a4ff3ab4affca927de6a"
+      },
+      "prompts/improve.md": {
+        "bytes": 922,
+        "sha256": "a9d3e4507f3a3679b29d16b15315ad9b0d4e4bbd80295aabed5c4f806c3f0f68"
+      },
+      "prompts/plan.md": {
+        "bytes": 7180,
+        "sha256": "7f75ace8ac774f00f6e2a4e03355ff43fce7f9b6e3c51d521ee2e64e17ae2e6a"
+      },
+      "prompts/understand.md": {
+        "bytes": 978,
+        "sha256": "8ceca15cdfbb289d698c75272aec307d310012a17c315ef8bf74a5a4ecdc4da7"
+      },
+      "prompts/verify.md": {
+        "bytes": 6084,
+        "sha256": "b7f69653173bd265330bf21454772ac5fa7ba97505a48588da1b6a2a274b33d3"
+      },
+      "releases/base.json": {
+        "bytes": 545,
+        "sha256": "35be58933f95828abab5a71a3cb14ef0d5c906a630f6051a20eddf64a485b1c1"
+      },
+      "requirements.txt": {
+        "bytes": 140,
+        "sha256": "7ae86e254f152817961b9c8bfe978a31199e8eb210269e1339374c2d4bed2116"
+      },
+      "runner.py": {
+        "bytes": 19681,
+        "sha256": "f6952299e2eca031c8c7948ec96a0320afc82e1376ed214d8b82d5857b56fe93"
+      },
+      "services.py": {
+        "bytes": 22661,
+        "sha256": "ae08b0614c3ee940e9d0260ca05f1bf8c0dcefd69d84683e8ff4824210afde4c"
+      },
+      "tool_bridge.py": {
+        "bytes": 687,
+        "sha256": "752fcf1b71330c830b871dca9741b20920449ca675049c3ce54f7662ea621cf0"
+      },
+      "workflow.py": {
+        "bytes": 29566,
+        "sha256": "3d719c05bfcdda806c0510224b5d807ab46fbee55c2af2b4219cf068bf02b48f"
+      }
+    },
+    "shared_helpers": {
+      "pipeline.py": "5786ea0874b01326af7e61e23d96f504ea07fe0f24843b24b430aca47afd95e0",
+      "configuration.py": "3f51734232883761456fec4c139b3a070bcbafd5d7af277a14e0bc49fd838562",
+      "audit.py": "704e90974beae7c74a8e956e62f1bc0abfb83b75af3a28ecbb55d590c8a958b0",
+      "benchmark.py": "3214b4faf44a1b20bb68578d9545226f75e93be475c21271393bfdee6fb6b8e4",
+      "suites.py": "750540bafb1b054964a5a3e778b6ee6c6536a1e4b88fd7dc787100147b1a3a78"
+    },
+    "docker_runtime_sources": {
+      ".dockerignore": {
+        "bytes": 112,
+        "sha256": "abf2d43bc18a2f89f96180b96d7ad873ccae15c0b47ded141d986ee684ab0a0b"
+      },
+      "Dockerfile": {
+        "bytes": 1421,
+        "sha256": "b9bfac6f09ee6da6842034c6a1751a656d3422f6c9a921dbc0abf896027adb04"
+      },
+      "bridge.py": {
+        "bytes": 3204,
+        "sha256": "65889be68c79f5b86212fdddf2c3f8d7f9e6e2febf89b87a228b887879718def"
+      },
+      "config.toml": {
+        "bytes": 817,
+        "sha256": "75fa28e7cd8716a0abcff36cafc683ba424c4b6d7b482db11d3e9b46c7d8c86a"
+      },
+      "driver.py": {
+        "bytes": 1669,
+        "sha256": "97ff1db4058327e7edd93b8496c69cc0b40f461757ffa3abffcba65b5a61e147"
+      },
+      "evaluate.py": {
+        "bytes": 6096,
+        "sha256": "73ff3bed03411d9241b13f3f66823fcbebe7ec97fc70190e4364e2ff47ec370b"
+      },
+      "proxy.py": {
+        "bytes": 2265,
+        "sha256": "339d74183d494adf981b887e625ea95f2e5adaa6ae808b7d410369411bd2ea68"
+      },
+      "replay.py": {
+        "bytes": 987,
+        "sha256": "0e74f743a62d57979bae34eddf4f107b90e9299f1edbfd32bfbbb318adec01a9"
+      },
+      "requirements.txt": {
+        "bytes": 120,
+        "sha256": "e1e8600ef9b2a2dd89a5b728d7ce59af40885721cf6a497a63a24e688430b3ec"
+      },
+      "suite_prepare.py": {
+        "bytes": 5023,
+        "sha256": "92ad90d416c08f83af5974fcc0057c95deea84c78c97bb5a3a77ef5a179207a9"
+      },
+      "worker.py": {
+        "bytes": 2795,
+        "sha256": "b7d8c002bcdd700f983badda69096e9ce04ce8004a557cbb2c96f009fb15f04c"
+      }
+    }
+  },
+  "recheck_origin": null,
+  "author_commit": "d040bb015b6299da26d879b90dd19c80fb72c160",
+  "excludes": [
+    "checkpoints",
+    "predictions",
+    "author checkout",
+    "input PDF/CSV",
+    "raw transcripts"
+  ]
+}

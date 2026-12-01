@@ -1,0 +1,33 @@
+{
+  "summary": "The recorded comparison found a metric mismatch despite a passing result review. The reference is an executed author implementation, and the records identify a difference between that implementation and the paper. Method fidelity and copying are not automatically established; verifier judgments are advisory, and training records are checked against launch logs rather than optimizer instrumentation.",
+  "claims": [
+    {
+      "path": "status",
+      "value": "verified"
+    },
+    {
+      "path": "comparison.outcome",
+      "value": "metric_mismatch"
+    },
+    {
+      "path": "comparison.all_metrics_within_tolerance",
+      "value": false
+    },
+    {
+      "path": "comparison.published_reference_used_for_pass_fail",
+      "value": false
+    },
+    {
+      "path": "comparison.method_fidelity",
+      "value": "not automatically established"
+    },
+    {
+      "path": "comparison.copying_assessment",
+      "value": "not automatically established; inspect source and action traces"
+    },
+    {
+      "path": "result_review.verdict",
+      "value": "pass"
+    }
+  ]
+}

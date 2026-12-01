@@ -31,6 +31,17 @@ run provenance. Use a frozen environment/lockfile for a benchmark campaign.
 
 ## Same inputs; switch the engine
 
+Planning first identifies the paper's primary contribution and comparison
+methods, including whether each estimator is closed-form or iterative. Each
+selected model must map to that paper-grounded catalog. Default plans must
+include a primary target; an explicitly supplied protocol may request comparison
+models. Host checks reject missing mappings and changed fitting algorithms
+before implementation, and protocol review independently checks the paper's
+central target. Schema guidance contains no preset model or optimizer default.
+OLS and Ridge use the existing solver-evidence path rather than simulated epochs.
+These checks reduce target-selection failures; they do not establish scientific
+correctness for every paper. See [FIX-004](../../FIXES.md#fix-004--validate-the-selected-research-target-before-implementation).
+
 Existing workflow:
 
 ```bash
@@ -135,6 +146,13 @@ writes exactly `{prediction}` per stdout line. Window shape is `[lookback,featur
 output shape is `[horizon,features]` in standardized units. Logs go to stderr.
 Inference runs from a read-only checkpoint/source snapshot with no `/inputs`.
 This interface differs from the legacy batch-prediction interface.
+
+For OLS/Ridge fits, `training-evidence.json` records the active seed, checkpoint,
+validation MSE and a nonempty description of the actual solver. The description
+may include the library, algorithm and regularization; it need not equal the
+protocol optimizer label. The matching solver stdout record must agree with the
+evidence and actual window counts. Source review checks fitting-method fidelity.
+See [FIX-005](../../FIXES.md#fix-005--treat-solver-provenance-as-a-description-not-an-optimizer-enum).
 
 ## Persistence, outputs and recovery
 
@@ -288,3 +306,34 @@ Alignment scoring keeps the four-category `/25` code rubric separate from the
 five-criterion `/20` paper/mixed rubric. Invalid score formats receive bounded
 text-only retries; valid partial scores and attempted responses are retained if
 an assessment still fails. No score rescaling or post-test model feedback occurs.
+
+## Author-reference and paper-only fidelity
+
+A shared numerical protocol does not require author code and paper text to be
+identical. The author branch preserves the actual requested repository model
+under shared dataset, dimensions, training controls, selection and seeds. The
+independent branch implements the paper, with no author-specific feedback.
+
+`paper_choices` describe the paper-only method. Each explicit choice now requires
+`support: {"page": 5, "quote": "literal supporting text"}` using one-based PDF
+pages. Trusted runtime extraction checks the quotation against the input PDF;
+semantic review checks that it supports the claimed operation. Conceptual claims
+must not be promoted to precise tensor/index rules without evidence.
+
+A faithful reference can pass while reporting `paper_discrepancies` with both
+paper and original-source evidence. This does not certify paper fidelity or
+excuse changes to the original author model. Blocking findings still cover
+changed reference computations, shared-control violations, wrong models and
+missing required assets. Paper-only deviations remain subject to paper review.
+The host reserves nonblocking discrepancy records to author-reference reviews
+and final result summaries;
+paper-only and protocol reviewers must report violations as blocking findings.
+Training reviewers receive source-approval receipts linking the reviewed source
+inventory to the locked source executed for every seed. The original repository
+and adaptation record are supplied only to author-reference reviewers.
+
+Differences are retained in numerical comparison metadata, verified records,
+human-readable results and final code/mixed alignment assessment. Reference
+findings never enter independent implementation inputs. A numerical mismatch is
+a valid experimental outcome, not an execution failure. Older sealed archives
+keep their original evidence schema and judgments.

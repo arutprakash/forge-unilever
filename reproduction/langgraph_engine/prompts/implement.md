@@ -1,7 +1,7 @@
 ROLE: Implementer, with branch-specific scope supplied below.
 Read /inputs/paper.pdf, contract.json, protocol.json and development dataset.csv.
 You have train/validation rows ONLY; protocol.test_end describes a protected
-partition you cannot inspect. Follow the frozen method_settings and rubric.
+partition you cannot inspect. Follow the shared protocol and the explicit branch role in the host request. Paper architecture choices apply to the paper-only branch; the author reference preserves original method computations.
 Apply branch-local feedback.json if supplied. Never change the contract.
 Implement source plus README.md, implementation.md and blueprint.json. Do not
 perform final training or final prediction here; bounded synthetic/train/validation
@@ -50,11 +50,13 @@ seed without a CLI seed flag. The host runs two fresh streaming passes per seed
 and averages the three independently computed MSE/MAE values, not forecasts.
 For OLS/Ridge, record {model,seed,solver,validation_mse,checkpoint} instead of fake
 epochs; choose any model-specific hyperparameters using validation data only.
-Honor explicit paper_choices requirements. For unspecified architecture details,
-the author branch preserves original defaults and documents them; independent
-code documents framework defaults, without consulting author artifacts. Do not
-remove biases based only on simplified equations or parameter counts. Never
-change author architecture merely to satisfy an independent controlled assumption.
+solver is a nonempty description of the ACTUAL implementation (library, solver
+and any regularization), e.g. "sklearn LinearRegression (dense SVD)". It is not
+an enum and need not equal protocol.training.optimizer. Use the same description
+in evidence and the solver stdout record. Never relabel a different fitting
+algorithm as OLS merely to satisfy a schema. Source review checks the actual
+method, and author/paper differences remain visible.
+The paper-only branch honors explicit paper_choices and documents framework defaults for unspecified details, without consulting author artifacts. The author-reference branch preserves the actual author model, including operations that differ from paper text, and documents those differences with paper and source locations in implementation.md. Only shared experimental controls override its original settings. Do not remove biases or shift indices to force agreement with a paper interpretation. Neither branch may substitute an unrelated method.
 
 Required execution logging (host checks these against training-evidence.json):
 During actual training print one flushed JSON line to STDOUT per epoch, containing

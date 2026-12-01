@@ -1,0 +1,52 @@
+{
+  "status": "complete",
+  "alignment": {
+    "high": {
+      "components": [
+        14.0,
+        17.0,
+        18.0,
+        20.0,
+        17.0
+      ],
+      "score": 86.0,
+      "maximum": 100,
+      "comment": "The paper-only implementation closely matches the affine, channel-independent OLS and preprocessing requirements; deductions reflect the unavailable author-reference review and missing execution and host-evaluation evidence.",
+      "reasoning_file": "high.txt"
+    },
+    "low": {
+      "components": [
+        20.0,
+        19.0,
+        20.0,
+        19.0
+      ],
+      "score": 78.0,
+      "maximum": 100,
+      "comment": "Both branches share affine forecasting, preprocessing, and window coverage; deductions reflect different parameter sharing and fitting objectives, while final test behavior and measured performance remain unobserved.",
+      "reasoning_file": "low.txt"
+    },
+    "mixed": {
+      "components": [
+        20.0,
+        20.0,
+        19.0,
+        20.0,
+        16.0
+      ],
+      "score": 95.0,
+      "maximum": 100,
+      "comment": "The implementations satisfy their respective model roles and the stated preprocessing and forecast requirements; solver execution and host-level seed and test evaluation remain unverified from the supplied evidence.",
+      "reasoning_file": "mixed.txt"
+    }
+  },
+  "upstream_commit": "e1a6c9220fadd9f6fae3b5e891eda7fe18989223",
+  "upstream_url": "https://github.com/AI9Stars/AutoReproduce",
+  "rubric_origin": "frozen before author fetch and implementation",
+  "scope": "upstream evaluators on custom tasks, not official ReproduceBench leaderboard",
+  "adaptations": [
+    "Existing Codex login/model replaces upstream API o1/temperature transport.",
+    "Frozen paper rubric replaces retrospective summarize_points.",
+    "Recursive declared source bundled for upstream top-level readers."
+  ]
+}

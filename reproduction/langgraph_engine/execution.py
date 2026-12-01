@@ -16,6 +16,11 @@ def execution_contract(protocol=None):
         'evaluation': 'Host standardizes using training rows only, streams every stride-one test window in order, validates shape/finiteness/replay, and computes element-weighted MSE/MAE.',
         'aggregation': 'Arithmetic mean of per-seed MSE/MAE, not metrics of averaged forecasts. Every model and all three seeds must succeed in both branches.',
         'review': 'Judge candidate source for its declared responsibilities. Trusted host evaluation code is supplied separately under /evidence to reviewers; no test data is mounted.',
+        'closed_form_evidence': {
+            'fields': ['model','seed','solver','validation_mse','checkpoint'],
+            'solver': 'Nonempty description of the actual solver/library/regularization, not an enum or a copy of protocol.optimizer. Source review establishes fitting-method fidelity; a label cannot prove it.',
+            'stdout': 'One event=solver record per model invocation with matching model, seed, solver, validation_mse and actual train_windows/validation_windows.',
+        },
     }
 
 
@@ -33,8 +38,9 @@ def validate_training(workspace, blueprint, protocol):
             raise ValueError('Selected checkpoint is not declared for final inference')
         safe_file(workspace, checkpoint)
         if protocol['training']['optimizer'] in ('OLS', 'Ridge'):
-            if model.get('solver') != protocol['training']['optimizer']:
-                raise ValueError('Closed-form training evidence must identify the solver')
+            solver=model.get('solver')
+            if not isinstance(solver,str) or not solver.strip() or len(solver)>1000:
+                raise ValueError(f'Closed-form training evidence for {model["model"]!r} needs a nonempty solver description (at most 1000 characters); observed {solver!r}. Describe the actual solver, e.g. sklearn LinearRegression (dense SVD). It need not equal protocol.optimizer.')
             finite_metric(model.get('validation_mse'))
             continue
         epochs = model.get('epochs')
@@ -73,7 +79,7 @@ def validate_training(workspace, blueprint, protocol):
                     actual.get('train_windows') != expected_train or
                     actual.get('validation_windows') != expected_validation):
                 raise ValueError('Training log seed/window coverage differs from protocol')
-            keys = ('epoch','learning_rate','validation_mse') if 'epochs' in model else ('solver','validation_mse')
+            keys = ('solver','validation_mse') if protocol['training']['optimizer'] in ('OLS','Ridge') else ('epoch','learning_rate','validation_mse')
             if any(actual.get(key) != declared.get(key) for key in keys):
                 raise ValueError('Training log differs from epoch/solver declarations')
     return record

@@ -1,0 +1,23 @@
+{
+  "files": {
+    "README.md": "29da43d998d6cda625035abc4cff902ccf882989ea354b24337c5596bbf9982b",
+    "RESULTS.md": "f932c25d370677dab217eb63eb22d91ec90f2a1d62dc593830888ee6f2155471",
+    "benchmark/RESULTS.md": "1ac2324438de671b9f9612d6be4bc236742f91450bf337ea44917ba9f732a0c0",
+    "benchmark/high.txt": "c1f7aa8192169810569ad0e5b7ce6925ac31007a3355e6afaff635c8f61ff914",
+    "benchmark/low.txt": "90c9079baa76407db585184a8c40376400d7c7e45ecf21c13d1dc5cf1121fb82",
+    "benchmark/mixed.txt": "87be3b9df8d5a7f487c34b8d79f3de1ec969a76e68bf519280c98f15b5c17ad2",
+    "benchmark/suite-results.json": "11025e9b2e31ac647e03f3501b41d38100d58fddaa679ae2349259495c7acce9",
+    "comparison.json": "128981cca296c0169bfa6860e2cba2748d0b563f13407f31c6486849eb6229ef",
+    "contract-lock.json": "3ba440e2f11001dfde49d7f321296b1225d1fb2820e3bf0164a85098e1d460de",
+    "contract.json": "e52a783200e512261827acd2fcea05317683f72abb0a59f9ae9d4cb5f78adbb6",
+    "generated-code/model.py": "7ac50e5db4e376c1020ff5d69f393c503eac2625aea60a5c67996f185f3f69e2",
+    "generated-code/predict.py": "d2429c2198cf1c7ac24c34cb790c0b2b820ca8af5c3e64762bd9f49218b1a7c3",
+    "generated-code/train.py": "54a8bbc20850a7a24bfb7e517c4a0e38c5c35cd462fbbdd27f3a01913168603e",
+    "narrative.json": "5ba7bf574f10cec6ab06795244bde9b64dbaa8fe3ce0c41a4fd6a6dc652b6a89",
+    "provenance.json": "5cb9cbf931d9e6dd9fe00b59261fae71bef83c0b0a344cef074642c56f9d0c4b",
+    "results/author/metrics.json": "ddb3bb21f05eed5043139adbef4af383355d9fc9dc690ba4f8e68545a26c0287",
+    "results/generated/metrics.json": "0c6c21506f7b0d7fdc4922863a24d27c00cb90cb8523340316e17af1b8c05cdb",
+    "verified-records.json": "b72c4f24d943d6228da73296a44b9658a2c7084a8f938e259314620d88649c09"
+  },
+  "note": "Local hash seal; archive its hash externally to detect replacement of the entire seal."
+}

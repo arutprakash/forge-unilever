@@ -211,6 +211,29 @@ class Services:
             d.run(['docker','network','rm',net],check=False)
             d.run(['docker','volume','rm',ipc],check=False)
 
+    def paper_pages(self):
+        """Extract evidence with trusted runtime code, not candidate/agent text."""
+        source=self.root/'inputs/paper.pdf';target=self.root/'paper-evidence.json'
+        if target.exists():
+            record=read_json(target)
+            if record['pdf_sha256']!=sha256(source):raise ValueError('Paper evidence input changed')
+            return record['pages']
+        self.ensure()
+        code=('import json; from pypdf import PdfReader; '
+              'print(json.dumps([page.extract_text() or "" for page in PdfReader("/inputs/paper.pdf").pages]))')
+        name='forge-lg-paper-'+uuid.uuid4().hex[:10]
+        try:
+            result=self.docker.run(hardened(name)+['--rm']+mount(self.root/'inputs','/inputs',True)+
+                                   [IMAGES['runtime'],'python','-c',code],timeout=120)
+        finally:
+            self.docker.run(['docker','rm','-f',name],check=False)
+        if len(result.stdout.encode())>1_500_000:raise ValueError('Paper text exceeds evidence budget')
+        pages=json.loads(result.stdout)
+        if not isinstance(pages,list) or not all(isinstance(page,str) for page in pages):
+            raise ValueError('Invalid extracted paper evidence')
+        save(target,{'pdf_sha256':sha256(source),'pages':pages})
+        return pages
+
     def fetch(self):
         self.ensure()
         repo = self.root/'reference-repo'

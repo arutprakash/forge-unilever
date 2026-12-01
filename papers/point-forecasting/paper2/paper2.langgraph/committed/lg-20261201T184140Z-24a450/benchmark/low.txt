@@ -1,0 +1,35 @@
+**Conclusion:** The implementations are not completely equivalent. They share the FITS frequency-domain pipeline and the controlled experimental setup, but differ in frequency indexing, instance variance and training loss. The generated choices follow the frozen paper-only contract; the author’s DC handling is a documented paper discrepancy, not grounds to reject the author reference.
+
+**Similarities**
+
+- Both normalize each sample and channel over the lookback, apply an rFFT, retain low frequencies, use one channel-shared complex linear layer, pad the output spectrum, apply an irFFT with length-ratio compensation, and reverse normalization. Both produce a 456-step sequence and use its final 96 steps for forecasting.
+- Both use 60 input and 76 output coefficients for the specified dimensions. Both linear layers have a bias; the paper leaves bias unspecified, so its presence is consistent with the selected framework default.
+- Both use the protocol’s Adam learning rate, batch size, epoch budget, constant schedule and patience. Both seed Python, NumPy and PyTorch, fit per-feature population statistics on training rows, and construct equivalent train and validation forecast windows.
+- Both select using forecast-only validation MSE, perform a backward pass and optimizer step for each training batch, and return the forecast horizon at inference.
+
+**Differences**
+
+- **Frequency selection and padding:** In `Model.forward`, the standard code projects input bins `0:60` and writes the result beginning at output bin zero. `FITS.forward` projects bins `1:61`, prepends a zero DC bin and then pads high frequencies. Thus the projected inputs and their output positions differ, affecting reconstruction and forecasts. The paper explicitly calls for a zero DC component; the supplied author evidence identifies the standard behavior as a paper discrepancy.
+- **Instance normalization:** The standard code uses `torch.var` with its default sample-variance correction; the generated code uses population variance (`unbiased=False`). Both add `1e-5` and invert with the same scale they used, but their normalized values and outputs differ slightly. The generated formula is the documented paper-only assumption.
+- **Initialization:** The standard layer is constructed with the default real `nn.Linear` initialization and then converted to complex, whereas the generated layer is constructed directly with `dtype=torch.cfloat`. Both retain biases, but their initial complex parameter values can differ, affecting optimization even under the same seed. The paper does not prescribe initialization.
+- **Training objective:** Standard `train.py` computes MSE only on the forecast horizon. Generated `train.py` computes MSE over the combined lookback reconstruction and forecast. This changes gradient contributions and potentially the selected model. The contract explicitly permits the author’s method-specific loss and sets B+F loss as a paper-only assumption; it is not a shared-control violation.
+- **Implementation scope:** The standard model supports per-channel separate layers through `individual`, while generated `FITS` only implements shared weights. The active standard configuration sets `individual=False`, matching the paper’s shared-weight requirement. The standard code infers irFFT length, while the generated code specifies it; both yield 456 for this controlled even-length output.
+- **Validation arithmetic:** The generated code accumulates squared errors in double precision; the standard code sums them in the model’s float precision. This can cause small numerical differences in validation MSE and, in close cases, checkpoint selection.
+
+**Scoring**
+
+The principal forward stages and active shared-layer structure agree. The deduction reflects the materially different bins entering and leaving interpolation, which changes the forward data flow despite the common pipeline.
+Overall Structure: 21/25
+
+The active layer dimensions, bias and FFT compensation agree. Deductions reflect DC placement, selected frequency bins, variance correction and initialization; the additional individual-layer option is inactive in the controlled run. These differences should not be treated as violations of unspecified paper choices.
+Model Details: 18/25
+
+The optimizer and controlled hyperparameters agree, but forecast-only versus B+F MSE produces a materially different training objective and gradients. Each loss is authorized for its respective branch.
+Training Details: 19/25
+
+Data scaling, window boundaries, seed handling, updates, early stopping and forecast-based validation substantially agree. Deductions reflect different initialization and validation precision, which can alter the training trajectory or selection. The supplied code does not show host-side test evaluation, seed aggregation or execution results, so those cannot be verified here.
+Experimental Integrity: 22/25
+
+Total Score: 80/100
+
+Score explanation: The implementations share the main FITS pipeline and controlled training setup, while frequency indexing, normalization, initialization and loss prevent equivalence; host-side evaluation and actual run behavior remain unverified.

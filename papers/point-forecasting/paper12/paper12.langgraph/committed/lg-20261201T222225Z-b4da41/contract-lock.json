@@ -1,0 +1,32 @@
+{
+  "hash": "5b5ff7d94d90751658d6721d41b0fa724b098a00d5416dcf8da86a10c061dc78",
+  "release": "742f5b1d9728169391b6897ef9e498fc1c2836d9c95b57bd9a151f85827709a4",
+  "budgets": {
+    "repairs": 2,
+    "tool_calls": 40,
+    "agent_seconds": 900,
+    "training_seconds": 7200,
+    "inference_seconds": 7200,
+    "window_seconds": 60
+  },
+  "input_hashes": {
+    "dataset_profile.json": {
+      "bytes": 404,
+      "sha256": "ef1e1f5ead2d432cffefeab030e747287825234d74636d62280e0240a57a4880"
+    },
+    "paper.pdf": {
+      "bytes": 5791173,
+      "sha256": "a599b338e44af70d8e9c87be3c5417bde7864b2c92074e1346703f3e2b641e3d"
+    },
+    "protocol.json": {
+      "bytes": 950,
+      "sha256": "c19a61efbc4773120434f931d02414de900946ef9e7c1646dc92ebc32aaa86c8"
+    },
+    "rubric.json": {
+      "bytes": 2429,
+      "sha256": "776a64783db77fc7d0e55547b5c814312425c76823f69b835f43750c1646c70f"
+    }
+  },
+  "mode": "controlled",
+  "phase": "development"
+}

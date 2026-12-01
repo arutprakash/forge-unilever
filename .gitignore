@@ -10,5 +10,6 @@ paper-dump
 
 # LangGraph checkpoint databases live outside immutable run archives.
 **/graph-state/
+**/planning-checks/
 /.venv-langgraph/
 /reproduction/improvement-runs/

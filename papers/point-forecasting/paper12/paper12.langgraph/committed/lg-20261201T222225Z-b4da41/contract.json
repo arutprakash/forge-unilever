@@ -1,0 +1,320 @@
+{
+  "mode": "controlled",
+  "adapter": "point_forecasting",
+  "protocol": {
+    "dataset": "SuppliedCSV",
+    "models": [
+      "TimeMixer"
+    ],
+    "lookback": 96,
+    "horizon": 96,
+    "features": [
+      "HUFL",
+      "HULL",
+      "MUFL",
+      "MULL",
+      "LUFL",
+      "LULL",
+      "OT"
+    ],
+    "split": {
+      "train_end": 10452,
+      "validation_end": 13936,
+      "test_end": 17420
+    },
+    "standardization": "per-channel training mean and population standard deviation",
+    "seed": 42,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "timestamp_column": "date",
+    "interval_seconds": 3600,
+    "training": {
+      "optimizer": "Adam",
+      "learning_rate": 0.01,
+      "batch_size": 128,
+      "max_epochs": 10,
+      "patience": 3,
+      "schedule": "constant",
+      "checkpoint_selection": "lowest validation MSE",
+      "training_shuffle": true,
+      "drop_last": false
+    },
+    "evaluation": {
+      "units": "standardized",
+      "metrics": [
+        "mse",
+        "mae"
+      ],
+      "stride": 1,
+      "all_test_windows": true,
+      "test_only_after_selection": true
+    }
+  },
+  "method_settings": {
+    "target_models": [
+      {
+        "model": "TimeMixer",
+        "target_id": "TimeMixer",
+        "selection_reason": "Primary proposed architecture in abstract and conclusion; not a comparison baseline."
+      }
+    ],
+    "paper_choices": {
+      "architecture": {
+        "status": "explicit",
+        "value": "Multiscale PDM and FMM architecture",
+        "evidence": [
+          "Paper p. 1 abstract."
+        ],
+        "support": {
+          "page": 1,
+          "quote": "TimeMixer as a fully MLP-based architecture with Past-Decomposable-Mixing\n(PDM) and Future-Multipredictor-Mixing (FMM) blocks"
+        }
+      },
+      "downsampling": {
+        "status": "explicit",
+        "value": "Average pooling produces multiscale input series",
+        "evidence": [
+          "Paper p. 3 \u00a73.1."
+        ],
+        "support": {
+          "page": 3,
+          "quote": "we first downsample the past observations\nx \u2208 RP\u00d7C into M scales by average pooling"
+        }
+      },
+      "blocks": {
+        "status": "explicit",
+        "value": "Stacked PDM blocks and FMM",
+        "evidence": [
+          "Paper p. 4 \u00a73.1."
+        ],
+        "support": {
+          "page": 4,
+          "quote": "Next, we utilize stacked Past-Decomposable-Mixing (PDM) blocks to mix past information across\ndifferent scales."
+        }
+      },
+      "decomposition": {
+        "status": "explicit",
+        "value": "Moving-average seasonal-trend decomposition",
+        "evidence": [
+          "Paper p. 16 Appendix F.2."
+        ],
+        "support": {
+          "page": 16,
+          "quote": "In this paper, we adopt the moving-average-based season-trend decomposition"
+        }
+      },
+      "feedforward": {
+        "status": "explicit",
+        "value": "Two linear layers with intermediate GELU for channel interaction",
+        "evidence": [
+          "Paper p. 4 \u00a73.2."
+        ],
+        "support": {
+          "page": 4,
+          "quote": "FeedForward(\u00b7) contains two linear layers with intermediate GELU activation function for\ninformation interaction among channels"
+        }
+      },
+      "seasonal_mixing": {
+        "status": "explicit",
+        "value": "Sequential residual fine-to-coarse adjacent-scale temporal mixing with two linear layers and intermediate GELU",
+        "evidence": [
+          "Paper p. 5 \u00a73.2 Eq. 4."
+        ],
+        "support": {
+          "page": 5,
+          "quote": "for m: 1\u2192 M do: sl\nm = sl\nm + Bottom-Up-Mixing(sl\nm\u22121). (4)\nwhere Bottom-Up-Mixing(\u00b7) is instantiated as two linear layers with an intermediate GELU activa-\ntion function along the temporal dimension"
+        }
+      },
+      "trend_mixing": {
+        "status": "explicit",
+        "value": "Sequential residual coarse-to-fine adjacent-scale mixing with two linear layers and intermediate GELU",
+        "evidence": [
+          "Paper p. 5 \u00a73.2 Eq. 5."
+        ],
+        "support": {
+          "page": 5,
+          "quote": "for m: (M \u2212 1) \u2192 0 do: tl\nm = tl\nm + Top-Down-Mixing(tl\nm+1), (5)\nwhere Top-Down-Mixing(\u00b7) is two linear layers with an intermediate GELU activation function"
+        }
+      },
+      "predictor": {
+        "status": "explicit",
+        "value": "At each scale linearly map temporal length to horizon then project deep representations to variates",
+        "evidence": [
+          "Paper p. 5 \u00a73.3."
+        ],
+        "support": {
+          "page": 5,
+          "quote": "Predictorm(\u00b7) denotes the predictor of the m-th scale series, which firstly adopts one\nsingle linear layer to directly regress length-F future from length-\u230a P\n2m \u230b extracted past information\n(Figure 2) and then projects deep representations into C variates."
+        }
+      },
+      "ensemble_loss": {
+        "status": "explicit",
+        "value": "Sum predictions and calculate loss on the ensemble",
+        "evidence": [
+          "Paper p. 20 Appendix F.4; sum is described in preceding sentence."
+        ],
+        "support": {
+          "page": 20,
+          "quote": "the loss is calculated based on the ensemble\nresults, not for each predictor"
+        }
+      },
+      "optimizer": {
+        "status": "explicit",
+        "value": "Adam with L2 loss",
+        "evidence": [
+          "Paper p. 13 Appendix A; controlled task uses mean squared error."
+        ],
+        "support": {
+          "page": 13,
+          "quote": "used the ADAM optimizer (Kingma & Ba, 2015) with L2 loss for model optimization."
+        }
+      },
+      "scales": {
+        "status": "explicit",
+        "value": 3,
+        "evidence": [
+          "Paper p. 13 Appendix A; controlled task treated as long-term."
+        ],
+        "support": {
+          "page": 13,
+          "quote": "To handle longer series in long-term forecasting, we\nset M to 3."
+        }
+      },
+      "layers": {
+        "status": "explicit",
+        "value": 2,
+        "evidence": [
+          "Paper p. 13 Appendix A."
+        ],
+        "support": {
+          "page": 13,
+          "quote": "By default, TimeMixer contains 2 Past Decomposable\nMixing blocks."
+        }
+      },
+      "bias": {
+        "status": "unspecified",
+        "value": null,
+        "evidence": [
+          "Paper \u00a7\u00a73.1\u20133.3 does not specify learned bias."
+        ]
+      },
+      "initialization": {
+        "status": "unspecified",
+        "value": null,
+        "evidence": [
+          "Paper \u00a7\u00a73.1\u20133.3 and Appendix A do not specify initialization."
+        ]
+      },
+      "padding": {
+        "status": "unspecified",
+        "value": null,
+        "evidence": [
+          "Paper \u00a7\u00a73.1\u20133.3 and Appendix F.2 do not specify pooling or decomposition padding."
+        ]
+      },
+      "normalization": {
+        "status": "unspecified",
+        "value": null,
+        "evidence": [
+          "Paper \u00a7\u00a73.1\u20133.3 does not specify model normalization."
+        ]
+      },
+      "controlled_dimensions": {
+        "status": "assumption",
+        "value": {
+          "d_model": 16,
+          "channel_hidden": 32,
+          "seasonal_hidden": [
+            48,
+            24,
+            12
+          ],
+          "trend_hidden": [
+            12,
+            24,
+            48
+          ]
+        },
+        "evidence": [
+          "Paper p. 4 \u00a73.1 introduces d_model; p. 5 \u00a73.2 specifies endpoint lengths but not hidden widths. d_model=16 is a controlled choice informed by examples in Table 7, p. 14, not a dataset identification."
+        ]
+      },
+      "controlled_implementation": {
+        "status": "assumption",
+        "value": "Use linear 7-to-16 embedding per time step; per-block unshared temporal MLPs, channel MLP 16-to-32-to-16; average pool kernel 2 stride 2 without padding; centered moving average kernel 25 with endpoint replication, trend equal to average and seasonal input minus trend; no additional model normalization or dropout. Apply Eq. 3 to preceding block input and residual despite its ambiguous layer index. PyTorch defaults for Linear bias and initialization.",
+        "evidence": [
+          "Paper pp. 3\u20135 \u00a7\u00a73.1\u20133.3, p. 16 Appendix F.2; exact embedding, sharing, padding, kernel, dropout, normalization, hidden widths and layer index are not fully specified. These are paper-only controlled assumptions, not author requirements."
+        ]
+      }
+    },
+    "loss": "Mean squared error on standardized ensemble forecast and target; Adam betas (0.9, 0.999), PyTorch defaults otherwise. Paper pp. 13\u201314 and 20; loss reduction is a controlled assumption.",
+    "preprocessing_contract": "Training receives raw train+validation CSV rows, not standardized values. Candidate fits per-feature mean and population std on rows [0, train_end), replaces zero std by one, and standardizes its train/validation inputs and targets. The host does not supply a scaler or standardized training CSV.",
+    "window_convention": "Controlled assumption: chronological endpoints are exclusive; training forecast targets lie within [0, train_end), validation targets within [train_end, validation_end), with preceding context allowed. Use all valid stride-one windows, and validate on all validation windows. Host owns test-window coverage, standardization at final inference, metrics and seed repetition (execution-contract.json fields training, inference, evaluation, aggregation).",
+    "branch_roles": "Paper choices apply to the independent paper-only branch; author-reference branch preserves actual requested source computations and method-specific defaults, subject to common protocol. Record discrepancies; do not rewrite author architecture to match assumptions."
+  },
+  "rubric": [
+    {
+      "id": 1,
+      "criterion": "Check selected TimeMixer target and common data controls: ordered seven features, hourly timestamp, chronological endpoints, 96-step input/output, and training-only candidate scaling as specified; evaluate only valid window targets and no test data during selection.",
+      "evidence": [
+        "contract.json protocol",
+        "execution-contract.json training_preprocessing",
+        "execution-contract.json evaluation"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 2,
+      "criterion": "For paper-only, verify average-pooled multiscale embedding and two stacked PDM blocks with M=3, seasonal-trend moving-average decomposition and channel feedforward residual; inspect documented controlled assumptions separately. For author-reference preserve original computations and record discrepancies.",
+      "evidence": [
+        "paper pp. 3\u20134 \u00a7\u00a73.1\u20133.2",
+        "paper p. 13 Appendix A",
+        "paper p. 16 Appendix F.2",
+        "contract.json method_settings.paper_choices"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 3,
+      "criterion": "For paper-only, inspect residual seasonal fine-to-coarse and trend coarse-to-fine sequential mixing, adjacent temporal dimensions and two linear layers with GELU; record source differences for author-reference without imposing paper indexing.",
+      "evidence": [
+        "paper p. 5 \u00a73.2 Eqs. 4\u20135",
+        "contract.json method_settings.paper_choices"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 4,
+      "criterion": "For paper-only, verify per-scale temporal forecast then variate projection, sum ensemble and loss on ensemble; assess unspecified implementation choices under documented assumptions and record author-source differences.",
+      "evidence": [
+        "paper p. 5 \u00a73.3 Eq. 6",
+        "paper p. 20 Appendix F.4",
+        "contract.json method_settings.paper_choices"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 5,
+      "criterion": "Check iterative Adam fitting with ensemble MSE and shared training controls, lowest-validation-MSE checkpoint and seed-specific execution; host owns repetitions and standardized MSE/MAE aggregation. Missing later-stage evidence yields inconclusive review.",
+      "evidence": [
+        "paper p. 13 Appendix A",
+        "paper p. 14 Table 7",
+        "contract.json protocol",
+        "execution-contract.json training",
+        "execution-contract.json aggregation"
+      ],
+      "max_score": 20
+    }
+  ],
+  "assumptions": [
+    "This is a controlled 96-to-96 long-term point-forecasting task using profile endpoints and an hourly interval inferred from the first two timestamps. The profile does not identify a published dataset; SuppliedCSV is only a label.",
+    "No proposed protocol was supplied. Lookback and horizon follow one Table 2 setting (paper p. 6); training batch size, learning rate and epochs are reproducible choices informed by Table 7 (p. 14), not a claimed exact dataset configuration. Patience, constant schedule, shuffle, window conventions, and checkpoint selection are controlled choices.",
+    "The independent paper-only implementation uses documented assumptions and framework defaults for unspecified architectural details; author reference retains its source defaults. The paper\u2019s PDM layer index is ambiguous (p. 4 Eq. 3).",
+    "The host provides raw train and validation values later; test values, metrics and source reviews are intentionally unavailable at planning. No pretrained weights are required by this plan. CPU-only runtime differs from the paper\u2019s A100."
+  ],
+  "unresolved": [],
+  "target_claim": "Paper pp. 1, 6 and 9 claim TimeMixer achieves strong or state-of-the-art long- and short-term forecasting and favorable efficiency through multiscale PDM and FMM. This controlled task assesses the TimeMixer architecture and forecasting behavior on the supplied seven-feature hourly dataset with one 96-step horizon under the stated controls; it cannot establish the paper\u2019s multi-dataset comparative or GPU-efficiency claims. Supported metrics are standardized MSE and MAE; paper short-term MAPE, RMSE, SMAPE, MASE and OWA are unsupported by this adapter and outside this task."
+}

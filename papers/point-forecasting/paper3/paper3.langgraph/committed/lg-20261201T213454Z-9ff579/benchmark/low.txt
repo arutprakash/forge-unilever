@@ -1,0 +1,36 @@
+## Similarities
+
+- Both selected models make a direct affine forecast from each channel’s 720-value context to its 336-value horizon. Neither uses hidden layers, activations, attention, padding, or instance normalization in the selected run. Both fit an intercept and use an SVD-based solver.
+- Both standardize each feature using the training rows’ mean and population standard deviation, replacing zero standard deviations with one. They use all eligible stride-one training and validation windows, including validation contexts that precede the split.
+- Both fit once, calculate validation MSE over forecast elements, and predict in standardized units. Neither performs gradient updates or uses an iterative learning-rate schedule. The host is responsible for seed repetition and final test evaluation.
+
+## Differences
+
+- **Parameter sharing:** Standard `train.py` sets `individual=False`, so `OLS.fit_ols_solutions` pools all channel windows and fits one shared model. Generated `train.py` fits a separate model for each channel. Both are channel-independent at inference, but the generated forecasts can use different coefficients for each channel. Separate fits are a controlled paper-branch assumption; the paper evidence does not settle sharing.
+- **Fitting objective:** Standard `model.py` uses `Ridge` with `alpha=0.00001`; generated `train.py` uses unregularized `LinearRegression`. Ridge penalizes coefficient magnitude, so fitted forecasts can differ even with identical data. The verified paper discrepancy identifies the author’s Ridge choice as intentional reference behavior; it does not make the author reference invalid or authorize changing the paper-only implementation.
+- **Prediction parameters:** Standard `OLS.predict` applies the same coefficient matrix and intercept to every channel. Generated `forecast` applies channel-indexed weights and biases with `einsum`. Both retain an intercept; the paper explicitly specifies an affine model, and parameter counts do not establish its absence.
+- **Development-data reading:** Standard training reads only through the validation boundary; generated training reads the CSV before slicing to that boundary. The generated fit and validation calculations nevertheless use only development rows. Neither segment contains the host’s final test evaluation, so test results or full experimental equivalence cannot be verified from these snippets.
+
+## Scoring
+
+The overall flow is closely related: each code maps an independent channel context directly to a forecast. The deduction reflects the shared versus per-channel parameter structure, which changes the model’s behavior.
+
+Overall Structure: 20/25
+
+Both implementations have the same affine input and output form, intercept, and selected absence of instance normalization. The deduction reflects the materially different sharing of weights and biases; the Ridge versus OLS fitting difference also changes the learned parameters.
+
+Model Details: 19/25
+
+Both use a single SVD-based fit and forecast MSE for validation, with no iterative optimizer controls in effect. The deduction reflects Ridge regularization in the reference versus the generated branch’s unregularized least-squares objective.
+
+Training Details: 20/25
+
+Scaling, split boundaries, window coverage, seed invocation, and validation aggregation agree. The deduction reflects pooled versus separate training fits and regularized versus unregularized fitting, which prevent equivalent experiments. Final host test behavior and measured results are unavailable.
+
+Experimental Integrity: 19/25
+
+Total Score: 78/100
+
+The segments are **not completely equivalent** in model definition or experimental behavior. Their common affine forecasting pipeline supports a high similarity score, while sharing and regularization differences can produce different forecasts. The generated choices are consistent with the frozen paper-only contract, and the author’s verified Ridge discrepancy is a qualitative finding rather than a defect in the reference.
+
+Score explanation: Both branches share affine forecasting, preprocessing, and window coverage; deductions reflect different parameter sharing and fitting objectives, while final test behavior and measured performance remain unobserved.

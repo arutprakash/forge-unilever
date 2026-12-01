@@ -6,6 +6,7 @@ import shutil
 from pipeline import hardened, mount, IMAGES, save
 from suites import COMMIT, UPSTREAM, parse_score, judge_comment, alignment_rows, judge_score_instructions
 from .contracts import safe_file
+from .methodology import BRANCH_ROLES, paper_discrepancies
 from .services import BASE, snapshot, inventory
 
 
@@ -53,6 +54,9 @@ def evaluate_alignment(workflow,state):
                     'do not repeat numeric scores in that line.\n')
         evidence_contract={key:value for key,value in state['contract'].items()
                            if stage!='low' or key!='rubric'}
+        wrapper += '\nBRANCH RESPONSIBILITIES:\n'+json.dumps(BRANCH_ROLES,sort_keys=True)+'\n'
+        if stage in ('low','mixed'):
+            wrapper += '\nVERIFIED AUTHOR/PAPER DIFFERENCES (qualitative evidence, not permission to alter either model):\n'+json.dumps(paper_discrepancies(state['author']),sort_keys=True)+'\n'
         wrapper += judge_score_instructions(stage)
         wrapper += '\nFROZEN METHOD EVIDENCE (scoring categories are specified separately above):\n'+json.dumps(evidence_contract,sort_keys=True)+'\n'
         feedback=''

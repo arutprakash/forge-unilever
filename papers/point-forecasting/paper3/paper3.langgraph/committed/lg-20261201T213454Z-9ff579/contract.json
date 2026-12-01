@@ -1,0 +1,214 @@
+{
+  "mode": "controlled",
+  "adapter": "point_forecasting",
+  "protocol": {
+    "dataset": "SuppliedCSV",
+    "models": [
+      "OLS"
+    ],
+    "lookback": 720,
+    "horizon": 336,
+    "features": [
+      "HUFL",
+      "HULL",
+      "MUFL",
+      "MULL",
+      "LUFL",
+      "LULL",
+      "OT"
+    ],
+    "split": {
+      "train_end": 10452,
+      "validation_end": 13936,
+      "test_end": 17420
+    },
+    "standardization": "per-channel training mean and population standard deviation",
+    "seed": 42,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "timestamp_column": "date",
+    "interval_seconds": 3600,
+    "training": {
+      "optimizer": "OLS",
+      "learning_rate": 0.0005,
+      "batch_size": 128,
+      "max_epochs": 50,
+      "patience": 50,
+      "schedule": "constant",
+      "checkpoint_selection": "lowest validation MSE",
+      "training_shuffle": false,
+      "drop_last": false
+    },
+    "evaluation": {
+      "units": "standardized",
+      "metrics": [
+        "mse",
+        "mae"
+      ],
+      "stride": 1,
+      "all_test_windows": true,
+      "test_only_after_selection": true
+    }
+  },
+  "method_settings": {
+    "target_models": [
+      {
+        "model": "OLS",
+        "target_id": "OLS",
+        "selection_reason": "Primary closed-form estimator named in specification.targets; the abstract and Sections 4\u20135 place least-squares solutions at the center of the paper. One primary target is selected for a compatible common solver."
+      }
+    ],
+    "paper_choices": {
+      "model_class": {
+        "status": "explicit",
+        "value": "Affine mapping from a length-L context to a length-T forecast, with weight shape T by L and a length-T bias; no hidden layer.",
+        "evidence": [
+          "Paper page 2, Section 3: linear regression model class."
+        ],
+        "support": {
+          "page": 2,
+          "quote": "Example: In the case of (unconstrained) Linear Regres-\nsion, the model class M(Linear) consists of all functions of\nthe form \u20d7 x7\u2192 W\u20d7 x+\u20d7b, where W is a weight matrix from\nRT\u00d7L and \u20d7b is a bias vector from RT ."
+        }
+      },
+      "channel_dependence": {
+        "status": "explicit",
+        "value": "A channel forecast uses its own context and no cross-channel context.",
+        "evidence": [
+          "Paper page 2, Section 3.1."
+        ],
+        "support": {
+          "page": 2,
+          "quote": "the ith channel of the target is predicted only\nusing the ith channel of the context."
+        }
+      },
+      "objective": {
+        "status": "explicit",
+        "value": "Mean squared forecast error minimized by ordinary least squares.",
+        "evidence": [
+          "Paper page 6, Section 4; page 18, Appendix D.2."
+        ],
+        "support": {
+          "page": 6,
+          "quote": "Each of the models we have discussed train\nusing a mean-squared error (MSE) loss function"
+        }
+      },
+      "solver": {
+        "status": "explicit",
+        "value": "Closed-form OLS using scikit-learn LinearRegression and an SVD solver.",
+        "evidence": [
+          "Paper page 19, Appendix E."
+        ],
+        "support": {
+          "page": 19,
+          "quote": "These are implemented using the LinearRegression model from scikit-learn using an SVD solver."
+        }
+      },
+      "bias": {
+        "status": "explicit",
+        "value": "The affine OLS model includes a fitted forecast intercept.",
+        "evidence": [
+          "Paper page 2, Section 3.1, defines the unconstrained linear regression class with bias."
+        ],
+        "support": {
+          "page": 2,
+          "quote": "Example: In the case of (unconstrained) Linear Regres-\nsion, the model class M(Linear) consists of all functions of\nthe form \u20d7 x7\u2192 W\u20d7 x+\u20d7b, where W is a weight matrix from\nRT\u00d7L and \u20d7b is a bias vector from RT ."
+        }
+      },
+      "channel_parameter_sharing": {
+        "status": "assumption",
+        "value": "Fit a separate affine OLS regression per channel using its own training windows.",
+        "evidence": [
+          "Paper page 2, Section 3.1 establishes channel independence but does not settle sharing for this experiment; separate fits are a controlled choice."
+        ]
+      },
+      "initialization": {
+        "status": "not_applicable",
+        "value": null,
+        "evidence": [
+          "Paper page 19, Appendix E: this target is solved by SVD rather than iterative parameter initialization."
+        ]
+      },
+      "instance_normalization": {
+        "status": "not_applicable",
+        "value": null,
+        "evidence": [
+          "Paper page 19, Appendix E distinguishes OLS from OLS+IN; this contract selects OLS."
+        ]
+      },
+      "padding": {
+        "status": "not_applicable",
+        "value": null,
+        "evidence": [
+          "Paper page 2, Section 3.1: the selected affine forecast maps a complete context directly to its forecast."
+        ]
+      }
+    },
+    "implementation": "For the paper-only branch fit the affine least-squares model on training windows and report its validation MSE; use the resulting fitted model as the sole checkpoint. For unspecified implementation choices use documented library defaults. The author-reference branch preserves the actual requested author model computations and defaults under common controls; report paper/source discrepancies without rewriting it. Learning rate, batch size, epochs, patience, schedule and shuffle are schema controls and inert for closed-form OLS.",
+    "training_preprocessing": "Training receives raw train+validation CSV rows, not standardized values. Candidate fits per-feature mean and population std on rows [0, train_end), replaces zero std by one, and standardizes its train/validation inputs and targets. The host does not supply a scaler or standardized training CSV.",
+    "host_responsibilities": "execution-contract.json fields training, inference, evaluation and aggregation govern seed invocation, final standardized inference windows, stride-one coverage, metrics and aggregation. Candidates need not reimplement host evaluation or seed repetition."
+  },
+  "rubric": [
+    {
+      "id": 1,
+      "criterion": "Verify target identity and role separation: the paper-only candidate implements OLS; the author-reference candidate preserves the requested author OLS computations, with any paper/source discrepancy recorded rather than forcing a rewrite.",
+      "evidence": [
+        "Paper page 19, Appendix E",
+        "contract.json method_settings.target_models and paper_choices",
+        "execution-contract.json review"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 2,
+      "criterion": "For the paper-only branch verify a length-720 to length-336 affine forecast with fitted intercept and channel-independent inputs; separate channel fits are the stated controlled assumption. Review the author branch against its own source.",
+      "evidence": [
+        "Paper page 2, Section 3.1",
+        "contract.json protocol and method_settings.paper_choices"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 3,
+      "criterion": "Verify closed-form ordinary least-squares fitting of training forecast MSE with an SVD solver, without substituting iterative optimization; validate the actual solver and checkpoint evidence.",
+      "evidence": [
+        "Paper page 6, Section 4; page 18, Appendix D.2; page 19, Appendix E",
+        "execution-contract.json closed_form_evidence"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 4,
+      "criterion": "Verify candidate training preprocessing follows the raw-input, training-only scaler contract and applies it to inputs and targets; use the protocol feature order and chronological boundaries.",
+      "evidence": [
+        "contract.json protocol",
+        "execution-contract.json training_preprocessing"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 5,
+      "criterion": "Verify candidate checkpoint and streaming interfaces support the shared protocol and host selection and inference, with validation MSE recorded; assess seed coverage, test windows and MSE/MAE using host evidence rather than requiring candidates to implement the host evaluator.",
+      "evidence": [
+        "Paper page 19, Appendix E",
+        "contract.json protocol",
+        "execution-contract.json training, inference, evaluation, aggregation and closed_form_evidence"
+      ],
+      "max_score": 20
+    }
+  ],
+  "assumptions": [
+    "Controlled scope uses the supplied CSV label without asserting its external identity. The profile supplies 17,420 hourly rows and the default raw-row boundaries; they are not paper-prescribed split counts.",
+    "Select the paper's 720-context, 336-horizon setting from page 6 and Appendix E; one horizon and one primary estimator cannot establish the paper's multi-dataset comparative conclusion.",
+    "Use chronological half-open raw-row splits. Training targets lie wholly in [0,10452), validation targets in [10452,13936), and test targets in [13936,17420); preceding context may cross a split boundary. Use all eligible stride-one windows. This operational choice is not specified by the paper.",
+    "Fit separate channel models with an intercept using SVD and library defaults; the paper establishes channel independence but not the exact sharing or fitted-intercept handling of its experimental OLS implementation. Document differences from author source.",
+    "Dataset scaling and zero-variance handling follow the host contract rather than the paper's externally referenced normalization protocol. MAE is an additional supported host metric; the paper target is MSE.",
+    "The single OLS solution has no epoch-dependent selection; its validation MSE is recorded once. The iterative hyperparameter fields are inert and do not change the closed-form estimator. Three seeds are host repetitions, not stochastic training requirements.",
+    "No pretrained weights are required for OLS. Training/validation CSV values and requested author source are not present in the planning inputs and must be supplied in their designated later stages; no test values, checkpoints or measurements are expected during planning.",
+    "Only point-forecast MSE and MAE are supported by this execution contract; probabilistic, conformal, classification, imputation and exogenous evaluators and their metrics are unsupported. No such metrics are claimed here."
+  ],
+  "unresolved": [],
+  "target_claim": "The paper reports that simpler closed-form least-squares solutions are superior forecasters in 72% of test settings (page 1, Abstract), with closed-form OLS among the experiments (page 19, Appendix E). This controlled task evaluates only the selected OLS estimator on the supplied dataset and specified single split, horizon and metrics. It cannot verify the paper's comparative or aggregate 72% claim. No training or test result has been observed."
+}
