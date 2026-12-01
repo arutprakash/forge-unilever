@@ -1,0 +1,499 @@
+{
+  "run_id": "paper4-langgraph-e7c9c22-20261130-retry1",
+  "experiment": "langgraph",
+  "started_utc": "2026-11-30T18:51:07.924916+00:00",
+  "finished_utc": "2026-11-30T19:06:55.717163+00:00",
+  "stages": {
+    "planning": {
+      "attempts": 1,
+      "repair_attempts": 0,
+      "first_validation": {
+        "deterministic": true,
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "score": 4,
+              "rationale": "The protocol selects TimeBase, and the paper supplies the architecture details outside the neutral control schema. No architectural departure is specified."
+            },
+            "data_and_preprocessing": {
+              "score": 4,
+              "rationale": "The hourly multivariate forecasting task, chronological split boundaries, training-only per-channel standardization, and 720-step lookback with a 96-step horizon form a coherent and relevant design. The frozen controls govern differences from the paper's dataset settings."
+            },
+            "training_and_selection": {
+              "score": 4,
+              "rationale": "Adam, the epoch limit, patience, learning-rate schedule, and validation-MSE checkpoint selection provide a feasible training and selection plan. The fixed learning rate is an authorized protocol control."
+            },
+            "experimental_integrity": {
+              "score": 4,
+              "rationale": "Selection precedes test evaluation, and the plan includes all test windows with MSE and MAE in standardized units. These are proposed controls; execution has not yet occurred."
+            }
+          }
+        },
+        "approved": true
+      },
+      "final_validation": {
+        "deterministic": true,
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "score": 4,
+              "rationale": "The protocol selects TimeBase, and the paper supplies the architecture details outside the neutral control schema. No architectural departure is specified."
+            },
+            "data_and_preprocessing": {
+              "score": 4,
+              "rationale": "The hourly multivariate forecasting task, chronological split boundaries, training-only per-channel standardization, and 720-step lookback with a 96-step horizon form a coherent and relevant design. The frozen controls govern differences from the paper's dataset settings."
+            },
+            "training_and_selection": {
+              "score": 4,
+              "rationale": "Adam, the epoch limit, patience, learning-rate schedule, and validation-MSE checkpoint selection provide a feasible training and selection plan. The fixed learning rate is an authorized protocol control."
+            },
+            "experimental_integrity": {
+              "score": 4,
+              "rationale": "Selection precedes test evaluation, and the plan includes all test windows with MSE and MAE in standardized units. These are proposed controls; execution has not yet occurred."
+            }
+          }
+        },
+        "approved": true
+      },
+      "validation_history": [
+        {
+          "deterministic": true,
+          "semantic": {
+            "approved": true,
+            "feedback": [],
+            "rubric": {
+              "architecture": {
+                "score": 4,
+                "rationale": "The protocol selects TimeBase, and the paper supplies the architecture details outside the neutral control schema. No architectural departure is specified."
+              },
+              "data_and_preprocessing": {
+                "score": 4,
+                "rationale": "The hourly multivariate forecasting task, chronological split boundaries, training-only per-channel standardization, and 720-step lookback with a 96-step horizon form a coherent and relevant design. The frozen controls govern differences from the paper's dataset settings."
+              },
+              "training_and_selection": {
+                "score": 4,
+                "rationale": "Adam, the epoch limit, patience, learning-rate schedule, and validation-MSE checkpoint selection provide a feasible training and selection plan. The fixed learning rate is an authorized protocol control."
+              },
+              "experimental_integrity": {
+                "score": 4,
+                "rationale": "Selection precedes test evaluation, and the plan includes all test windows with MSE and MAE in standardized units. These are proposed controls; execution has not yet occurred."
+              }
+            }
+          },
+          "approved": true
+        }
+      ],
+      "assistance": {
+        "feedback_rounds": 0,
+        "feedback_items": 0
+      },
+      "status": "complete",
+      "elapsed_seconds": 73.46594341699893
+    },
+    "reference": {
+      "attempts": 3,
+      "repair_attempts": 2,
+      "first_validation": {
+        "deterministic": true,
+        "semantic": {
+          "approved": false,
+          "feedback": [
+            "Align the orthogonality penalty used during training with the squared Frobenius penalty in paper Section 3.2.2 and retain validation-based selection over the specified regularization weights."
+          ],
+          "rubric": {
+            "architecture": {
+              "score": 3,
+              "rationale": "TimeBase.py Model.forward uses non-overlapping period segments, shared channel-independent basis extraction and segment forecasting, followed by flattening and horizon truncation, consistent with Section 3.2.1. Both nn.Linear layers have learned biases; Section 3.2.1 describes a basis bias and Appendix B explicitly includes a forecast bias. common.py config selects P=24 and R=6, consistent with the hourly-period example and Section 4.6. Model._normalize_input adds per-period mean centering and restoration, which the supplied paper does not explicitly specify; this is a documented architectural assumption rather than an explicit contradiction. Default PyTorch initialization is also an assumption because the paper does not specify initialization. No separate decomposition is specified in Section 3.2."
+            },
+            "data_and_preprocessing": {
+              "score": 4,
+              "rationale": "common.py load_data preserves the protocol feature order and computes per-channel population statistics from training rows only. Windows and loader provide stride-one windows with targets within each frozen split, prior context for held-out windows, and no dropped final batch. The frozen boundaries and standardized units govern over the paper's general split settings in Section 4.1."
+            },
+            "training_and_selection": {
+              "score": 2,
+              "rationale": "train.py searches all six regularization weights specified in Appendix C.1, selects the lowest validation MSE across epochs and candidates, and applies the frozen Adam, learning rate, schedule, patience and epoch controls. The frozen learning rate supersedes the paper's learning-rate search. However, TimeBase.py cal_orthogonal_loss averages the unsquared Frobenius norm, while Section 3.2.2 equations 5\u20137 specify its square. Consequently, every positive-weight candidate optimizes a materially different objective; agreement with the claimed author implementation does not resolve the explicit paper contradiction."
+            },
+            "experimental_integrity": {
+              "score": 4,
+              "rationale": "train.py loads test rows and generates test predictions only after validation selection. common.py predict and predict.py declare ordered, standardized prediction export over all stride-one test windows, and checkpoint replay verifies the frozen protocol. The absence of completed training, trained checkpoints and trusted evaluation records is consistent with this readiness stage."
+            }
+          }
+        },
+        "approved": false,
+        "feedback": [
+          "Align the orthogonality penalty used during training with the squared Frobenius penalty in paper Section 3.2.2 and retain validation-based selection over the specified regularization weights."
+        ]
+      },
+      "final_validation": {
+        "deterministic": true,
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "score": 4,
+              "rationale": "In models/TimeBase.py, Model.forward segments the history, applies shared biased ts2basis and basis2ts linear layers independently across channels, and flattens and truncates the forecast, consistent with Sections 3.2 and 3.2.1 and Appendix B. common.make_model uses a daily period of 24 and six basis components, consistent with Section 3.2.1 and Section 4.6 for an hourly series. The forward path bypasses input-dependent centering, consistent with the described equations; the unused normalization methods do not affect it. Default linear-layer initialization is an assumption because the supplied paper does not specify initialization. The paper does not conclusively specify parameter sharing across channels, so the shared-layer choice is a documented assumption."
+            },
+            "data_and_preprocessing": {
+              "score": 4,
+              "rationale": "common.data preserves the protocol feature order and uses training-only per-channel population statistics. common.Windows and loader construct chronological stride-one windows with targets contained in each split and retain partial batches. The validated timestamp checks need not be duplicated in candidate source."
+            },
+            "training_and_selection": {
+              "score": 4,
+              "rationale": "train.main uses Adam, the frozen learning rate and schedule, shuffled training batches, validation-MSE checkpoint selection, and patience-five early stopping. It searches the full orthogonality-weight grid specified in Appendix C.1 and selects across candidates by validation MSE; the frozen learning rate overrides the paper's learning-rate search. models/TimeBase.py cal_orthogonal_loss implements the squared off-diagonal Gram penalty in Section 3.2.2, averaging across samples and channels as an aggregation assumption."
+            },
+            "experimental_integrity": {
+              "score": 4,
+              "rationale": "train.main calls predict only after validation-based selection. predict.predict checks the checkpoint protocol and exports finite standardized predictions in chronological test-window order with the required shape. Full training, a trained checkpoint, and trusted evaluation are appropriately pending at readiness; the smoke and temporary replay checks do not establish forecasting performance."
+            }
+          }
+        },
+        "approved": true,
+        "feedback": []
+      },
+      "validation_history": [
+        {
+          "deterministic": true,
+          "semantic": {
+            "approved": false,
+            "feedback": [
+              "Align the orthogonality penalty used during training with the squared Frobenius penalty in paper Section 3.2.2 and retain validation-based selection over the specified regularization weights."
+            ],
+            "rubric": {
+              "architecture": {
+                "score": 3,
+                "rationale": "TimeBase.py Model.forward uses non-overlapping period segments, shared channel-independent basis extraction and segment forecasting, followed by flattening and horizon truncation, consistent with Section 3.2.1. Both nn.Linear layers have learned biases; Section 3.2.1 describes a basis bias and Appendix B explicitly includes a forecast bias. common.py config selects P=24 and R=6, consistent with the hourly-period example and Section 4.6. Model._normalize_input adds per-period mean centering and restoration, which the supplied paper does not explicitly specify; this is a documented architectural assumption rather than an explicit contradiction. Default PyTorch initialization is also an assumption because the paper does not specify initialization. No separate decomposition is specified in Section 3.2."
+              },
+              "data_and_preprocessing": {
+                "score": 4,
+                "rationale": "common.py load_data preserves the protocol feature order and computes per-channel population statistics from training rows only. Windows and loader provide stride-one windows with targets within each frozen split, prior context for held-out windows, and no dropped final batch. The frozen boundaries and standardized units govern over the paper's general split settings in Section 4.1."
+              },
+              "training_and_selection": {
+                "score": 2,
+                "rationale": "train.py searches all six regularization weights specified in Appendix C.1, selects the lowest validation MSE across epochs and candidates, and applies the frozen Adam, learning rate, schedule, patience and epoch controls. The frozen learning rate supersedes the paper's learning-rate search. However, TimeBase.py cal_orthogonal_loss averages the unsquared Frobenius norm, while Section 3.2.2 equations 5\u20137 specify its square. Consequently, every positive-weight candidate optimizes a materially different objective; agreement with the claimed author implementation does not resolve the explicit paper contradiction."
+              },
+              "experimental_integrity": {
+                "score": 4,
+                "rationale": "train.py loads test rows and generates test predictions only after validation selection. common.py predict and predict.py declare ordered, standardized prediction export over all stride-one test windows, and checkpoint replay verifies the frozen protocol. The absence of completed training, trained checkpoints and trusted evaluation records is consistent with this readiness stage."
+              }
+            }
+          },
+          "approved": false,
+          "feedback": [
+            "Align the orthogonality penalty used during training with the squared Frobenius penalty in paper Section 3.2.2 and retain validation-based selection over the specified regularization weights."
+          ]
+        },
+        {
+          "deterministic": true,
+          "semantic": {
+            "approved": false,
+            "feedback": [
+              "Align the input-dependent per-period centering and forecast mean restoration with the paper\u2019s stated forecasting architecture, or provide explicit paper evidence supporting that additional path."
+            ],
+            "rubric": {
+              "architecture": {
+                "score": 2,
+                "rationale": "models/TimeBase.py Model.forward segments the input and applies shared learned affine ts2basis and basis2ts layers, consistent with channel-independent basis extraction and segment forecasting in Section 3.2.1 and Appendix B. Both layers have learned biases; the paper discusses extraction bias and Appendix B includes forecast bias, despite the simplified parameter count. The configured P=24 and R=6 follow Sections 3.2.1 and 4.6. Default PyTorch initialization is an assumption because the paper does not specify initialization. However, common.py config enables Model._normalize_input and Model._denormalize_output, which subtract and restore an input-dependent mean for each position within a period. This adds a seasonal bypass to the two-layer mapping described in Section 3.2.1 and Equations 1\u20134. The supplied paper does not specify this normalization; the author-default claim does not establish paper support for the material architectural addition."
+              },
+              "data_and_preprocessing": {
+                "score": 4,
+                "rationale": "common.py data preserves the frozen feature order and applies per-channel training-mean and population-standard-deviation scaling. Windows constructs chronological stride-one windows with targets contained within each split and permits preceding context. The frozen protocol overrides the split settings in Section 4.1, and Forge has already validated timestamps and data ordering."
+              },
+              "training_and_selection": {
+                "score": 4,
+                "rationale": "train.py run uses Adam, shuffled training batches without dropping the remainder, the frozen epoch-4 exponential schedule, patience, and lowest element-weighted validation MSE for checkpoint selection. It searches all six orthogonal weights specified in Appendix C.1; the fixed learning rate is required by the protocol. models/TimeBase.py cal_orthogonal_loss computes the squared off-diagonal Gram penalty in Section 3.2.2, averaged over examples and channels. Selection uses unregularized prediction MSE."
+              },
+              "experimental_integrity": {
+                "score": 4,
+                "rationale": "train.py selects the checkpoint using validation data before calling predict.py export. The export loads that checkpoint and emits standardized predictions in chronological order for every stride-one test window, including the final partial batch. Full training and trusted evaluation are appropriately pending at readiness; the supplied source does not establish achieved performance."
+              }
+            }
+          },
+          "approved": false,
+          "feedback": [
+            "Align the input-dependent per-period centering and forecast mean restoration with the paper\u2019s stated forecasting architecture, or provide explicit paper evidence supporting that additional path."
+          ]
+        },
+        {
+          "deterministic": true,
+          "semantic": {
+            "approved": true,
+            "feedback": [],
+            "rubric": {
+              "architecture": {
+                "score": 4,
+                "rationale": "In models/TimeBase.py, Model.forward segments the history, applies shared biased ts2basis and basis2ts linear layers independently across channels, and flattens and truncates the forecast, consistent with Sections 3.2 and 3.2.1 and Appendix B. common.make_model uses a daily period of 24 and six basis components, consistent with Section 3.2.1 and Section 4.6 for an hourly series. The forward path bypasses input-dependent centering, consistent with the described equations; the unused normalization methods do not affect it. Default linear-layer initialization is an assumption because the supplied paper does not specify initialization. The paper does not conclusively specify parameter sharing across channels, so the shared-layer choice is a documented assumption."
+              },
+              "data_and_preprocessing": {
+                "score": 4,
+                "rationale": "common.data preserves the protocol feature order and uses training-only per-channel population statistics. common.Windows and loader construct chronological stride-one windows with targets contained in each split and retain partial batches. The validated timestamp checks need not be duplicated in candidate source."
+              },
+              "training_and_selection": {
+                "score": 4,
+                "rationale": "train.main uses Adam, the frozen learning rate and schedule, shuffled training batches, validation-MSE checkpoint selection, and patience-five early stopping. It searches the full orthogonality-weight grid specified in Appendix C.1 and selects across candidates by validation MSE; the frozen learning rate overrides the paper's learning-rate search. models/TimeBase.py cal_orthogonal_loss implements the squared off-diagonal Gram penalty in Section 3.2.2, averaging across samples and channels as an aggregation assumption."
+              },
+              "experimental_integrity": {
+                "score": 4,
+                "rationale": "train.main calls predict only after validation-based selection. predict.predict checks the checkpoint protocol and exports finite standardized predictions in chronological test-window order with the required shape. Full training, a trained checkpoint, and trusted evaluation are appropriately pending at readiness; the smoke and temporary replay checks do not establish forecasting performance."
+              }
+            }
+          },
+          "approved": true,
+          "feedback": []
+        }
+      ],
+      "assistance": {
+        "feedback_rounds": 2,
+        "feedback_items": 2
+      },
+      "status": "complete",
+      "elapsed_seconds": 444.92799512500096
+    },
+    "reproduction": {
+      "attempts": 1,
+      "repair_attempts": 0,
+      "first_validation": {
+        "deterministic": true,
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "score": 4,
+              "rationale": "In models.py, TimeBase uses shared channel-independent linear extraction and forecasting maps with learned biases, followed by flattening and horizon truncation, consistent with Sections 3.2 and 3.2.1 and Appendix B. The P=24 and R=6 choices are supported assumptions for the hourly series by Appendix C.1 and Section 4.6; no partial segment occurs under the frozen lengths. Section 3.2.2's equation specifies a transposed-basis Gram matrix while its prose suggests basis-vector orthogonality; orthogonal_loss follows the equation literally, with a documented reduction assumption. The paper does not prescribe initialization, additional normalization, or decomposition; PyTorch default initialization and their absence are reasonable assumptions."
+            },
+            "data_and_preprocessing": {
+              "score": 4,
+              "rationale": "data.py load_data preserves the protocol feature order and standardizes with training-only per-channel population statistics. Windows and loader produce chronological stride-one windows with targets contained in each split and include final partial batches. Forge has already validated the timestamp and source ordering."
+            },
+            "training_and_selection": {
+              "score": 4,
+              "rationale": "train.py uses the frozen Adam, learning rate, schedule, batch, shuffle, epoch limit and patience controls. It searches all six orthogonal-loss weights from Appendix C.1 and selects the lowest validation MSE across epochs and candidates. The frozen learning rate overrides the paper's learning-rate search; Section 4.6 describes R=6 as typical rather than requiring a rank search."
+            },
+            "experimental_integrity": {
+              "score": 4,
+              "rationale": "train.py selects using validation before invoking test prediction. predict.py generate reloads the selected model and exports finite standardized predictions for all ordered test windows; the trusted evaluator computes metrics separately. Full training, trained-checkpoint replay and measured results remain pending, as permitted at readiness."
+            }
+          }
+        },
+        "approved": true,
+        "feedback": []
+      },
+      "final_validation": {
+        "deterministic": true,
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "score": 4,
+              "rationale": "In models.py, TimeBase uses shared channel-independent linear extraction and forecasting maps with learned biases, followed by flattening and horizon truncation, consistent with Sections 3.2 and 3.2.1 and Appendix B. The P=24 and R=6 choices are supported assumptions for the hourly series by Appendix C.1 and Section 4.6; no partial segment occurs under the frozen lengths. Section 3.2.2's equation specifies a transposed-basis Gram matrix while its prose suggests basis-vector orthogonality; orthogonal_loss follows the equation literally, with a documented reduction assumption. The paper does not prescribe initialization, additional normalization, or decomposition; PyTorch default initialization and their absence are reasonable assumptions."
+            },
+            "data_and_preprocessing": {
+              "score": 4,
+              "rationale": "data.py load_data preserves the protocol feature order and standardizes with training-only per-channel population statistics. Windows and loader produce chronological stride-one windows with targets contained in each split and include final partial batches. Forge has already validated the timestamp and source ordering."
+            },
+            "training_and_selection": {
+              "score": 4,
+              "rationale": "train.py uses the frozen Adam, learning rate, schedule, batch, shuffle, epoch limit and patience controls. It searches all six orthogonal-loss weights from Appendix C.1 and selects the lowest validation MSE across epochs and candidates. The frozen learning rate overrides the paper's learning-rate search; Section 4.6 describes R=6 as typical rather than requiring a rank search."
+            },
+            "experimental_integrity": {
+              "score": 4,
+              "rationale": "train.py selects using validation before invoking test prediction. predict.py generate reloads the selected model and exports finite standardized predictions for all ordered test windows; the trusted evaluator computes metrics separately. Full training, trained-checkpoint replay and measured results remain pending, as permitted at readiness."
+            }
+          }
+        },
+        "approved": true,
+        "feedback": []
+      },
+      "validation_history": [
+        {
+          "deterministic": true,
+          "semantic": {
+            "approved": true,
+            "feedback": [],
+            "rubric": {
+              "architecture": {
+                "score": 4,
+                "rationale": "In models.py, TimeBase uses shared channel-independent linear extraction and forecasting maps with learned biases, followed by flattening and horizon truncation, consistent with Sections 3.2 and 3.2.1 and Appendix B. The P=24 and R=6 choices are supported assumptions for the hourly series by Appendix C.1 and Section 4.6; no partial segment occurs under the frozen lengths. Section 3.2.2's equation specifies a transposed-basis Gram matrix while its prose suggests basis-vector orthogonality; orthogonal_loss follows the equation literally, with a documented reduction assumption. The paper does not prescribe initialization, additional normalization, or decomposition; PyTorch default initialization and their absence are reasonable assumptions."
+              },
+              "data_and_preprocessing": {
+                "score": 4,
+                "rationale": "data.py load_data preserves the protocol feature order and standardizes with training-only per-channel population statistics. Windows and loader produce chronological stride-one windows with targets contained in each split and include final partial batches. Forge has already validated the timestamp and source ordering."
+              },
+              "training_and_selection": {
+                "score": 4,
+                "rationale": "train.py uses the frozen Adam, learning rate, schedule, batch, shuffle, epoch limit and patience controls. It searches all six orthogonal-loss weights from Appendix C.1 and selects the lowest validation MSE across epochs and candidates. The frozen learning rate overrides the paper's learning-rate search; Section 4.6 describes R=6 as typical rather than requiring a rank search."
+              },
+              "experimental_integrity": {
+                "score": 4,
+                "rationale": "train.py selects using validation before invoking test prediction. predict.py generate reloads the selected model and exports finite standardized predictions for all ordered test windows; the trusted evaluator computes metrics separately. Full training, trained-checkpoint replay and measured results remain pending, as permitted at readiness."
+              }
+            }
+          },
+          "approved": true,
+          "feedback": []
+        }
+      ],
+      "assistance": {
+        "feedback_rounds": 0,
+        "feedback_items": 0
+      },
+      "status": "complete",
+      "elapsed_seconds": 158.66382945900114
+    },
+    "evaluation": {
+      "status": "complete",
+      "elapsed_seconds": 183.56959954099875
+    },
+    "alignment": {
+      "status": "complete",
+      "elapsed_seconds": 17.557455583000774
+    },
+    "report": {
+      "status": "complete"
+    }
+  },
+  "source_seal": {
+    "verified_files": 1023,
+    "seal_sha256": "c1f029f55ddf9102799d31e5b8bd827018e3d08a819f5b0ba3b386588aadb057"
+  },
+  "evaluation_id": null,
+  "evaluation_seal": null,
+  "author": {
+    "url": "https://github.com/hqh0728/TimeBase.git",
+    "ref": "HEAD"
+  },
+  "author_commit": "369b330f3d77371fcc7e8c75c808d01330c40899",
+  "inputs": {
+    "dataset.csv": {
+      "bytes": 2589657,
+      "sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066"
+    },
+    "paper.pdf": {
+      "bytes": 10085040,
+      "sha256": "ae49fe3272953047be604abc49e0670657a21544c1fb292119a30219f5384f25"
+    },
+    "protocol.json": {
+      "bytes": 979,
+      "sha256": "70cbc7ca354dcfd8b28612e6f3f1a27ef795731d9ba17af1b6c2cf765578c319"
+    }
+  },
+  "images": {
+    "runtime": {
+      "tag": "forge-runtime:20db5c5ae344",
+      "id": "sha256:cc9b3550bd3957ba4811c063810d742bc05a871ca277ff926a73cf1c04409cd0",
+      "repo_digests": [
+        "forge-runtime@sha256:cc9b3550bd3957ba4811c063810d742bc05a871ca277ff926a73cf1c04409cd0"
+      ]
+    },
+    "controller": {
+      "tag": "forge-controller:20db5c5ae344",
+      "id": "sha256:452ecfb09ea06d9b69ffe370b1c42a7fb404f426e516b0236808202d937d1490",
+      "repo_digests": [
+        "forge-controller@sha256:452ecfb09ea06d9b69ffe370b1c42a7fb404f426e516b0236808202d937d1490"
+      ]
+    },
+    "proxy": {
+      "tag": "forge-proxy:20db5c5ae344",
+      "id": "sha256:7beec3f6c2c228e42dc04e0be267e8319a9bd26e5729cf7d5368e1e63b35ac07",
+      "repo_digests": [
+        "forge-proxy@sha256:7beec3f6c2c228e42dc04e0be267e8319a9bd26e5729cf7d5368e1e63b35ac07"
+      ]
+    }
+  },
+  "pipeline_sources": {
+    "audit.py": "704e90974beae7c74a8e956e62f1bc0abfb83b75af3a28ecbb55d590c8a958b0",
+    "benchmark.py": "3ee8c352c935651a9d1de935eff72a21f77844182efb6546fbd8842a244d43ba",
+    "configuration.py": "a620bcb12ff4508f47b1fd80de093244e5ff8c70f37fec652cd669f9ce3bbe39",
+    "exporter.py": "be53a25b3a38a290b6cf8939919f2ea4f6840df299a237705a0a2e15cd1dd072",
+    "pipeline.py": "87761654f45fc3d77cffb24451af7812488ed9e8a8466135330a6062eb3fcdb5",
+    "suites.py": "063979c0a09e88b0ebaf7bed36b7a0fab2e12b13155087a154655af1844033e7"
+  },
+  "copied_files": {
+    "generated-code/README.md": {
+      "source": "paper-only/generated-code/README.md",
+      "origin": "run",
+      "sha256": "e864500d91fb6d27b425c84fed112490ad1c8f8e3b595d5b8ae4d2cb73569e79"
+    },
+    "generated-code/data.py": {
+      "source": "paper-only/generated-code/data.py",
+      "origin": "run",
+      "sha256": "8b43111d348ef5944ce16b809d137cf1640d5ff13dd67321c1b4b03008ba050c"
+    },
+    "generated-code/implementation.md": {
+      "source": "paper-only/generated-code/implementation.md",
+      "origin": "run",
+      "sha256": "3442b94cbfba00b63a342fa566e5e88aa58fdc055e7d198b47885023c22e7a29"
+    },
+    "generated-code/models.py": {
+      "source": "paper-only/generated-code/models.py",
+      "origin": "run",
+      "sha256": "7ec8e10e9016c943470f265fbffc4bfa2012f0ff7db996c81161cf280870762a"
+    },
+    "generated-code/predict.py": {
+      "source": "paper-only/generated-code/predict.py",
+      "origin": "run",
+      "sha256": "69a347cc9c151939eb4cfaa4d579e771d1a400882bd0d741504dbd2a181f5073"
+    },
+    "generated-code/replay.json": {
+      "source": "paper-only/generated-code/replay.json",
+      "origin": "run",
+      "sha256": "f74dc3d2e00ad2af6c027fef8c4146781c67e3a03cbf7d6ea8dc0411393397a4"
+    },
+    "generated-code/train.py": {
+      "source": "paper-only/generated-code/train.py",
+      "origin": "run",
+      "sha256": "9080dc411890918327b6e8946ea21265a4cbdbd31587e64fe45a49da0d47fa7f"
+    },
+    "protocol.json": {
+      "source": "inputs/protocol.json",
+      "origin": "run",
+      "sha256": "70cbc7ca354dcfd8b28612e6f3f1a27ef795731d9ba17af1b6c2cf765578c319"
+    },
+    "results/RESULTS.md": {
+      "source": "RESULTS.md",
+      "origin": "run",
+      "sha256": "d016a61c8651912c846eed864543a89ae10bd02572cf9964493c22ae9ff61d22"
+    },
+    "results/benchmark.json": {
+      "source": "benchmark.json",
+      "origin": "run",
+      "sha256": "5485645e424e7551fae5e5d565b68095b1d92980494b3b29e14e6058ef8308d5"
+    },
+    "results/comparison.json": {
+      "source": "comparison.json",
+      "origin": "run",
+      "sha256": "d0cc28612a74e410e33812505949af8cfa596e89e938ef65b7722361bf6da0de"
+    },
+    "results/benchmark-policy.json": {
+      "source": "benchmark-policy.json",
+      "origin": "run",
+      "sha256": "a39a77f492a6b7374e5d0961f7a64a63a23e20ea9d42c9a115adb1b304680e5e"
+    },
+    "results/author-metrics.json": {
+      "source": "author/run/results/metrics.json",
+      "origin": "run",
+      "sha256": "3364c82b3b603f42e0ca3480d02a0d39d7381037dd53343e48278ff5ba7b7fe4"
+    },
+    "results/generated-metrics.json": {
+      "source": "paper-only/results/metrics.json",
+      "origin": "run",
+      "sha256": "73fe057e25eaa2db12952dc429eef7f861c282b3293aee0fa4e33529d953479e"
+    }
+  },
+  "exclusions": [
+    "author checkout",
+    "checkpoints",
+    "prediction arrays",
+    "dataset",
+    "paper PDF",
+    "raw transcripts",
+    "credentials"
+  ],
+  "note": "Curated subset; original full run/evaluation seals are references, not included full archives."
+}

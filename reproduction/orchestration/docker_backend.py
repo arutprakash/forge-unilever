@@ -1,5 +1,6 @@
 """Production adapters: all candidate code executes inside hardened Docker only."""
 import copy
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -62,10 +63,12 @@ REVIEW_SCOPES = {
         'or misuses the validated data or violates the prediction export contract.'),
     'final implementation alignment': (
         'This is FINAL qualitative review after training and trusted evaluation. Assess '
-        'methodological fidelity from source and implementation documentation against the '
+        'methodological fidelity from source, implementation documentation, and Forge execution evidence against the '
         'paper under the frozen controls. Quantitative results are reported separately and '
-        'numerical agreement does not establish architectural fidelity. Do not demand that '
-        'metrics or full execution logs be embedded in this source evidence. Report material '
+        'numerical agreement does not establish architectural fidelity. Forge invokes training '
+        'separately for each active seed in an isolated workspace and replays its selected '
+        'artifacts after training. Use the per-seed execution evidence to assess coverage; '
+        'a single-seed training entry point is expected. Report material '
         'methodological departures even if performance may agree.'),
 }
 IMPLEMENT = (p.BASE / 'prompts/training.md').read_text()
@@ -292,7 +295,8 @@ class DockerBackend:
     def review_protocol(self, request, candidate):
         return self.review_text('protocol review', {}, candidate)
 
-    def review_implementation(self, workspace, protocol, kind='implementation readiness'):
+    def review_implementation(self, workspace, protocol, kind='implementation readiness',
+                              execution=None):
         from importlib.util import module_from_spec, spec_from_file_location
         spec = spec_from_file_location('forge_source_bundle', p.BASE / 'docker/suite_prepare.py')
         module = module_from_spec(spec)
@@ -301,6 +305,8 @@ class DockerBackend:
         if implementation.stat().st_size > 1_000_000:
             raise ValueError('Implementation report exceeds review budget')
         evidence = {'source': module.bundle(workspace), 'implementation': implementation.read_text()}
+        if execution is not None:
+            evidence['forge_execution'] = execution
         return self.review_text(kind, evidence, protocol)
 
     def freeze(self, protocol):
@@ -337,8 +343,32 @@ class DockerBackend:
                      self.config.get('published_reference'))
 
     def judge(self, artifact, protocol):
+        seeds = []
+        for seed in protocol['seeds']:
+            run = Path(artifact) / 'seed-runs' / f'seed-{seed}'
+            active_protocol = {**protocol, 'seed': seed}
+            if read_json(run, 'inputs/protocol.json') != active_protocol:
+                raise ValueError(f'Unexpected protocol for seed {seed}')
+            metrics = read_json(run, 'results/metrics.json')
+            protocol_hash = hashlib.sha256(json.dumps(active_protocol, sort_keys=True).encode()).hexdigest()
+            if metrics['protocol_sha256'] != protocol_hash:
+                raise ValueError(f'Evaluation protocol hash mismatch for seed {seed}')
+            replay = read_json(run, 'replay/output/execution.json')
+            if [record['model'] for record in replay] != protocol['models'] or any(
+                    record['exit_code'] != 0 for record in replay):
+                raise ValueError(f'Incomplete inference replay for seed {seed}')
+            snapshot = run / 'replay-source'
+            declaration = read_json(snapshot, 'replay.json')
+            trained_artifacts = {
+                name: p.sha256(p.safe_file(snapshot, name))
+                for name in declaration['files'] if Path(name).suffix != '.py'
+            }
+            seeds.append({'seed': seed, 'workspace': f'seed-runs/seed-{seed}',
+                          'evaluation_protocol_sha256': protocol_hash,
+                          'non_source_replay_artifacts_sha256': trained_artifacts,
+                          'successful_replay': replay})
         return self.review_implementation(self.workers['reproduction'].workspace(artifact), protocol,
-                                          kind='final implementation alignment')
+                                          kind='final implementation alignment', execution={'seed_runs': seeds})
 
     def details(self):
         return {'workers': {mode: worker.records for mode, worker in self.workers.items()},

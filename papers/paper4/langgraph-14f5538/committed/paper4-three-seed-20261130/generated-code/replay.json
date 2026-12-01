@@ -1,0 +1,1 @@
+{"files":["models.py","data.py","predict.py","best_TimeBase.pt"],"commands":[{"model":"TimeBase","argv":["python","predict.py","--checkpoint","best_TimeBase.pt","--dataset","/inputs/dataset.csv","--protocol","/inputs/protocol.json","--output","/replay-output/TimeBase.npy"]}]}

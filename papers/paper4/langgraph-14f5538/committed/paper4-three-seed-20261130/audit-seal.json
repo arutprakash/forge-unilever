@@ -1,0 +1,21 @@
+{
+  "files": {
+    "README.md": "32703a24e95ec595d53aec3fecb5ae4319cb8adadb0f5ba1608a9b80494e934e",
+    "generated-code/README.md": "f52f64ef38ca579fb8fba0d1885ce3e671f524e31d61f2960a16b52ff7afe5b9",
+    "generated-code/data.py": "3a33b6e057c8d240f2cc8129fc3854d1840cbfc2939f40df335dc8f548669331",
+    "generated-code/implementation.md": "95449985e7a6a60145bb8662146d5ef38c5790a08c590f020c93659ae83a8e9b",
+    "generated-code/models.py": "39de61a72d742f60b3b3702df3ffcbcccee39ad7d7dbe82edfd0b6b4996840dd",
+    "generated-code/predict.py": "365338b310d127470feceecf06b86e740fd10ad7544424a304986258205d8569",
+    "generated-code/replay.json": "7ede9f4d15925141a50c16018ae7d4a5d8de55b3099b7750ae67d3a15974154e",
+    "generated-code/train.py": "3709b939227b0cf2775d95c636f6c251e331fdf8576aa76f91d8a9a6beee5932",
+    "protocol.json": "91df8dd35cb255af52554c2fdabe5d5707c04c0bf47eab4e8893772a2baa7dbd",
+    "provenance.json": "c4db3ce1f9227fe4d450f7c6f58bb30e9c14f9ba60f8428b23cc9195a7f32ce1",
+    "results/RESULTS.md": "5f50a1fb673992b9515a89d7d373cc06000b07a07396389527993192d5363b54",
+    "results/author-metrics.json": "9c41053b7e413631c18b749987bb2305b954ce3d8ab4cfdbb0b2395a68bab091",
+    "results/benchmark-policy.json": "a39a77f492a6b7374e5d0961f7a64a63a23e20ea9d42c9a115adb1b304680e5e",
+    "results/benchmark.json": "37c3134b44a4ec26d6391c7bcc9bc87f27fa30ddf9fb249c55f92088036c9be3",
+    "results/comparison.json": "4eeef8b40678e70754dd35ef03087287bd2eb7f479d1f18ea9f9ce8987301c7a",
+    "results/generated-metrics.json": "c614b251d65e83332680e3b41449069d295b307acaa0b3172929d623027cda4b"
+  },
+  "note": "Local hash seal; archive its hash externally to detect replacement of the entire seal."
+}

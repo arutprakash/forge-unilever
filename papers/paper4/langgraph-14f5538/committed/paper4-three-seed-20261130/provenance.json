@@ -1,0 +1,472 @@
+{
+  "run_id": "paper4-three-seed-20261130",
+  "experiment": "langgraph-14f5538",
+  "started_utc": "2026-11-30T23:45:18.530336+00:00",
+  "finished_utc": "2026-12-01T00:09:10.607771+00:00",
+  "stages": {
+    "planning": {
+      "attempts": 1,
+      "repair_attempts": 0,
+      "first_validation": {
+        "deterministic": true,
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "score": 4,
+              "rationale": "The paper specifies TimeBase's channel-independent basis extraction and segment-level forecasting architecture. Architecture details are outside the neutral control schema and remain the paper's responsibility."
+            },
+            "data_and_preprocessing": {
+              "score": 4,
+              "rationale": "The hourly multivariate task, 720-step lookback, 96-step horizon, chronological splits, and training-only per-channel standardization form a coherent forecasting design."
+            },
+            "training_and_selection": {
+              "score": 4,
+              "rationale": "Adam, the epoch limit, decay schedule, early stopping, and validation-MSE selection are feasible controls. The frozen protocol's learning rate and other shared settings override the paper's settings."
+            },
+            "experimental_integrity": {
+              "score": 4,
+              "rationale": "Multiple seeds, selection before test evaluation, and evaluation of all test windows with MSE and MAE support a credible pre-execution design. Execution and results are not established at this stage."
+            }
+          }
+        },
+        "approved": true
+      },
+      "final_validation": {
+        "deterministic": true,
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "score": 4,
+              "rationale": "The paper specifies TimeBase's channel-independent basis extraction and segment-level forecasting architecture. Architecture details are outside the neutral control schema and remain the paper's responsibility."
+            },
+            "data_and_preprocessing": {
+              "score": 4,
+              "rationale": "The hourly multivariate task, 720-step lookback, 96-step horizon, chronological splits, and training-only per-channel standardization form a coherent forecasting design."
+            },
+            "training_and_selection": {
+              "score": 4,
+              "rationale": "Adam, the epoch limit, decay schedule, early stopping, and validation-MSE selection are feasible controls. The frozen protocol's learning rate and other shared settings override the paper's settings."
+            },
+            "experimental_integrity": {
+              "score": 4,
+              "rationale": "Multiple seeds, selection before test evaluation, and evaluation of all test windows with MSE and MAE support a credible pre-execution design. Execution and results are not established at this stage."
+            }
+          }
+        },
+        "approved": true
+      },
+      "validation_history": [
+        {
+          "deterministic": true,
+          "semantic": {
+            "approved": true,
+            "feedback": [],
+            "rubric": {
+              "architecture": {
+                "score": 4,
+                "rationale": "The paper specifies TimeBase's channel-independent basis extraction and segment-level forecasting architecture. Architecture details are outside the neutral control schema and remain the paper's responsibility."
+              },
+              "data_and_preprocessing": {
+                "score": 4,
+                "rationale": "The hourly multivariate task, 720-step lookback, 96-step horizon, chronological splits, and training-only per-channel standardization form a coherent forecasting design."
+              },
+              "training_and_selection": {
+                "score": 4,
+                "rationale": "Adam, the epoch limit, decay schedule, early stopping, and validation-MSE selection are feasible controls. The frozen protocol's learning rate and other shared settings override the paper's settings."
+              },
+              "experimental_integrity": {
+                "score": 4,
+                "rationale": "Multiple seeds, selection before test evaluation, and evaluation of all test windows with MSE and MAE support a credible pre-execution design. Execution and results are not established at this stage."
+              }
+            }
+          },
+          "approved": true
+        }
+      ],
+      "assistance": {
+        "feedback_rounds": 0,
+        "feedback_items": 0
+      },
+      "status": "complete",
+      "elapsed_seconds": 74.34383662500113
+    },
+    "reference": {
+      "attempts": 2,
+      "repair_attempts": 1,
+      "first_validation": {
+        "deterministic": true,
+        "semantic": {
+          "approved": false,
+          "feedback": [
+            "Align the orthogonal regularization objective with the squared Frobenius norm specified in paper section 3.2.2 and equation (6), including its aggregation across samples and channels.",
+            "Provide for training, validation-based selection, and distinct checkpoint and prediction exports for each frozen seed: 42, 43, and 44."
+          ],
+          "rubric": {
+            "architecture": {
+              "score": 3,
+              "rationale": "In author/TimeBase.py, Model.forward segments the history, applies two channel-shared linear layers across segments, and unfolds the forecast, consistent with paper section 3.2.1. Both layers have learned biases, consistent with the basis bias in section 3.2.1 and forecast bias in Appendix B; PyTorch default initialization is used, while the paper does not specify initialization. common.py:make_model chooses P=24 and R=6, reasonable documented assumptions for this hourly series under sections 3.2.1 and 4.6. Model._normalize_input subtracts and later restores a per-period mean; the supplied paper does not specify this normalization, so its fidelity is uncertain rather than an explicit contradiction. The active P divides both frozen lengths, so the padding ambiguity does not affect this configuration."
+            },
+            "data_and_preprocessing": {
+              "score": 4,
+              "rationale": "common.py:load_data preserves the frozen feature order and uses training-only channel means and population standard deviations. Windows and loader construct chronological stride-one windows with targets contained in their split, allow prior history for validation and test, and retain partial batches. The frozen protocol overrides paper section 4.1 split settings; Forge has already validated timestamp and data integrity."
+            },
+            "training_and_selection": {
+              "score": 1,
+              "rationale": "author/TimeBase.py:cal_orthogonal_loss averages an unsquared Frobenius norm, whereas paper section 3.2.2, equation (6), requires its square; train.py applies that different objective for every nonzero coefficient. train.py searches the six coefficients in Appendix C.1 and selects the lowest element-weighted validation MSE across candidate epochs; the frozen learning rate and schedule override the paper's learning-rate search. However, train.py uses only p['seed'] and does not run the frozen seeds 42, 43, and 44."
+            },
+            "experimental_integrity": {
+              "score": 2,
+              "rationale": "train.py selects a checkpoint using validation MSE before generating test predictions, and predict.py reconstructs the model and exports ordered stride-one test predictions in standardized units for the trusted evaluator. The single checkpoint and output paths and use of only p['seed'] do not implement the frozen three-seed protocol. Full-training records and trained-checkpoint replay are appropriately deferred at readiness."
+            }
+          }
+        },
+        "approved": false,
+        "feedback": [
+          "Align the orthogonal regularization objective with the squared Frobenius norm specified in paper section 3.2.2 and equation (6), including its aggregation across samples and channels.",
+          "Provide for training, validation-based selection, and distinct checkpoint and prediction exports for each frozen seed: 42, 43, and 44."
+        ]
+      },
+      "final_validation": {
+        "deterministic": true,
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "score": 4,
+              "rationale": "In models/TimeBase.py, Model.forward segments the history and applies shared channel-independent basis extraction and segment forecasting, consistent with section 3.2.1 and equations (1)\u2013(4). Both nn.Linear layers have learned biases: the extraction bias is supported by section 3.2.1, and the forecast bias by appendix B, equation (12). cal_orthogonal_loss implements the squared off-diagonal Gram penalty in section 3.2.2, with averaging across series as a reasonable aggregation assumption. common.py fixes P=24 and R=6, consistent with sections 3.2.1 and 4.6 for an hourly series. Per-period mean subtraction and restoration and PyTorch's default initialization are implementation assumptions not specified in the supplied paper; the paper does not establish a contradiction. No separate trend decomposition is required by the TimeBase method."
+            },
+            "data_and_preprocessing": {
+              "score": 4,
+              "rationale": "common.py load_data preserves the frozen feature order and uses training-only per-channel means and population standard deviations. Windows constructs chronological stride-one targets within each split, using preceding observations for context, including at split boundaries. The validated CSV is not reordered or altered beyond the required standardization."
+            },
+            "training_and_selection": {
+              "score": 4,
+              "rationale": "train.py uses Adam, the frozen learning rate, batch size, schedule, epoch limit, shuffling and patience. It searches all six orthogonality weights specified in appendix C.1 and selects the lowest validation prediction MSE across epochs and weights. The frozen learning rate overrides the paper's learning-rate search. The entrypoint uses the active protocol seed for each independent run, consistent with the declared per-seed execution interface."
+            },
+            "experimental_integrity": {
+              "score": 4,
+              "rationale": "train.py selects the model before invoking test prediction. predict.py reloads the selected checkpoint and exports finite standardized predictions for every stride-one test window in chronological order, including the partial batch. Full training and trusted evaluation remain pending, as permitted at readiness; the smoke and synthetic replay evidence do not establish trained performance."
+            }
+          }
+        },
+        "approved": true,
+        "feedback": []
+      },
+      "validation_history": [
+        {
+          "deterministic": true,
+          "semantic": {
+            "approved": false,
+            "feedback": [
+              "Align the orthogonal regularization objective with the squared Frobenius norm specified in paper section 3.2.2 and equation (6), including its aggregation across samples and channels.",
+              "Provide for training, validation-based selection, and distinct checkpoint and prediction exports for each frozen seed: 42, 43, and 44."
+            ],
+            "rubric": {
+              "architecture": {
+                "score": 3,
+                "rationale": "In author/TimeBase.py, Model.forward segments the history, applies two channel-shared linear layers across segments, and unfolds the forecast, consistent with paper section 3.2.1. Both layers have learned biases, consistent with the basis bias in section 3.2.1 and forecast bias in Appendix B; PyTorch default initialization is used, while the paper does not specify initialization. common.py:make_model chooses P=24 and R=6, reasonable documented assumptions for this hourly series under sections 3.2.1 and 4.6. Model._normalize_input subtracts and later restores a per-period mean; the supplied paper does not specify this normalization, so its fidelity is uncertain rather than an explicit contradiction. The active P divides both frozen lengths, so the padding ambiguity does not affect this configuration."
+              },
+              "data_and_preprocessing": {
+                "score": 4,
+                "rationale": "common.py:load_data preserves the frozen feature order and uses training-only channel means and population standard deviations. Windows and loader construct chronological stride-one windows with targets contained in their split, allow prior history for validation and test, and retain partial batches. The frozen protocol overrides paper section 4.1 split settings; Forge has already validated timestamp and data integrity."
+              },
+              "training_and_selection": {
+                "score": 1,
+                "rationale": "author/TimeBase.py:cal_orthogonal_loss averages an unsquared Frobenius norm, whereas paper section 3.2.2, equation (6), requires its square; train.py applies that different objective for every nonzero coefficient. train.py searches the six coefficients in Appendix C.1 and selects the lowest element-weighted validation MSE across candidate epochs; the frozen learning rate and schedule override the paper's learning-rate search. However, train.py uses only p['seed'] and does not run the frozen seeds 42, 43, and 44."
+              },
+              "experimental_integrity": {
+                "score": 2,
+                "rationale": "train.py selects a checkpoint using validation MSE before generating test predictions, and predict.py reconstructs the model and exports ordered stride-one test predictions in standardized units for the trusted evaluator. The single checkpoint and output paths and use of only p['seed'] do not implement the frozen three-seed protocol. Full-training records and trained-checkpoint replay are appropriately deferred at readiness."
+              }
+            }
+          },
+          "approved": false,
+          "feedback": [
+            "Align the orthogonal regularization objective with the squared Frobenius norm specified in paper section 3.2.2 and equation (6), including its aggregation across samples and channels.",
+            "Provide for training, validation-based selection, and distinct checkpoint and prediction exports for each frozen seed: 42, 43, and 44."
+          ]
+        },
+        {
+          "deterministic": true,
+          "semantic": {
+            "approved": true,
+            "feedback": [],
+            "rubric": {
+              "architecture": {
+                "score": 4,
+                "rationale": "In models/TimeBase.py, Model.forward segments the history and applies shared channel-independent basis extraction and segment forecasting, consistent with section 3.2.1 and equations (1)\u2013(4). Both nn.Linear layers have learned biases: the extraction bias is supported by section 3.2.1, and the forecast bias by appendix B, equation (12). cal_orthogonal_loss implements the squared off-diagonal Gram penalty in section 3.2.2, with averaging across series as a reasonable aggregation assumption. common.py fixes P=24 and R=6, consistent with sections 3.2.1 and 4.6 for an hourly series. Per-period mean subtraction and restoration and PyTorch's default initialization are implementation assumptions not specified in the supplied paper; the paper does not establish a contradiction. No separate trend decomposition is required by the TimeBase method."
+              },
+              "data_and_preprocessing": {
+                "score": 4,
+                "rationale": "common.py load_data preserves the frozen feature order and uses training-only per-channel means and population standard deviations. Windows constructs chronological stride-one targets within each split, using preceding observations for context, including at split boundaries. The validated CSV is not reordered or altered beyond the required standardization."
+              },
+              "training_and_selection": {
+                "score": 4,
+                "rationale": "train.py uses Adam, the frozen learning rate, batch size, schedule, epoch limit, shuffling and patience. It searches all six orthogonality weights specified in appendix C.1 and selects the lowest validation prediction MSE across epochs and weights. The frozen learning rate overrides the paper's learning-rate search. The entrypoint uses the active protocol seed for each independent run, consistent with the declared per-seed execution interface."
+              },
+              "experimental_integrity": {
+                "score": 4,
+                "rationale": "train.py selects the model before invoking test prediction. predict.py reloads the selected checkpoint and exports finite standardized predictions for every stride-one test window in chronological order, including the partial batch. Full training and trusted evaluation remain pending, as permitted at readiness; the smoke and synthetic replay evidence do not establish trained performance."
+              }
+            }
+          },
+          "approved": true,
+          "feedback": []
+        }
+      ],
+      "assistance": {
+        "feedback_rounds": 1,
+        "feedback_items": 2
+      },
+      "status": "complete",
+      "elapsed_seconds": 294.1365174169987
+    },
+    "reproduction": {
+      "attempts": 1,
+      "repair_attempts": 0,
+      "first_validation": {
+        "deterministic": true,
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "score": 4,
+              "rationale": "models.py:TimeBase implements the shared channel-independent segment extraction and forecasting maps described in sections 3.2 and 3.2.1. Both nn.Linear layers have learned biases, consistent with section 3.2.1 and Appendix B. P=24 follows the hourly daily-period example, and R=6 follows the typical setting in section 4.6. The source adds no decomposition or instance normalization; neither is specified for TimeBase in section 3.2. The paper does not prescribe initialization, so PyTorch's default is an assumption rather than an explicit contradiction. The partial-segment padding interpretation is immaterial for the frozen divisible lengths."
+            },
+            "data_and_preprocessing": {
+              "score": 4,
+              "rationale": "data.py:load_data preserves the frozen feature order and standardizes using training-only per-channel population statistics. Windows creates stride-one, target-contained windows with preceding context across split boundaries. These choices conform to the frozen controls, which override the split settings in section 4.1. The zero-variance fallback is a reasonable unspecified-data assumption."
+            },
+            "training_and_selection": {
+              "score": 4,
+              "rationale": "train.py:main searches the full lambda grid in Appendix C.1 and selects the lowest validation MSE across epochs and candidates. The fixed learning rate, Adam settings, schedule and early stopping follow the frozen controls. models.py:orthogonal_loss follows the literal P-by-P Gram equation in section 3.2.2; that equation conflicts with the accompanying description of orthogonality between basis components, so the documented literal interpretation and averaging across examples and channels are reasonable assumptions."
+            },
+            "experimental_integrity": {
+              "score": 4,
+              "rationale": "train.py:main invokes predict.py:predict only after validation selection. The prediction interface exports standardized, ordered stride-one test forecasts with the remainder batch retained, supporting the frozen evaluator contract. The source uses the active protocol seed; full training, trained-checkpoint replay and trusted evaluation remain future execution evidence and are not required for this readiness review."
+            }
+          }
+        },
+        "approved": true,
+        "feedback": []
+      },
+      "final_validation": {
+        "deterministic": true,
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "score": 4,
+              "rationale": "models.py:TimeBase implements the shared channel-independent segment extraction and forecasting maps described in sections 3.2 and 3.2.1. Both nn.Linear layers have learned biases, consistent with section 3.2.1 and Appendix B. P=24 follows the hourly daily-period example, and R=6 follows the typical setting in section 4.6. The source adds no decomposition or instance normalization; neither is specified for TimeBase in section 3.2. The paper does not prescribe initialization, so PyTorch's default is an assumption rather than an explicit contradiction. The partial-segment padding interpretation is immaterial for the frozen divisible lengths."
+            },
+            "data_and_preprocessing": {
+              "score": 4,
+              "rationale": "data.py:load_data preserves the frozen feature order and standardizes using training-only per-channel population statistics. Windows creates stride-one, target-contained windows with preceding context across split boundaries. These choices conform to the frozen controls, which override the split settings in section 4.1. The zero-variance fallback is a reasonable unspecified-data assumption."
+            },
+            "training_and_selection": {
+              "score": 4,
+              "rationale": "train.py:main searches the full lambda grid in Appendix C.1 and selects the lowest validation MSE across epochs and candidates. The fixed learning rate, Adam settings, schedule and early stopping follow the frozen controls. models.py:orthogonal_loss follows the literal P-by-P Gram equation in section 3.2.2; that equation conflicts with the accompanying description of orthogonality between basis components, so the documented literal interpretation and averaging across examples and channels are reasonable assumptions."
+            },
+            "experimental_integrity": {
+              "score": 4,
+              "rationale": "train.py:main invokes predict.py:predict only after validation selection. The prediction interface exports standardized, ordered stride-one test forecasts with the remainder batch retained, supporting the frozen evaluator contract. The source uses the active protocol seed; full training, trained-checkpoint replay and trusted evaluation remain future execution evidence and are not required for this readiness review."
+            }
+          }
+        },
+        "approved": true,
+        "feedback": []
+      },
+      "validation_history": [
+        {
+          "deterministic": true,
+          "semantic": {
+            "approved": true,
+            "feedback": [],
+            "rubric": {
+              "architecture": {
+                "score": 4,
+                "rationale": "models.py:TimeBase implements the shared channel-independent segment extraction and forecasting maps described in sections 3.2 and 3.2.1. Both nn.Linear layers have learned biases, consistent with section 3.2.1 and Appendix B. P=24 follows the hourly daily-period example, and R=6 follows the typical setting in section 4.6. The source adds no decomposition or instance normalization; neither is specified for TimeBase in section 3.2. The paper does not prescribe initialization, so PyTorch's default is an assumption rather than an explicit contradiction. The partial-segment padding interpretation is immaterial for the frozen divisible lengths."
+              },
+              "data_and_preprocessing": {
+                "score": 4,
+                "rationale": "data.py:load_data preserves the frozen feature order and standardizes using training-only per-channel population statistics. Windows creates stride-one, target-contained windows with preceding context across split boundaries. These choices conform to the frozen controls, which override the split settings in section 4.1. The zero-variance fallback is a reasonable unspecified-data assumption."
+              },
+              "training_and_selection": {
+                "score": 4,
+                "rationale": "train.py:main searches the full lambda grid in Appendix C.1 and selects the lowest validation MSE across epochs and candidates. The fixed learning rate, Adam settings, schedule and early stopping follow the frozen controls. models.py:orthogonal_loss follows the literal P-by-P Gram equation in section 3.2.2; that equation conflicts with the accompanying description of orthogonality between basis components, so the documented literal interpretation and averaging across examples and channels are reasonable assumptions."
+              },
+              "experimental_integrity": {
+                "score": 4,
+                "rationale": "train.py:main invokes predict.py:predict only after validation selection. The prediction interface exports standardized, ordered stride-one test forecasts with the remainder batch retained, supporting the frozen evaluator contract. The source uses the active protocol seed; full training, trained-checkpoint replay and trusted evaluation remain future execution evidence and are not required for this readiness review."
+              }
+            }
+          },
+          "approved": true,
+          "feedback": []
+        }
+      ],
+      "assistance": {
+        "feedback_rounds": 0,
+        "feedback_items": 0
+      },
+      "status": "complete",
+      "elapsed_seconds": 132.95427974999984
+    },
+    "evaluation": {
+      "status": "complete",
+      "elapsed_seconds": 900.8016969169985
+    },
+    "alignment": {
+      "status": "complete",
+      "elapsed_seconds": 20.448496541001077
+    },
+    "report": {
+      "status": "complete"
+    }
+  },
+  "source_seal": {
+    "verified_files": 1408,
+    "seal_sha256": "b3f5f29e02dc25259c28501de3b0b8d886cfe7885cec90d771af6cf494b25969"
+  },
+  "evaluation_id": null,
+  "evaluation_seal": null,
+  "author": {
+    "url": "https://github.com/hqh0728/TimeBase.git",
+    "ref": "HEAD"
+  },
+  "author_commit": "369b330f3d77371fcc7e8c75c808d01330c40899",
+  "inputs": {
+    "dataset.csv": {
+      "bytes": 2589657,
+      "sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066"
+    },
+    "paper.pdf": {
+      "bytes": 10085040,
+      "sha256": "ae49fe3272953047be604abc49e0670657a21544c1fb292119a30219f5384f25"
+    },
+    "protocol.json": {
+      "bytes": 1021,
+      "sha256": "91df8dd35cb255af52554c2fdabe5d5707c04c0bf47eab4e8893772a2baa7dbd"
+    }
+  },
+  "images": {
+    "runtime": {
+      "tag": "forge-runtime:20db5c5ae344",
+      "id": "sha256:cc9b3550bd3957ba4811c063810d742bc05a871ca277ff926a73cf1c04409cd0",
+      "repo_digests": [
+        "forge-runtime@sha256:cc9b3550bd3957ba4811c063810d742bc05a871ca277ff926a73cf1c04409cd0"
+      ]
+    },
+    "controller": {
+      "tag": "forge-controller:20db5c5ae344",
+      "id": "sha256:452ecfb09ea06d9b69ffe370b1c42a7fb404f426e516b0236808202d937d1490",
+      "repo_digests": [
+        "forge-controller@sha256:452ecfb09ea06d9b69ffe370b1c42a7fb404f426e516b0236808202d937d1490"
+      ]
+    },
+    "proxy": {
+      "tag": "forge-proxy:20db5c5ae344",
+      "id": "sha256:7beec3f6c2c228e42dc04e0be267e8319a9bd26e5729cf7d5368e1e63b35ac07",
+      "repo_digests": [
+        "forge-proxy@sha256:7beec3f6c2c228e42dc04e0be267e8319a9bd26e5729cf7d5368e1e63b35ac07"
+      ]
+    }
+  },
+  "pipeline_sources": {
+    "audit.py": "704e90974beae7c74a8e956e62f1bc0abfb83b75af3a28ecbb55d590c8a958b0",
+    "benchmark.py": "3214b4faf44a1b20bb68578d9545226f75e93be475c21271393bfdee6fb6b8e4",
+    "configuration.py": "3f51734232883761456fec4c139b3a070bcbafd5d7af277a14e0bc49fd838562",
+    "exporter.py": "1b369a2fcdeac823290a581284ca41ae9a8cf34ec09fd4035c58d002d7eacb39",
+    "pipeline.py": "5786ea0874b01326af7e61e23d96f504ea07fe0f24843b24b430aca47afd95e0",
+    "suites.py": "750540bafb1b054964a5a3e778b6ee6c6536a1e4b88fd7dc787100147b1a3a78"
+  },
+  "copied_files": {
+    "generated-code/README.md": {
+      "source": "paper-only/generated-code/README.md",
+      "origin": "run",
+      "sha256": "f52f64ef38ca579fb8fba0d1885ce3e671f524e31d61f2960a16b52ff7afe5b9"
+    },
+    "generated-code/data.py": {
+      "source": "paper-only/generated-code/data.py",
+      "origin": "run",
+      "sha256": "3a33b6e057c8d240f2cc8129fc3854d1840cbfc2939f40df335dc8f548669331"
+    },
+    "generated-code/implementation.md": {
+      "source": "paper-only/generated-code/implementation.md",
+      "origin": "run",
+      "sha256": "95449985e7a6a60145bb8662146d5ef38c5790a08c590f020c93659ae83a8e9b"
+    },
+    "generated-code/models.py": {
+      "source": "paper-only/generated-code/models.py",
+      "origin": "run",
+      "sha256": "39de61a72d742f60b3b3702df3ffcbcccee39ad7d7dbe82edfd0b6b4996840dd"
+    },
+    "generated-code/predict.py": {
+      "source": "paper-only/generated-code/predict.py",
+      "origin": "run",
+      "sha256": "365338b310d127470feceecf06b86e740fd10ad7544424a304986258205d8569"
+    },
+    "generated-code/replay.json": {
+      "source": "paper-only/generated-code/replay.json",
+      "origin": "run",
+      "sha256": "7ede9f4d15925141a50c16018ae7d4a5d8de55b3099b7750ae67d3a15974154e"
+    },
+    "generated-code/train.py": {
+      "source": "paper-only/generated-code/train.py",
+      "origin": "run",
+      "sha256": "3709b939227b0cf2775d95c636f6c251e331fdf8576aa76f91d8a9a6beee5932"
+    },
+    "protocol.json": {
+      "source": "inputs/protocol.json",
+      "origin": "run",
+      "sha256": "91df8dd35cb255af52554c2fdabe5d5707c04c0bf47eab4e8893772a2baa7dbd"
+    },
+    "results/RESULTS.md": {
+      "source": "RESULTS.md",
+      "origin": "run",
+      "sha256": "5f50a1fb673992b9515a89d7d373cc06000b07a07396389527993192d5363b54"
+    },
+    "results/benchmark.json": {
+      "source": "benchmark.json",
+      "origin": "run",
+      "sha256": "37c3134b44a4ec26d6391c7bcc9bc87f27fa30ddf9fb249c55f92088036c9be3"
+    },
+    "results/comparison.json": {
+      "source": "comparison.json",
+      "origin": "run",
+      "sha256": "4eeef8b40678e70754dd35ef03087287bd2eb7f479d1f18ea9f9ce8987301c7a"
+    },
+    "results/benchmark-policy.json": {
+      "source": "benchmark-policy.json",
+      "origin": "run",
+      "sha256": "a39a77f492a6b7374e5d0961f7a64a63a23e20ea9d42c9a115adb1b304680e5e"
+    },
+    "results/author-metrics.json": {
+      "source": "author/run/results/metrics.json",
+      "origin": "run",
+      "sha256": "9c41053b7e413631c18b749987bb2305b954ce3d8ab4cfdbb0b2395a68bab091"
+    },
+    "results/generated-metrics.json": {
+      "source": "paper-only/results/metrics.json",
+      "origin": "run",
+      "sha256": "c614b251d65e83332680e3b41449069d295b307acaa0b3172929d623027cda4b"
+    }
+  },
+  "exclusions": [
+    "author checkout",
+    "checkpoints",
+    "prediction arrays",
+    "dataset",
+    "paper PDF",
+    "raw transcripts",
+    "credentials"
+  ],
+  "note": "Curated subset; original full run/evaluation seals are references, not included full archives."
+}

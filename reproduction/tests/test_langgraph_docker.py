@@ -212,6 +212,15 @@ class DockerAdapterTests(unittest.TestCase):
             mode = 'reference' if stage == 'author' else 'reproduction'
             metrics = self.backend.evaluate(mode, artifact, self.protocol)
             metrics['protocol_sha256'] = hashlib.sha256(json.dumps(json.loads((inputs / 'protocol.json').read_text()), sort_keys=True).encode()).hexdigest()
+            pipeline.save(artifact / 'results/metrics.json', metrics)
+            snapshot = artifact / 'replay-source'
+            snapshot.mkdir()
+            pipeline.save(snapshot / 'replay.json', {'files': ['train.py']})
+            output = artifact / 'replay/output'
+            output.mkdir(parents=True)
+            pipeline.save(output / 'execution.json', [
+                {'model': model, 'exit_code': 0} for model in self.protocol['models']
+            ])
             return metrics
 
         def training(stage, artifact, inputs, argv, timeout):
@@ -223,12 +232,16 @@ class DockerAdapterTests(unittest.TestCase):
              patch.object(pipeline, 'fetch_author', side_effect=fetch), \
              patch.object(pipeline, 'evaluate_stage', side_effect=evaluate), \
              patch.object(DockerWorker, 'command', command), \
-             patch.object(backend, 'review_text', return_value=approved()):
+             patch.object(backend, 'review_text', return_value=approved()) as review:
             state = build_graph(backend).invoke(initial_state())
         self.assertEqual(state['report']['status'], 'complete', state.get('failure'))
         self.assertEqual(calls, ['author', 'paper-only'] + ['train-reference'] * 3 + ['train-reproduction'] * 3)
         self.assertEqual(manifest['author_commit'], 'a' * 40)
         self.assertEqual(state['report']['execution_details']['reference_modifications'], [])
+        kind, evidence, _ = review.call_args.args
+        self.assertEqual(kind, 'final implementation alignment')
+        self.assertEqual([row['seed'] for row in evidence['forge_execution']['seed_runs']],
+                         self.protocol['seeds'])
 
     def test_preflight_failure_still_writes_graph_partial_report(self):
         config = pipeline.load_config(pipeline.BASE / 'experiment.json')

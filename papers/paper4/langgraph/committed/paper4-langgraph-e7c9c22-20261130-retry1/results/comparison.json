@@ -1,0 +1,26 @@
+{
+  "models": [
+    {
+      "model": "TimeBase",
+      "metrics": {
+        "mse": {
+          "author": 0.4391323180455115,
+          "generated": 0.4391323164945708,
+          "difference": -1.5509407091940375e-09,
+          "relative_gap": -3.5318300326811717e-09,
+          "absolute_relative_gap": 3.5318300326811717e-09,
+          "within_tolerance": true
+        },
+        "mae": {
+          "author": 0.43983752771389906,
+          "generated": 0.4398375261280045,
+          "difference": -1.5858945823232773e-09,
+          "relative_gap": -3.6056372692119475e-09,
+          "absolute_relative_gap": 3.6056372692119475e-09,
+          "within_tolerance": true
+        }
+      }
+    }
+  ],
+  "outcome": "numerical_match"
+}
