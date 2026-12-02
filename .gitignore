@@ -7,6 +7,7 @@ paper1/results/**/*.npy
 **/runs/
 **/evaluations/
 paper-dump
+.DS_Store
 
 # LangGraph checkpoint databases live outside immutable run archives.
 **/graph-state/
