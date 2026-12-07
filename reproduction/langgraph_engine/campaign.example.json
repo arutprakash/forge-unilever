@@ -1,11 +1,11 @@
 {
   "purpose": "development",
   "development_runs": [
-    {"path": "../../papers/point-forecasting/paper1/paper1.4/runs/REPLACE_WITH_LG_DEVELOPMENT_RUN", "family": "linear"}
+    {"path": "../../papers/paper1/paper1.4/runs/REPLACE_WITH_LG_DEVELOPMENT_RUN", "family": "linear"}
   ],
   "validation_cases": [
     {
-      "paper": "../../papers/point-forecasting/paper9/paper9.pdf",
+      "paper": "../../papers/paper9/paper9.pdf",
       "dataset": "../../datasets/ETTh1.csv",
       "author_repo": "https://github.com/lss-1138/SegRNN",
       "family": "recurrent"

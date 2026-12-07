@@ -1,0 +1,230 @@
+{
+  "Id": "e9786bac299f25ae8fb878ee6ed70812599bf37c524421ed6f166134fc3e16ae",
+  "Created": "2026-12-01T22:53:01.857445639Z",
+  "Path": "python3",
+  "Args": [
+    "/opt/pipeline/driver.py"
+  ],
+  "State": {
+    "Status": "exited",
+    "Running": false,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 0,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-12-01T22:53:01.921636305Z",
+    "FinishedAt": "2026-12-01T22:53:14.807557714Z"
+  },
+  "Image": "sha256:452ecfb09ea06d9b69ffe370b1c42a7fb404f426e516b0236808202d937d1490",
+  "ResolvConfPath": "/var/lib/docker/containers/e9786bac299f25ae8fb878ee6ed70812599bf37c524421ed6f166134fc3e16ae/resolv.conf",
+  "HostnamePath": "/var/lib/docker/containers/e9786bac299f25ae8fb878ee6ed70812599bf37c524421ed6f166134fc3e16ae/hostname",
+  "HostsPath": "/var/lib/docker/containers/e9786bac299f25ae8fb878ee6ed70812599bf37c524421ed6f166134fc3e16ae/hosts",
+  "LogPath": "",
+  "Name": "/forge-review-65d5df08dd-judge",
+  "RestartCount": 0,
+  "Driver": "overlayfs",
+  "Platform": "linux",
+  "MountLabel": "",
+  "ProcessLabel": "",
+  "AppArmorProfile": "",
+  "ExecIDs": null,
+  "HostConfig": {
+    "Binds": null,
+    "ContainerIDFile": "",
+    "LogConfig": {
+      "Type": "local",
+      "Config": {}
+    },
+    "NetworkMode": "forge-review-65d5df08dd-net",
+    "PortBindings": {},
+    "RestartPolicy": {
+      "Name": "no",
+      "MaximumRetryCount": 0
+    },
+    "AutoRemove": false,
+    "VolumeDriver": "",
+    "VolumesFrom": null,
+    "ConsoleSize": [
+      0,
+      0
+    ],
+    "CapAdd": null,
+    "CapDrop": [
+      "ALL"
+    ],
+    "CgroupnsMode": "private",
+    "Dns": null,
+    "DnsOptions": [],
+    "DnsSearch": [],
+    "ExtraHosts": null,
+    "GroupAdd": null,
+    "IpcMode": "private",
+    "Cgroup": "",
+    "Links": null,
+    "OomScoreAdj": 0,
+    "PidMode": "",
+    "Privileged": false,
+    "PublishAllPorts": false,
+    "ReadonlyRootfs": true,
+    "SecurityOpt": [
+      "no-new-privileges"
+    ],
+    "Tmpfs": {
+      "/tmp": "rw,nosuid,nodev,size=1g,mode=1777"
+    },
+    "UTSMode": "",
+    "UsernsMode": "",
+    "ShmSize": 67108864,
+    "Runtime": "runc",
+    "Isolation": "",
+    "CpuShares": 0,
+    "Memory": 4294967296,
+    "NanoCpus": 2000000000,
+    "CgroupParent": "",
+    "BlkioWeight": 0,
+    "BlkioWeightDevice": [],
+    "BlkioDeviceReadBps": [],
+    "BlkioDeviceWriteBps": [],
+    "BlkioDeviceReadIOps": [],
+    "BlkioDeviceWriteIOps": [],
+    "CpuPeriod": 0,
+    "CpuQuota": 0,
+    "CpuRealtimePeriod": 0,
+    "CpuRealtimeRuntime": 0,
+    "CpusetCpus": "",
+    "CpusetMems": "",
+    "Devices": [],
+    "DeviceCgroupRules": null,
+    "DeviceRequests": null,
+    "MemoryReservation": 0,
+    "MemorySwap": 8589934592,
+    "MemorySwappiness": null,
+    "OomKillDisable": null,
+    "PidsLimit": 256,
+    "Ulimits": null,
+    "CpuCount": 0,
+    "CpuPercent": 0,
+    "IOMaximumIOps": 0,
+    "IOMaximumBandwidth": 0,
+    "Mounts": [
+      {
+        "Type": "volume",
+        "Source": "forge-login-721a7365895c",
+        "Target": "/login"
+      }
+    ],
+    "MaskedPaths": [
+      "/proc/acpi",
+      "/proc/asound",
+      "/proc/interrupts",
+      "/proc/kcore",
+      "/proc/keys",
+      "/proc/latency_stats",
+      "/proc/sched_debug",
+      "/proc/scsi",
+      "/proc/timer_list",
+      "/proc/timer_stats",
+      "/sys/devices/virtual/powercap",
+      "/sys/firmware"
+    ],
+    "ReadonlyPaths": [
+      "/proc/bus",
+      "/proc/fs",
+      "/proc/irq",
+      "/proc/sys",
+      "/proc/sysrq-trigger"
+    ]
+  },
+  "Storage": {
+    "RootFS": {
+      "Snapshot": {
+        "Name": "overlayfs"
+      }
+    }
+  },
+  "Mounts": [
+    {
+      "Type": "volume",
+      "Name": "forge-login-721a7365895c",
+      "Source": "/var/lib/docker/volumes/forge-login-721a7365895c/_data",
+      "Destination": "/login",
+      "Driver": "local",
+      "Mode": "z",
+      "RW": true,
+      "Propagation": ""
+    }
+  ],
+  "Config": {
+    "Hostname": "e9786bac299f",
+    "Domainname": "",
+    "User": "501:20",
+    "AttachStdin": true,
+    "AttachStdout": true,
+    "AttachStderr": true,
+    "Tty": false,
+    "OpenStdin": true,
+    "StdinOnce": true,
+    "Env": [
+      "FORGE_JUDGE_ONLY=1",
+      "HTTP_PROXY=http://forge-review-65d5df08dd-proxy:3128",
+      "HTTPS_PROXY=http://forge-review-65d5df08dd-proxy:3128",
+      "ALL_PROXY=http://forge-review-65d5df08dd-proxy:3128",
+      "http_proxy=http://forge-review-65d5df08dd-proxy:3128",
+      "https_proxy=http://forge-review-65d5df08dd-proxy:3128",
+      "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "NODE_VERSION=22.14.0",
+      "YARN_VERSION=1.22.22",
+      "HOME=/tmp/home",
+      "CODEX_HOME=/tmp/codex",
+      "PYTHONDONTWRITEBYTECODE=1"
+    ],
+    "Cmd": null,
+    "Image": "forge-controller:20db5c5ae344",
+    "Volumes": null,
+    "WorkingDir": "/opt/pipeline",
+    "Entrypoint": [
+      "python3",
+      "/opt/pipeline/driver.py"
+    ],
+    "Labels": {}
+  },
+  "NetworkSettings": {
+    "SandboxID": "",
+    "SandboxKey": "",
+    "Ports": {},
+    "Networks": {
+      "forge-review-65d5df08dd-net": {
+        "IPAMConfig": null,
+        "Links": null,
+        "Aliases": null,
+        "DriverOpts": null,
+        "GwPriority": 0,
+        "NetworkID": "aac1cb7ddddc4c52b7f81be718daf013552a2e1d678e94caea08ebb8ad809c47",
+        "EndpointID": "",
+        "Gateway": "",
+        "IPAddress": "",
+        "MacAddress": "",
+        "IPPrefixLen": 0,
+        "IPv6Gateway": "",
+        "GlobalIPv6Address": "",
+        "GlobalIPv6PrefixLen": 0,
+        "DNSNames": [
+          "forge-review-65d5df08dd-judge",
+          "e9786bac299f"
+        ]
+      }
+    }
+  },
+  "ImageManifestDescriptor": {
+    "mediaType": "application/vnd.oci.image.manifest.v1+json",
+    "digest": "sha256:dc7f3f8c2a756f05b137481fa8aaabc7478cd5048ce9c8afa30e9d4bdbbe8113",
+    "size": 1814,
+    "platform": {
+      "architecture": "amd64",
+      "os": "linux"
+    }
+  }
+}

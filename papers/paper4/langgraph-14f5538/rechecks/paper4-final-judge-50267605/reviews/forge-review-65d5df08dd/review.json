@@ -1,0 +1,22 @@
+{
+  "approved": true,
+  "feedback": [],
+  "rubric": {
+    "architecture": {
+      "score": 4,
+      "rationale": "models.py TimeBase uses shared channel-independent extraction and forecasting linear maps, including learned biases, consistent with section 3.2.1 and Appendix B. It segments, forecasts, flattens and truncates as described; P=24 and R=6 follow sections 3.2.1 and 4.6. Its partial-segment fill is a reasonable interpretation and is inactive for the frozen lengths. No additional normalization or decomposition is specified for TimeBase in section 3.2, and the paper does not prescribe initialization. models.py orthogonal_loss follows the literal Gram equation in section 3.2.2; that equation conflicts with the text's component-orthogonality description, so the documented choice and averaging assumption are defensible but uncertain."
+    },
+    "data_and_preprocessing": {
+      "score": 4,
+      "rationale": "data.py load_data uses the specified features and training-only per-channel population statistics. Windows uses stride-one, target-contained splits with historical context, and predict.py retains all test windows, consistent with the frozen protocol."
+    },
+    "training_and_selection": {
+      "score": 4,
+      "rationale": "train.py searches all six orthogonal weights from Appendix C.1 and selects the lowest validation MSE across candidates and epochs. The fixed learning rate and other training controls override the paper's settings and learning-rate search. The source implements Adam, the specified schedule, patience, batch handling and seeded shuffling."
+    },
+    "experimental_integrity": {
+      "score": 4,
+      "rationale": "The source selects on validation before generating test predictions. Forge reports isolated runs and successful selected-checkpoint replay for each active seed 42, 43 and 44; the single-seed entry point is consistent with that execution model. The implementation document's pre-training status is stale in light of the later Forge evidence."
+    }
+  }
+}

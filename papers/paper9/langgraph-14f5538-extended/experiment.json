@@ -1,0 +1,103 @@
+{
+  "experiment": "langgraph-14f5538-extended",
+  "paper": "../paper9.pdf",
+  "dataset": "../../../datasets/ETTh1.csv",
+  "author": {
+    "url": "https://github.com/lss-1138/SegRNN",
+    "ref": "8e869ecfdf1daab3a0ba14d1d620796c1a5d2c4f"
+  },
+  "codex_version": "0.160.1",
+  "stage_timeout_seconds": 43200,
+  "protocol": {
+    "dataset": "HourlyETT",
+    "evaluation": {
+      "all_test_windows": true,
+      "metrics": [
+        "mse",
+        "mae"
+      ],
+      "stride": 1,
+      "test_only_after_selection": true,
+      "units": "standardized"
+    },
+    "features": [
+      "HUFL",
+      "HULL",
+      "MUFL",
+      "MULL",
+      "LUFL",
+      "LULL",
+      "OT"
+    ],
+    "horizon": 96,
+    "interval_seconds": 3600,
+    "lookback": 720,
+    "models": [
+      "SegRNN"
+    ],
+    "seed": 42,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "split": {
+      "test_end": 17420,
+      "train_end": 10452,
+      "validation_end": 13936
+    },
+    "standardization": "per-channel training mean and population standard deviation",
+    "timestamp_column": "date",
+    "training": {
+      "batch_size": 256,
+      "checkpoint_selection": "lowest validation MSE",
+      "drop_last": false,
+      "learning_rate": 0.001,
+      "max_epochs": 30,
+      "optimizer": "Adam",
+      "patience": 10,
+      "schedule": {
+        "factor": 0.8,
+        "start_epoch": 4,
+        "type": "exponential"
+      },
+      "training_shuffle": true
+    }
+  },
+  "preset": null,
+  "published_reference": null,
+  "protocol_origin": "frozen protocol from paper9-three-seed-20261130",
+  "benchmark_policy": {
+    "name": "forge-executed-reference-v1",
+    "basis": "Workbook-inspired numerical reproduction; not an official implementation of a published benchmark",
+    "metrics": [
+      "mse",
+      "mae"
+    ],
+    "relative_tolerance": 0.05,
+    "reference": "freshly executed and replayed author implementation on the identical protocol and dataset",
+    "require_prediction_replay": true,
+    "require_all_models": true,
+    "source": {
+      "workbook": "Forge_candidate_papers_and_benchmarks.xlsx",
+      "sha256": "a4e6b1fbecc74edc8a4b01600811c1144f06b6fb1b4dfc11042afb5198bc01c9",
+      "sheet": "Related benchmarks",
+      "cells": [
+        "A10:K10",
+        "A4:K4",
+        "A2:K2",
+        "A9:K9"
+      ],
+      "inspiration": [
+        "AutoReproduce: execution rate and relative performance gap",
+        "RECLAIM: pin targets before execution and trace numbers to runs",
+        "Artisan: distinguish execution failure from numerical mismatch; copying requires review",
+        "AutoExperiment: a 5% comparison band (adopted here as an explicit Forge policy)"
+      ]
+    }
+  },
+  "orchestrator": "langgraph",
+  "planning_repairs": 2,
+  "execution_repairs": 4,
+  "agent_backend": "codex"
+}

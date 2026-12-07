@@ -54,20 +54,20 @@ For the recovered paper 4 protocol:
 
 ### Recovery artifacts and command
 
-The [corrected protocol](papers/point-forecasting/paper4/paper4.1/protocol.json) preserves the
+The [corrected protocol](papers/paper4/paper4.1/protocol.json) preserves the
 original design choices, changing only the schedule representation. Its
-[rationale](papers/point-forecasting/paper4/paper4.1/protocol.md) records the source failed run and
+[rationale](papers/paper4/paper4.1/protocol.md) records the source failed run and
 the recovery. The original failed run and its audit seal were not modified.
 
 From the repository root:
 
 ```bash
 python3 forge.py run \
-  --paper papers/point-forecasting/paper4/paper4.pdf \
+  --paper papers/paper4/paper4.pdf \
   --dataset datasets/ETTh1.csv \
   --author-repo https://github.com/hqh0728/TimeBase.git \
   --experiment paper4.1 \
-  --protocol papers/point-forecasting/paper4/paper4.1/protocol.json \
+  --protocol papers/paper4/paper4.1/protocol.json \
   --benchmark-suite autoreproduce
 ```
 
@@ -154,7 +154,7 @@ persistence and failure reasons. Existing evaluator/isolation/export tests remai
 part of the suite. These tests are not a claim that every catalog paper has run.
 
 Live Paper 1 validation archive:
-`papers/point-forecasting/paper1/paper1.langgraph/runs/lg-20261130T203336Z-43c937/`.
+`papers/paper1/paper1.langgraph/runs/lg-20261130T203336Z-43c937/`.
 Its manifest and RESULTS.md are the authority for the final outcome. Earlier
 failed/interrupted archives are retained unchanged. A future run uses the repaired
 engine; finalized historical attempts are not resumed or silently rewritten.
@@ -172,8 +172,8 @@ A result-review scope/provenance gap was resolved through a separate audited
 changes. The recheck passed numerical-record review and completed all three
 alignment assessments, retaining comments and detailed responses:
 
-- Full completed report: `papers/point-forecasting/paper1/paper1.langgraph/runs/lg-recheck-20261130T214252Z-e076ac/RESULTS.md`.
-- Curated export: `papers/point-forecasting/paper1/paper1.langgraph/committed/lg-recheck-20261130T214252Z-e076ac/`.
+- Full completed report: `papers/paper1/paper1.langgraph/runs/lg-recheck-20261130T214252Z-e076ac/RESULTS.md`.
+- Curated export: `papers/paper1/paper1.langgraph/committed/lg-recheck-20261130T214252Z-e076ac/`.
 
 Runtime image IDs are pinned independently of mutable tags. Result-only review
 archives preserve original runtime identity while recording their separate review
@@ -241,13 +241,13 @@ provenance mounts, and frozen-design dataset validation.
 
 Fresh live validation uses the previously approved, pre-test Paper 2 design and
 pinned author revision, with new implementations/training:
-`papers/point-forecasting/paper2/paper2.langgraph/runs/lg-20261201T184140Z-24a450/`.
+`papers/paper2/paper2.langgraph/runs/lg-20261201T184140Z-24a450/`.
 The run completed with both branches verified over seeds 42, 43 and 44. All
 12 fresh inference passes completed; every seed passed prediction replay. Mean
 MSE differed by 1.21% and mean MAE by 1.55%, both within the unchanged 5%
 comparison tolerance. Alignment completed with explanatory comments. The archive
 seal verified all 2,374 files; its curated export is under
-`papers/point-forecasting/paper2/paper2.langgraph/committed/lg-20261201T184140Z-24a450/`.
+`papers/paper2/paper2.langgraph/committed/lg-20261201T184140Z-24a450/`.
 Earlier failed or interrupted archives remain unchanged.
 
 After completion, the host additionally restricted nonblocking discrepancy
@@ -359,4 +359,4 @@ all six replay checks, result verification and alignment comments. The averaged
 MSE gap is 6.22% and MAE gap 3.75%. The unchanged 5% tolerance therefore records
 `metric_mismatch`; execution status is `complete`. No post-test model tuning or
 threshold change was made. Curated outputs are under
-`papers/point-forecasting/paper3/paper3.langgraph/committed/lg-20261201T213454Z-9ff579/`.
+`papers/paper3/paper3.langgraph/committed/lg-20261201T213454Z-9ff579/`.

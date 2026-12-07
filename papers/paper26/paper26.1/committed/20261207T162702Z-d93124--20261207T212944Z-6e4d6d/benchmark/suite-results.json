@@ -1,0 +1,165 @@
+{
+  "suite": "AutoReproduce",
+  "status": "complete",
+  "upstream_url": "https://github.com/AI9Stars/AutoReproduce",
+  "upstream_commit": "e1a6c9220fadd9f6fae3b5e891eda7fe18989223",
+  "source_run": "/Users/aniamacrae/forge-unilever/papers/paper26/paper26.1/runs/20261207T162702Z-d93124",
+  "source_seal": {
+    "verified_files": 665,
+    "seal_sha256": "e9dff5cd7437f76d71fb85393cfafeb232a79b7aef1b52e013a267d1a60c0362"
+  },
+  "scope": "custom-task evaluation; not an official ReproduceBench leaderboard result",
+  "judge_model_requested": null,
+  "alignment": {
+    "high": {
+      "components": [
+        16.0,
+        19.0,
+        20.0,
+        16.0,
+        11.0
+      ],
+      "score": 82.0,
+      "maximum": 100,
+      "comment": "The core spectral model, temporal projection, normalization, and combined loss closely follow the specified method. The bank-size search can select an incompatible model, and the training and evaluation workflow omits the required three-seed runs and test metric reporting. No execution results are available to establish the selected configuration or measured performance.",
+      "reasoning_file": "high.txt"
+    },
+    "low": {
+      "components": [
+        19.0,
+        13.0,
+        18.0,
+        17.0
+      ],
+      "score": 67.0,
+      "maximum": 100,
+      "comment": "The replication preserves the broad forecasting pipeline, MLP, optimizer, search grid, and evaluation structure. Material differences in spectral filtering, normalization, time indexing, loss, and random initialization limit model and experimental equivalence.",
+      "reasoning_file": "low.txt"
+    },
+    "mixed": {
+      "components": [
+        13.0,
+        14.0,
+        16.0,
+        12.0,
+        8.0
+      ],
+      "score": 63.0,
+      "maximum": 100,
+      "comment": "The implementation captures the main spectral fusion and temporal projection, uses the correct last-input timestamp, and implements much of the data and checkpoint workflow. Fidelity is reduced by selectable non-hourly bank sizes, differences in spectral parameterization and loss, and the absence of three-seed test metrics and aggregate reporting.",
+      "reasoning_file": "mixed.txt"
+    }
+  },
+  "adaptations": [
+    "Existing Codex ChatGPT login replaces upstream query_model API transport; upstream o1/temp=0.6 is not reproduced.",
+    "Recursive Python source is bundled into one top-level file for upstream glob readers; no candidate/reference code executes.",
+    "FITS and the frozen Forge protocol replace curated ReproduceBench tasks/reference code.",
+    "Key points are generated retrospectively from PDF and frozen protocol, not preregistered for this existing run.",
+    "Source and paper text are untrusted judge inputs; alignment scores are model judgments, not proof of correctness."
+  ],
+  "images": {
+    "runtime": "sha256:cc9b3550bd3957ba4811c063810d742bc05a871ca277ff926a73cf1c04409cd0",
+    "controller": "sha256:452ecfb09ea06d9b69ffe370b1c42a7fb404f426e516b0236808202d937d1490",
+    "proxy": "sha256:7beec3f6c2c228e42dc04e0be267e8319a9bd26e5729cf7d5368e1e63b35ac07"
+  },
+  "upstream_files": {
+    "cal_per_gap.py": {
+      "bytes": 1200,
+      "sha256": "aaeeb47d600138746bf2c7ee304824ac8c2d50b09b6df80ad5bdc87fa9aeff9f"
+    },
+    "eval_high.py": {
+      "bytes": 4552,
+      "sha256": "c3878a7ea3c93d8d8b9315a6433d945a959785844bcf770e784da7bd613144f9"
+    },
+    "eval_low.py": {
+      "bytes": 10239,
+      "sha256": "55b521ec2616ef58c9da08584fa74ee7633d11d549a7f3a2d451aad5b218f9af"
+    },
+    "eval_mixed.py": {
+      "bytes": 11117,
+      "sha256": "ea9e0ce1b6d904c1e11ad3bcfa3c01bb5beeeaf634d019d32a5c7c3548be3f1c"
+    },
+    "exp_config.py": {
+      "bytes": 9006,
+      "sha256": "3fd9a685693361bbce98fcf426fede32a05905abb522706053ea49137b3793b7"
+    },
+    "summarize_points.py": {
+      "bytes": 3773,
+      "sha256": "c7d342289d4e71715a8c043cdd68a13728e5875f7a4a8798b59a3685f2b26539"
+    }
+  },
+  "adapter_sha256": "92ad90d416c08f83af5974fcc0057c95deea84c78c97bb5a3a77ef5a179207a9",
+  "orchestrator_sha256": "750540bafb1b054964a5a3e778b6ee6c6536a1e4b88fd7dc787100147b1a3a78",
+  "judge_usage": {
+    "points": {
+      "turns": 1,
+      "tokens": {
+        "input_tokens": 39593,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 823,
+        "reasoning_output_tokens": 0
+      },
+      "models": [],
+      "usd": null,
+      "usd_note": "Subscription cost is not inferred from token counts."
+    },
+    "high": {
+      "turns": 1,
+      "tokens": {
+        "input_tokens": 14070,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 555,
+        "reasoning_output_tokens": 0
+      },
+      "models": [],
+      "usd": null,
+      "usd_note": "Subscription cost is not inferred from token counts."
+    },
+    "low": {
+      "turns": 1,
+      "tokens": {
+        "input_tokens": 16598,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 801,
+        "reasoning_output_tokens": 0
+      },
+      "models": [],
+      "usd": null,
+      "usd_note": "Subscription cost is not inferred from token counts."
+    },
+    "mixed": {
+      "turns": 1,
+      "tokens": {
+        "input_tokens": 17717,
+        "cached_input_tokens": 8448,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1042,
+        "reasoning_output_tokens": 0
+      },
+      "models": [],
+      "usd": null,
+      "usd_note": "Subscription cost is not inferred from token counts."
+    }
+  },
+  "execution": {
+    "execution_rate": 1.0,
+    "metric_gaps": [
+      {
+        "model": "TimeEmb",
+        "metric": "mse",
+        "gap": 0.012811091621280902
+      },
+      {
+        "model": "TimeEmb",
+        "metric": "mae",
+        "gap": 0.00018708304109724502
+      }
+    ],
+    "mean_gap_across_model_metrics": 0.006499087331189073,
+    "formula": "abs(reference-candidate)/max(reference,candidate); zero/zero=0",
+    "scope": "custom FITS/task metrics; not the 13-task official aggregate"
+  }
+}

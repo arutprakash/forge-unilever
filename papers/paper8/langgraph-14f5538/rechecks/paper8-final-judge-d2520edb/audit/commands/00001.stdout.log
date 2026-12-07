@@ -1,0 +1,66 @@
+[
+    {
+        "Id": "sha256:cc9b3550bd3957ba4811c063810d742bc05a871ca277ff926a73cf1c04409cd0",
+        "RepoTags": [
+            "forge-runtime:20db5c5ae344"
+        ],
+        "RepoDigests": [
+            "forge-runtime@sha256:cc9b3550bd3957ba4811c063810d742bc05a871ca277ff926a73cf1c04409cd0"
+        ],
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2026-10-19T17:33:21.31680259Z",
+        "Config": {
+            "Env": [
+                "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "GPG_KEY=A035C8C19219BA821ECEA86B64E628F8D684696D",
+                "PYTHON_VERSION=3.11.10",
+                "PYTHON_SHA256=07a4356e912900e61a15cb0949a06c4a05012e213ecd6b4e84d0f67aabbee372",
+                "PYTHONDONTWRITEBYTECODE=1",
+                "MPLBACKEND=Agg",
+                "MPLCONFIGDIR=/tmp/matplotlib",
+                "OMP_NUM_THREADS=1",
+                "MKL_NUM_THREADS=1",
+                "OPENBLAS_NUM_THREADS=1",
+                "HOME=/tmp/home"
+            ],
+            "Cmd": [
+                "python3"
+            ],
+            "WorkingDir": "/workspace"
+        },
+        "Architecture": "amd64",
+        "Os": "linux",
+        "Size": 2077685265,
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:c0f1022b22a9b36851b358f44e5475e39d166e71a8073cf53c894a299239b1c5",
+                "sha256:bc9155b10ccec596b3283ceca7cc847bc4046db14eab7f77b9b170b5e825e0a5",
+                "sha256:0266a6d27cd42ef4422dfb0b6dbd4186f3524600502559e13947f8d4de65c931",
+                "sha256:cfc6e3b5400ce78d3df9c4826f39a78db0e7e9a01d2581b860b5611ac6829af6",
+                "sha256:962a87b25911bd635537c01afeb1bfe4fb1e5e59a6901d7ae077b440b8b0f7f0",
+                "sha256:c1aba96dfea3a452ac714ececf4ba900d456387b53c4a5380d6f44a609889097",
+                "sha256:397b26333f184f60c5f6b40a45f1afabe7ef6136d4c5b31f52a0563342752371",
+                "sha256:92cd8488b178b2dbd0a856f05a57ebc8db470e103d8d1b25a700b337def4aed6",
+                "sha256:7cd70ebb3fd84568979231dc58904720894e50c55edcc7d3d742369694fb7134"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "2026-10-19T17:33:50.796616631Z"
+        },
+        "Descriptor": {
+            "mediaType": "application/vnd.oci.image.index.v1+json",
+            "digest": "sha256:cc9b3550bd3957ba4811c063810d742bc05a871ca277ff926a73cf1c04409cd0",
+            "size": 856
+        },
+        "Identity": {
+            "Build": [
+                {
+                    "Ref": "8rvtu3qw22dugegjm773tinx2",
+                    "CreatedAt": "2026-10-19T17:33:50.798911881Z"
+                }
+            ]
+        }
+    }
+]

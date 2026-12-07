@@ -1,0 +1,44 @@
+{
+  "summary": "The recorded comparison reports a metric mismatch despite successful evaluation and a passing result review. It compares against the executed author implementation rather than a published reference; the records also identify differences between that implementation and the paper. Method fidelity and copying are not automatically established, and verifier judgments are advisory rather than proofs.",
+  "claims": [
+    {
+      "path": "comparison.outcome",
+      "value": "metric_mismatch"
+    },
+    {
+      "path": "comparison.all_metrics_within_tolerance",
+      "value": false
+    },
+    {
+      "path": "comparison.stages.author.status",
+      "value": "evaluated"
+    },
+    {
+      "path": "comparison.stages.generated.status",
+      "value": "evaluated"
+    },
+    {
+      "path": "result_review.verdict",
+      "value": "pass"
+    },
+    {
+      "path": "comparison.published_reference_used_for_pass_fail",
+      "value": false
+    },
+    {
+      "path": "comparison.method_fidelity",
+      "value": "not automatically established"
+    },
+    {
+      "path": "comparison.copying_assessment",
+      "value": "not automatically established; inspect source and action traces"
+    },
+    {
+      "path": "limitations",
+      "value": [
+        "Verifier judgments are advisory evidence, not correctness proofs.",
+        "Training epoch records are untrusted declarations checked against launch logs, not optimizer instrumentation."
+      ]
+    }
+  ]
+}

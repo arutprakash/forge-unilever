@@ -1,0 +1,55 @@
+[
+    {
+        "Id": "sha256:7beec3f6c2c228e42dc04e0be267e8319a9bd26e5729cf7d5368e1e63b35ac07",
+        "RepoTags": [
+            "forge-proxy:20db5c5ae344"
+        ],
+        "RepoDigests": [
+            "forge-proxy@sha256:7beec3f6c2c228e42dc04e0be267e8319a9bd26e5729cf7d5368e1e63b35ac07"
+        ],
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2026-10-19T17:34:57.48161201Z",
+        "Config": {
+            "Env": [
+                "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "GPG_KEY=A035C8C19219BA821ECEA86B64E628F8D684696D",
+                "PYTHON_VERSION=3.11.10",
+                "PYTHON_SHA256=07a4356e912900e61a15cb0949a06c4a05012e213ecd6b4e84d0f67aabbee372"
+            ],
+            "Entrypoint": [
+                "python3",
+                "/opt/pipeline/proxy.py"
+            ]
+        },
+        "Architecture": "amd64",
+        "Os": "linux",
+        "Size": 194282096,
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:c0f1022b22a9b36851b358f44e5475e39d166e71a8073cf53c894a299239b1c5",
+                "sha256:bc9155b10ccec596b3283ceca7cc847bc4046db14eab7f77b9b170b5e825e0a5",
+                "sha256:0266a6d27cd42ef4422dfb0b6dbd4186f3524600502559e13947f8d4de65c931",
+                "sha256:cfc6e3b5400ce78d3df9c4826f39a78db0e7e9a01d2581b860b5611ac6829af6",
+                "sha256:21e3a28ca24d7f719934ad6746fc13d718653c648a54d495536cae33e12537b7"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "2026-10-19T17:34:57.529383176Z"
+        },
+        "Descriptor": {
+            "mediaType": "application/vnd.oci.image.index.v1+json",
+            "digest": "sha256:7beec3f6c2c228e42dc04e0be267e8319a9bd26e5729cf7d5368e1e63b35ac07",
+            "size": 856
+        },
+        "Identity": {
+            "Build": [
+                {
+                    "Ref": "rptw9vv3r19gnjk2c4ff2pm8g",
+                    "CreatedAt": "2026-10-19T17:34:57.53091151Z"
+                }
+            ]
+        }
+    }
+]

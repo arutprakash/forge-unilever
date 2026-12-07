@@ -1,0 +1,53 @@
+**Key Point 1: Static component and spectral decomposition**
+
+**Reference Code Implementation Summary:** `author/TimeEmb.py::Model.forward` applies per-window, per-channel normalization, computes an orthonormal real FFT over the full input, and subtracts the selected trainable hourly embedding from its real part. The frozen criterion requires indexing by the last input timestamp; `common.py::Windows` instead supplies the first forecast timestamp.
+
+**Generated Code Analysis & Comparison:** `models.py::TimeEmb.forward` retains all 49 real-FFT bins, subtracts a trainable frequency-by-channel bank, and `data.py::Windows.__getitem__` correctly supplies the last input tick. However, training searches bank sizes 6, 12, 24, and 96, so the selected model is not guaranteed to have the required 24 hourly entries. The generated model uses population instance variance and an unnormalized FFT; the reference uses sample variance and an orthonormal FFT.
+
+**Reasoning for Score:** The core decomposition is present and the timestamp follows the frozen criterion, but the permitted bank selection and numerical differences affect fidelity.
+
+Score: [13/20 points]
+
+**Key Point 2: Dynamic frequency filtering and fusion**
+
+**Reference Code Implementation Summary:** `Model.forward` transforms a learned real time-domain vector with `rfft`, multiplies the embedding-subtracted spectrum by the resulting channel-shared complex filter, and restores the embedding to the real part.
+
+**Generated Code Analysis & Comparison:** `TimeEmb.forward` multiplies each frequency by a learned complex weight shared across channels and adds the static bank back. Both bank and filter are parameters used in the loss path. Unlike the reference, which initializes a small real time-domain vector and derives its spectrum, the generated model directly parameterizes the complex weights and initializes them to the identity.
+
+**Reasoning for Score:** Filtering and fusion have the required functional structure, but their parameterization and initialization differ materially from the reference.
+
+Score: [14/20 points]
+
+**Key Point 3: Forecast projection and inverse normalization**
+
+**Reference Code Implementation Summary:** `Model.forward` uses an orthonormal inverse real FFT, applies a biased temporal `Linear–ReLU–Linear` network independently to each channel, and reverses instance normalization.
+
+**Generated Code Analysis & Comparison:** `TimeEmb.forward` reconstructs 96 time steps with `irfft`, applies `fc1`, ReLU and `fc2` channel-wise, transposes to batch-by-horizon-by-channel, and reverses normalization. Its FFT normalization and instance variance differ from the reference, though each generated FFT is paired with its matching inverse.
+
+**Reasoning for Score:** The projection and output structure closely match; the normalization differences affect numerical behavior.
+
+Score: [16/20 points]
+
+**Key Point 4: Model and loss hyperparameters**
+
+**Reference Code Implementation Summary:** `common.py::make_model` configures the temporal network with width 512, while `train.py::objective` combines time-domain MSE with the mean complex magnitude error of the full FFT. Reference training selects alpha and embedding count by validation MSE.
+
+**Generated Code Analysis & Comparison:** `TimeEmb` uses the required width and protocol-provided lengths and channels. `train.py::loss_fn` combines MSE with spectral magnitude error and records the validation-selected alpha. It uses `rfft` rather than the reference’s full FFT, which changes the relative weighting of interior frequencies versus DC and Nyquist. Its search also permits a selected bank size other than the frozen 24.
+
+**Reasoning for Score:** The MLP dimensions and combined-loss approach match, but the spectral objective and unconstrained bank size can change the selected model.
+
+Score: [12/20 points]
+
+**Key Point 5: Training, selection and evaluation**
+
+**Reference Code Implementation Summary:** `common.py` standardizes using training-only population statistics and builds stride-one windows. `train.py` uses validation MSE for checkpoint selection and early stopping, then predicts test windows. The reference itself runs only the protocol’s single `seed` and does not report test metrics.
+
+**Generated Code Analysis & Comparison:** `data.py` applies the frozen split boundaries and training-only standardization. `train.py` uses protocol-controlled Adam settings, shuffled non-dropping batches, validation selection and patience; `predict.py` produces all stride-one test-window predictions after selection. However, training uses only seed 42, and it reports neither test MSE and MAE nor per-seed and aggregate results. No execution results are provided to establish that training completed.
+
+**Reasoning for Score:** Much of the data and checkpoint workflow is implemented, but the required three independent runs and metric reporting are missing.
+
+Score: [8/20 points]
+
+**Overall Score:** 63/100 points
+
+Score explanation: The implementation captures the main spectral fusion and temporal projection, uses the correct last-input timestamp, and implements much of the data and checkpoint workflow. Fidelity is reduced by selectable non-hourly bank sizes, differences in spectral parameterization and loss, and the absence of three-seed test metrics and aggregate reporting.

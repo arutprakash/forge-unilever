@@ -1,0 +1,34 @@
+The two implementations are **not computationally equivalent**. Both forecast with multi-scale temporal and variable graphs, but they differ throughout scale selection, graph propagation, encoder depth and decoding. The generated model follows several frozen paper-only choices that intentionally differ from the author reference; those differences matter for equivalence, but do not by themselves make either branch invalid.
+
+**Similarities**
+
+- Both accept a 96-step, seven-variable window and produce a 96-step forecast for each variable. Both use FFT-selected periods, unpadded average pooling, learned temporal and variable graph vectors, temporal processing followed by variable processing, and linear forecast projections.
+- Both training scripts fit per-feature mean and population standard deviation on training rows, replace zero standard deviations with one, and use the same training and validation window boundaries. Both use Adam, standardized-target MSE, shuffled training batches, the protocol learning rate and batch size, and patience-based stopping.
+- Both seed Python, NumPy and PyTorch from the supplied protocol seed. The frozen contract assigns repeated seeds and test-window evaluation to the host; neither segment demonstrates those host operations.
+
+**Differences**
+
+- **Encoder flow:** The standard `Model` applies two `single_scale_gnn` encoders and subtracts and restores the last observation. Each encoder uses residual graph updates, concatenates its initial embedding with the updated features, and returns the first 96 nodes. Generated `CrossGNN` applies one temporal and one variable update per window, without those residuals or anti-OOD adjustment. This changes the features reaching the decoder and the model’s response to level shifts.
+- **Scale construction:** Standard `FFT_for_Period` averages amplitudes across the batch and variables, prepends period 1 to four selected frequencies, and rounds periods upward. It pads or truncates pooled data to 192 nodes. Generated `_one` selects five frequencies separately for each window, averages across variables, rounds periods down and retains the actual concatenated length. These are substantive differences in the data presented to the graphs. The generated choices match the frozen paper-only frequency convention; the author choices are documented paper discrepancies.
+- **Temporal graph:** Standard `add_cross_scale_connect` uses floor division with at least five neighbors, admits adjacent positions across scale boundaries, and normalizes the masked graph along dimension 0. Generated `_one` uses `ceil(10 / period)`, restricts trend neighbors to their scale, and renormalizes each node’s selected union. Thus both connectivity and message weights differ.
+- **Graph updates:** Standard `gcn` concatenates the original feature with first- and second-order graph messages, then uses a linear layer, GELU and dropout; its caller adds a residual. Generated updates use a single aggregate concatenated with the previous feature, followed by a linear layer, ReLU and channel-wise L2 normalization. Standard variable negative weights use softmax of `1 / (adj + 1)`; generated weights use normalized negative reciprocals and preserve separate positive and negative contributions. These operations yield different representations even with identical graph scores.
+- **Parameters and decoder:** Standard graph embeddings have width 1 and use two encoder instances; generated graph embeddings have width 8 and use one temporal and one variable layer. Standard projects concatenated features, takes the first 96 temporal nodes and maps them to the horizon. Generated projects channels to one and maps the full variable-length pooled sequence using a slice of a 240-node decoder. Linear biases and default initialization are present in both; the paper’s unspecified bias and initialization do not establish that either should omit them.
+- **Training and evaluation behavior:** Standard validation uses batches of one; generated validation uses the configured training batch size. This does not couple generated predictions because `_one` processes each sample independently, although floating-point aggregation can differ slightly. Standard predictions can depend on batch composition because its FFT selection averages across the batch; its prediction script uses one window at a time. The generated script also checks development data length and finiteness. Neither segment includes the host’s test-window or metric execution, so full experimental results cannot be verified from the provided code.
+
+**Scoring**
+
+Both have a recognizable multi-scale graph encoder and forecasting decoder, but encoder depth, residual flow, anti-OOD handling and decoder inputs differ substantially. This fits the rubric’s *similar* range for shared function with different implementation.
+Overall Structure: 14/25
+
+Pooling and graph families overlap, but frequency selection, neighbor masks, normalization, graph convolutions, activations, embeddings and decoder computations differ. Their functional effects justify the *unsimilar* range. The paper-versus-author discrepancies are evidence of differences, not deductions for failing the respective branch responsibilities.
+Model Details: 9/25
+
+The supplied scripts use the same controlled Adam settings, constant schedule, batch size and unweighted MSE. Generated code additionally supports an exponential schedule, but the frozen protocol selects constant. Model-specific dropout differs and can affect optimization, so the training settings are close without being identical.
+Training Details: 23/25
+
+Scaling, window boundaries, gradient updates, validation-based stopping and supplied-seed handling align. The validation batching difference and batch-dependent author scale selection limit equivalence, while host-managed repeated seeds and test evaluation cannot be checked in these segments. This is roughly the same experimental pipeline with a material behavioral qualification.
+Experimental Integrity: 21/25
+
+Total Score: 67/100
+
+Score explanation: Shared forecasting stages and controlled training support comparability, while substantial graph and decoder differences prevent equivalence; host-managed evaluation remains unverified.

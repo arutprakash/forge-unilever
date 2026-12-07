@@ -1,0 +1,18 @@
+1. **Static component and spectral decomposition.** `TimeEmb.forward` applies per-channel instance normalization, computes the full real FFT, and subtracts a real trainable bank entry indexed by the last input timestamp supplied by `Windows.__getitem__`. However, `train.py` searches bank sizes of 6, 12, 24, and 96, so the selected model is not guaranteed to have the required 24 hourly entries. No selection result is provided.
+Score: [16/20 points]
+
+2. **Dynamic frequency filtering and fusion.** `TimeEmb` constructs a trainable complex filter with shape `(49, 1)` for the specified lookback, shares it across channels, and computes `(spectrum - static) * weight + static`. Both the filter and bank are model parameters included in Adam optimization. The selected bank size remains uncertain, as noted above.
+Score: [19/20 points]
+
+3. **Forecast projection and inverse normalization.** `TimeEmb.forward` uses `irfft` with length 96, applies two biased linear layers with ReLU along the temporal dimension, and reverses the input normalization. With the specified protocol dimensions, the output has 96 steps for each of seven channels.
+Score: [20/20 points]
+
+4. **Model and loss hyperparameters.** The supplied protocol gives the required sequence lengths and channels, and `TimeEmb` uses hidden width 512. `loss_fn` combines complex spectral absolute error with time-domain MSE, while `train.py` selects and records alpha using validation MSE. The search over bank sizes does not enforce the required 24 entries, and the selected hyperparameters are not provided.
+Score: [16/20 points]
+
+5. **Training, selection and evaluation.** `load_data` uses training-only per-channel population statistics, and `Windows` implements the specified split boundaries and stride-one windows. Training uses Adam, shuffled batches without dropping the last batch, validation-MSE checkpoint selection, and protocol-controlled epochs, patience, and constant learning rate. However, `main` runs only `p['seed']` rather than all three required seeds. `predict` saves test predictions after selection but does not calculate or report test MSE, MAE, per-run results, or aggregates. No execution results are supplied.
+Score: [11/20 points]
+
+Total: 82/100 points
+
+Score explanation: The core spectral model, temporal projection, normalization, and combined loss closely follow the specified method. The bank-size search can select an incompatible model, and the training and evaluation workflow omits the required three-seed runs and test metric reporting. No execution results are available to establish the selected configuration or measured performance.

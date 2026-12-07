@@ -1,0 +1,60 @@
+[
+    {
+        "Id": "sha256:452ecfb09ea06d9b69ffe370b1c42a7fb404f426e516b0236808202d937d1490",
+        "RepoTags": [
+            "forge-controller:20db5c5ae344"
+        ],
+        "RepoDigests": [
+            "forge-controller@sha256:452ecfb09ea06d9b69ffe370b1c42a7fb404f426e516b0236808202d937d1490"
+        ],
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2026-10-19T17:34:39.306822918Z",
+        "Config": {
+            "Env": [
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "NODE_VERSION=22.14.0",
+                "YARN_VERSION=1.22.22",
+                "HOME=/tmp/home",
+                "CODEX_HOME=/tmp/codex",
+                "PYTHONDONTWRITEBYTECODE=1"
+            ],
+            "Entrypoint": [
+                "python3",
+                "/opt/pipeline/driver.py"
+            ],
+            "WorkingDir": "/opt/pipeline"
+        },
+        "Architecture": "amd64",
+        "Os": "linux",
+        "Size": 1351118511,
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:ea680fbff095473bb8a6c867938d6d851e11ef0c177fce983ccc83440172bd72",
+                "sha256:55d30492f98509e95a2bd6c5b3142cca32b348578f3d14865f54d92a2827f31e",
+                "sha256:e2ed0193d85e9dddfb2ab54a20b2b737e03c727de6aa952caa11a290a80ee946",
+                "sha256:f660a41698000beb3fbe611b1b158736c086caa3d175e4e469a18d0030430b44",
+                "sha256:ddfb49f16c671d34ef7fe09cd2e42724b5a42a7e894a8017a0d30377f4b5d840",
+                "sha256:95893a4fe24d30f66b041cc08f3b156120d5b1249dc20fe54c1bed2445f1db64",
+                "sha256:24ad84f0b4ec53eff6284b3f47a8b09b60516cffa03eb7a2f80b5849ff0c6112",
+                "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "2026-10-19T17:34:55.23503855Z"
+        },
+        "Descriptor": {
+            "mediaType": "application/vnd.oci.image.index.v1+json",
+            "digest": "sha256:452ecfb09ea06d9b69ffe370b1c42a7fb404f426e516b0236808202d937d1490",
+            "size": 856
+        },
+        "Identity": {
+            "Build": [
+                {
+                    "Ref": "8rnsfvmn8fbhm0w7b1mdfvon8",
+                    "CreatedAt": "2026-10-19T17:34:55.2417933Z"
+                }
+            ]
+        }
+    }
+]

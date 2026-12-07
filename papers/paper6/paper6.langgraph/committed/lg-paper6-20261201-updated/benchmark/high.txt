@@ -1,0 +1,23 @@
+1. The code selects CrossGNN and maps each 96-by-7 input window to a 96-by-7 forecast, matching the target and dimensions in the protocol. The supplied code contains no separate author-reference implementation or paper/source discrepancy record, so that part of the criterion cannot be verified.
+
+Score: [17/20 points]
+
+2. The implementation uses a real FFT, averages amplitudes over variables, excludes DC, selects five bins with stable tie-breaking, derives periods by floor division, and concatenates unpadded average-pooled sequences. These match the explicit AMSI requirements and frozen operational assumptions in paper §3.1 and the contract. The author branch’s computations are not supplied for verification.
+
+Score: [17/20 points]
+
+3. The temporal graph uses softmax of a ReLU-transformed learned-vector product, selects up to `ceil(10 / period)` neighbors per scale, adds same-scale trend neighbors, renormalizes over their union, and counts overlap in both messages. Its update and normalization follow the declared assumptions for paper §3.2. No author implementation or discrepancy record is supplied, leaving the author-specific part unverified.
+
+Score: [17/20 points]
+
+4. The variable graph selects the highest and lowest correlations, normalizes positive weights and negative reciprocal weights separately, and combines their messages. The decoder maps channels to one and the concatenated temporal axis to 96, matching the frozen interpretation of §§3.3–3.4. Default linear biases are consistent with the contract’s paper-only assumption; the paper leaves bias unspecified. The author computations and their differences are not documented.
+
+Score: [17/20 points]
+
+5. Training calculates per-feature population statistics from training rows only, replaces zero standard deviations, uses standardized targets with MSE, and applies Adam and the supplied training controls. Validation windows may use training history, and the checkpoint is selected by lowest validation MSE with patience-based stopping. The prediction interface accepts a model and window and returns a prediction; its compatibility with the full execution contract cannot be independently confirmed from the excerpt. Seed repetition and test aggregation are host responsibilities.
+
+Score: [19/20 points]
+
+Total: 87/100 points
+
+Score explanation: The paper-only model and training procedure closely follow the frozen choices; deductions reflect the missing author-reference evidence and uncertainty about the complete execution interface.

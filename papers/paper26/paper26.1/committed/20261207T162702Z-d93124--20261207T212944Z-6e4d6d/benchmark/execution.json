@@ -1,0 +1,18 @@
+{
+  "execution_rate": 1.0,
+  "metric_gaps": [
+    {
+      "model": "TimeEmb",
+      "metric": "mse",
+      "gap": 0.012811091621280902
+    },
+    {
+      "model": "TimeEmb",
+      "metric": "mae",
+      "gap": 0.00018708304109724502
+    }
+  ],
+  "mean_gap_across_model_metrics": 0.006499087331189073,
+  "formula": "abs(reference-candidate)/max(reference,candidate); zero/zero=0",
+  "scope": "custom FITS/task metrics; not the 13-task official aggregate"
+}

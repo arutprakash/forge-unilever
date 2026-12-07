@@ -1,0 +1,23 @@
+**1. Target and forecasting dimensions.** The reference `Model` uses the author’s CrossGNN graph encoders and maps a 96-step input to a 96-step forecast. The generated `CrossGNN` likewise accepts seven-variable, 96-step windows and returns 96 steps per variable. Its executable model is a paper-only implementation, so its architectural differences from the reference are not themselves deductions. The supplied evidence does not include a `paper_discrepancies` record accompanying the author branch, however, so the criterion’s documentation requirement cannot be verified. The verified differences in the prompt provide qualitative evidence, but are not a substitute for such a record.
+
+Score: [18/20 points]
+
+**2. AMSI selection and pooling.** The reference `FFT_for_Period` averages amplitudes across the batch and variables, selects four frequencies, prepends period 1, and uses ceiling-rounded periods; `multi_scale_data` pools and pads or truncates to twice the lookback. The generated `_one` instead implements the frozen paper-only convention: per-window real FFT, variable averaging, DC exclusion, five stable-ranked bins, floor-rounded periods, and unpadded period-sized pooling followed by concatenation. Its maximum allocation accommodates all selected pooled lengths. This meets the paper-only criterion; the author’s different computation is preserved in the supplied reference and is not a deduction.
+
+Score: [20/20 points]
+
+**3. Temporal graph and messages.** The reference uses learned vector products, a minimum of five neighbors per scale, adjacency across scale boundaries, dimension-0 masked softmax, and second-order graph convolution with residuals. The generated code implements the frozen paper-only alternative: row-softmax of the ReLU vector product, top `ceil(10 / period)` neighbors per scale, same-scale adjacent trend nodes, union renormalization, separate summed contributions for overlaps, and a learned ReLU update followed by channel-wise L2 normalization. Those operations match the stated assumptions. The supplied code does not show the required author discrepancy record, so that documentation aspect remains unverified.
+
+Score: [19/20 points]
+
+**4. Variable interactions and decoder.** The reference selects positive and negative variable neighbors, uses softmax of `1/(adj+1)` for negative weights, applies second-order convolution, and decodes from the first lookback-length nodes with anti-OOD adjustment. The generated code selects the three highest and lowest row correlations, normalizes positive weights and negative reciprocals separately, preserves both contributions when sets overlap, and maps channels to one before mapping the concatenated temporal length to the forecast. This follows the frozen paper-only assumptions; default linear biases are appropriate because bias is unspecified. The author discrepancy documentation is not shown in the supplied code.
+
+Score: [19/20 points]
+
+**5. Training and interface.** Both training scripts fit per-feature mean and population standard deviation on training rows only, replace zero standard deviations with one, and construct training and validation windows with the permitted training history. The generated script uses MSE, Adam, the controlled batch and shuffle settings, a constant schedule, patience, and lowest-validation-MSE checkpoint selection. Its prediction interface validates the model and input shape and emits finite forecasts. Seed repetition and test aggregation are host responsibilities. These are code-level findings; no execution results are supplied.
+
+Score: [20/20 points]
+
+**Overall Score:** 96/100 points
+
+Score explanation: The paper-only implementation closely follows the frozen model and training choices, while the supplied author model retains its distinct computations; deductions reflect the absence of a visible discrepancy record, and execution remains unverified.

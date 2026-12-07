@@ -46,7 +46,7 @@ Existing workflow:
 
 ```bash
 python3 forge.py run --engine legacy \
-  --paper papers/point-forecasting/paper1/paper1.pdf \
+  --paper papers/paper1/paper1.pdf \
   --dataset datasets/ETTh1.csv \
   --author-repo https://github.com/cure-lab/LTSF-Linear \
   --experiment paper1.4 \
@@ -57,7 +57,7 @@ New workflow, **when intentionally ready to execute**:
 
 ```bash
 .venv-langgraph/bin/python forge.py run --engine langgraph \
-  --paper papers/point-forecasting/paper1/paper1.pdf \
+  --paper papers/paper1/paper1.pdf \
   --dataset datasets/ETTh1.csv \
   --author-repo https://github.com/cure-lab/LTSF-Linear \
   --experiment paper1.4 \

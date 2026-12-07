@@ -1,0 +1,37 @@
+## Similarities
+
+- **Model flow:** `author/TimeEmb.py:Model.forward` and `models.py:TimeEmb.forward` normalize each input window, apply a real FFT along time, adjust the spectrum with a time-indexed embedding and learned filter, invert the FFT, and apply a shared per-feature `lookback → 512 → horizon` MLP with ReLU. Both then restore the input scale.
+- **Training:** Both use Adam, the protocol’s learning rate and batch size, the same constant or exponential learning-rate formula, and the same grid of embedding counts and loss weights. Both combine MSE with a spectral error, use validation MSE for selection, and apply per-candidate early stopping.
+- **Data and evaluation:** Both standardize features using training-period population statistics, construct the same nominal window boundaries, and run test prediction after validation-based selection.
+
+## Differences
+
+- **Frequency operation and parameters:** The standard `Model` initializes embeddings to zero and learns a time-domain vector `w`, whose orthonormal FFT supplies the complex filter. The generated `TimeEmb` initializes embeddings randomly and learns unconstrained real and imaginary frequency parameters initialized to an identity filter. These parameterizations and initial behavior differ. The standard also provides day embeddings and configuration flags; the generated model does not, although the standard training configuration disables day embeddings.
+- **Normalization and FFT:** The standard uses the default sample variance and `norm='ortho'`; the generated model uses population variance and default FFT normalization. The generated model also detaches the normalization statistics. These choices change the forward computation and, where input gradients matter, gradient behavior.
+- **Time index:** `common.py:Windows.__getitem__` passes the hour at the first forecast timestamp, while `data.py:Windows.__getitem__` passes the elapsed interval index at the final input timestamp. Their embedding selections can differ, including for embedding counts other than 24. The generated loader additionally requires regular timestamps and `interval_seconds`; the standard loader does not.
+- **Spectral loss:** `train.py:objective` in the standard uses the full FFT, while the generated `train.py:loss_fn` averages only the real FFT’s nonnegative-frequency bins. Their weighting of frequency errors differs, changing optimization whenever the spectral weight is nonzero.
+- **Randomness and smoke run:** The standard reseeds model initialization for every grid candidate; the generated code seeds only once before the grid, so later candidates receive different random initializations. Their smoke runs also use different batch sizes and loss weights. Protocol values and actual execution results are not supplied, so the practical effect cannot be measured here.
+
+## Scoring
+
+The models share the main forecasting pipeline and MLP, but the learned spectral filter and embedding behavior change a central stage of the forward pass.
+
+Overall Structure: 19/25
+
+The MLP dimensions and activation match, but filter parameterization, initialization, variance, FFT normalization, indexing, and optional embedding support differ materially.
+
+Model Details: 13/25
+
+Optimizer, scheduling, and the hyperparameter grid match, but the full-FFT versus real-FFT loss changes the objective; the smoke settings also differ.
+
+Training Details: 18/25
+
+Split construction, training-only scaling, validation selection, early stopping, and test timing broadly match. Time-index construction, timestamp validation, initialization, and per-candidate reseeding prevent experimental equivalence.
+
+Experimental Integrity: 17/25
+
+Total Score: 67/100
+
+The segments are **not completely equivalent** in model definition or experimental behavior. The shared pipeline makes them comparable, but the differences in spectral computation, time indexing, loss, and initialization can lead to different predictions and training outcomes.
+
+Score explanation: The replication preserves the broad forecasting pipeline, MLP, optimizer, search grid, and evaluation structure. Material differences in spectral filtering, normalization, time indexing, loss, and random initialization limit model and experimental equivalence.

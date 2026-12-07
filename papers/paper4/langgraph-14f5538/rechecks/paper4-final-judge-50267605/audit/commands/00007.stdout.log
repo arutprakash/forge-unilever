@@ -1,0 +1,1349 @@
+TimeBase: The Power of Minimalism in Efficient Long-term Time Series
+Forecasting
+Qihe Huang 1 Zhengyang Zhou 1 2 3 Kuo Yang1 Zhongchao Yi 1 Xu Wang1 2 Yang Wang1 2
+Abstract
+Long-term time series forecasting (LTSF) has tra-
+ditionally relied on large parameters to capture
+extended temporal dependencies, resulting in sub-
+stantial computational costs and inefficiencies in
+both memory usage and processing time. How-
+ever, time series data, unlike high-dimensional
+images or text, often exhibit temporal pattern
+similarity and low-rank structures, especially in
+long-term horizons. By leveraging this structure,
+models can be guided to focus on more essen-
+tial, concise temporal data, improving both accu-
+racy and computational efficiency. In this paper,
+we introduce TimeBase, an ultra-lightweight net-
+work to harness the power of minimalism in LTSF.
+TimeBase 1) extracts core basis temporal com-
+ponents and 2) transforms traditional point-level
+forecasting into efficient segment-level forecast-
+ing, achieving optimal utilization of both data
+and parameters. Extensive experiments on di-
+verse real-world datasets show that TimeBase
+achieves remarkable efficiency and secures com-
+petitive forecasting performance. Additionally,
+TimeBase can also serve as a very effective plug-
+and-play complexity reducer for any patch-based
+forecasting models. Code is available at https:
+//github.com/hqh0728/TimeBase.
+1University of Science and Technology of China
+(USTC), Hefei, China 2Suzhou Institute for Advanced
+Research, USTC, Suzhou, China 3State Key Laboratory
+of Resources and Environmental Information System,
+Beijing, China. Qihe Huang <hqh@mail.ustc.edu.cn>.
+Kuo Yang <yangkuo@mail.ustc.edu.cn>. Zhongchao
+Yi <zhongchaoyi@mail.ustc.edu.cn>. Xu Wang
+<wx309@ustc.edu.cn>. Correspondence to: Zhengyang Zhou
+<zzy0929@ustc.edu.cn>, Yang Wang<angyan@ustc.edu.cn>.
+Proceedings of the 42 nd International Conference on Machine
+Learning, Vancouver, Canada. PMLR 267, 2025. Copyright 2025
+by the author(s).
+1. Introduction
+Long-term time series forecasting (LTSF) has been stud-
+ied with significant interest in various domains, ranging
+from energy management, traffic accident preservation, and
+extreme disaster warning. With the rapid advancement of
+deep learning, an increasing number of models have been
+proposed (Qiu et al., 2024; Zheng et al., 2023; Ang et al.,
+2023; Chen et al., 2023; Wu et al., 2021; Zhou et al., 2023a;
+Wang et al., 2023b; Lin et al., 2023a; Ding et al., 2018; Chen
+et al., 2018; Wang et al., 2024c; Chen et al ., 2019; Wang
+et al., 2023a; Huang et al., 2024c; Zhou et al., 2023b; Wang
+et al., 2024b; Lin et al., 2024a; Miao et al., 2025; Yi et al.,
+2024), including MLP-based (Liu et al., 2022; Huang et al.,
+2024a; Miao et al., 2024), RNN-based (Lin et al., 2023b),
+and Transformer-based (Liu et al., 2021b; Zhang and Yan,
+2023), approaches, all of which employ thousands to mil-
+lions of parameters to capture long-range dependencies and
+forecast future outcomes.
+Generally, a higher number of parameters increases the
+model capacity, which can lead to better predictive per-
+formance (Zhou et al ., 2023c; Zhao et al ., 2024). In the
+fields of computer vision (CV) and natural language pro-
+cessing (NLP), large models have achieved significant suc-
+cess (He et al., 2016; Liu et al., 2023). For instance, Vision
+Transformers (ViT) (Dosovitskiy, 2020) have demonstrated
+outstanding capabilities in image recognition, while large
+language models (LLM) have made breakthrough advances
+across various language tasks (Devlin, 2018; Radford et al.,
+2019). Recently, large models are being explored for LTSF
+to capture complex temporal patterns and long-range de-
+pendencies (Cheng et al ., 2024; Liu et al ., 2025a; 2024d;
+2025b). For example, some LLM-based forecasting meth-
+ods are proposed with tens of billions of parameters (Jin
+et al., 2023). However, despite their impressive performance
+on specific forecasting tasks, these models suffer from high
+computational costs and resource-intensive requirements.
+In fact, images and text, as high-dimensional data, contain
+multiple dependencies and complex underlying physical
+rules (Liu et al., 2021a), which necessitate the use of more
+parameters to model their rich semantic structures. How-
+ever, as shown in Figure 1(a), one-dimensional time series
+data is typically much more regular, exhibiting obvious tem-
+1
+TimeBase: The Power of Minimalism in LTSF
+Figure 1.Illustration of temporal pattern similarity and approximate low-rank characteristics in long-term time series.
+Figure 2.Comparison of forecasting performance and model efficiency in terms of MSE, MACs, parameters, memory usage, and CPU
+inference speed for 720-horizon forecasting in Electricity.
+poral patterns. Moreover, in long-term time series data, this
+regularity can even manifest as low-rank characteristics (Liu
+et al., 2012), which can be reflected through singular value
+decomposition as shown in Figure 1(b), indicating that there
+is a considerable amount of redundant information (Jones
+and Brelsford, 1967; Hochreiter and Schmidhuber, 1997).
+This raises an important question: Is it truly necessary to
+employ such a large number of parameters to learn these
+regular time series patterns (Tan et al ., 2024; Zuo et al .,
+2024; Khayati et al., 2024)?
+In this study, we design an extremely lightweight time series
+forecasting network, TimeBase, which is centered around
+basis component extraction and segment-level forecasting.
+As illustrated in Figure 2, TimeBase utilizes only 0.39k
+parameters, reducing MACs by 120× and parameter count
+by more than 2.6 × 103 times compared to DLinear. Com-
+pared to the standard linear lightweight model SparseTSF, it
+reduces MACs by 4.5×, parameter count by 2.5×. Despite
+being a minimal model, TimeBase demonstrates superior
+predictive performance on real-world datasets of various
+domains and scales. Additionally, TimeBase can also serve
+as a very effective plug-and-play tool for patch-based fore-
+casting methods, enabling extreme complexity reduction,
+i.e., 77.74%∼93.03% for PatchTST in MACs, prompting
+prediction accuracy. Our contributions can be summarized
+as follows:
+• Considering the temporal pattern similarity and low-
+rank characteristic, we demonstrate that basis compo-
+nent extraction with segment-level forecasting is an
+effective approach for LTSF to fully utilize both data
+and model. This method can significantly reduce the
+unavoidable ultra-high complexity and large model
+parameters associated with current LTSF models.
+• We propose TimeBase, which is currently the lightest
+time series forecaster and an effective plug-and-play
+complexity reducer. It requires only 0.39k param-
+eters, achieving 4.5× reduction in MAC and a 2.5×
+decrease in the number of parameters compared to
+the previously lightest model SparseTSF. Besides, it
+2
+TimeBase: The Power of Minimalism in LTSF
+could make 77.74%∼93.03% computation reduction
+for PatchTST.
+• TimeBase not only maintains an extremely small model
+size but also achieves competitive forecasting perfor-
+mance across various real-world datasets. Specifically,
+TimeBase ranks Top2 on 29 out of 34 average metrics
+(MSE and MAE) across 17 normal scale datasets when
+compared to the ten state-of-the-art baselines.
+• TimeBase offers a potential strategy for designing
+LTSF models with more efficiency and could provide
+valuable insights for the development of backbone ar-
+chitectures in large pre-trained LTSF models.
+2. Related Work
+Long-term time series forecasting (LTSF) aims to predict
+future sequences of considerable length using extended his-
+torical windows (Ang et al ., 2024). The advancement of
+deep learning has significantly enhanced the accuracy of
+LTSF, with various foundational models, such as Transform-
+ers (Zhou et al ., 2021; Zhang and Yan, 2023), Temporal
+Convolutional Networks (TCNs) (Luo and Wang, 2024),
+and Recurrent Neural Networks (RNNs) (Lin et al., 2023b),
+being employed to design long-term forecasting networks.
+These models are designed based on the different proper-
+ties of time series, such as series decomposition (Wu et al.,
+2021), frequency domain (Xu et al ., 2024), and periodic
+characteristics (Wu et al., 2023). As to series decomposi-
+tion, for instance, Autoformer (Wu et al., 2021) introduces
+a series decomposition block that utilizes moving average
+techniques to decompose complex temporal variations into
+seasonal and trend components, each undergoing separate
+time series modeling. Additionally, FEDformer (Zhou et al.,
+2022) further enhances the representation capabilities of the
+series decomposition block by employing multiple kernels
+moving average to decompose data at various granulari-
+ties, thereby improving forecasting performance. Consid-
+ering the frequency domain characteristics of time series,
+FITS (Xu et al., 2024) operates on the principle that time
+series can be manipulated through interpolation in the com-
+plex frequency domain, achieving performance comparable
+to state-of-the-art models for time series forecasting. On
+the other hand, periodicity is a significant factor considered
+by many LTSF methods. TimesNet (Wu et al ., 2023)pro-
+poses the use of Fourier Transform to capture multiple pe-
+riodic lengths of time series, expanding one-dimensional
+time series into several two-dimensional components, which
+are processed through two-dimensional networks to handle
+high-dimensional data. SparseTSF (Lin et al ., 2024b) di-
+rectly utilizes the prior periodicity, thereby reducing the
+scale of network parameters. CrossGNN (Huang et al .,
+2024b) employs moving average techniques based on pe-
+riodicity to expand single-granularity time series data into
+multi-granularity data, enriching the information contained
+within the dataset. In this paper, we propose TimeBase,
+which further leverages the approximate low-rank nature of
+long-term time series and significantly reducing the parame-
+ter scale.
+3. Method
+3.1. Problem Definition
+In LTSF, the objective is to predict future values over an
+extended time horizon based on very long look-back win-
+dows. Formally, let X = [x1, x2, ..., xT ] ∈ RT denote the
+historical time series data, where T ≫ 1 is the length of
+look-back window. The goal is to forecast the future val-
+ues Y = [xT+1, xT+2, ..., xT+L] ∈ RL with a forecasting
+horizon L ≫ 1. However, the exceptionally long horizon
+scale T and L substantially increases model size, leading
+to a rapid and considerable growth in the need of computa-
+tion resources, which may be unnecessary for time series
+data that follow simple and regular patterns. Consequently,
+our focus shifts to designing models that not only deliver
+robust and efficient performance but also remain extremely
+lightweight.
+3.2. TimeBase
+In practical, regular time series often exhibit prominent
+segment-level patterns (Lin et al ., 2024b), with approxi-
+mate low-rank characteristics (Jones and Brelsford, 1967).
+For example, traffic flow typically follows a daily period,
+with similar patterns recurring each day. To effectively lever-
+age time series data and accomplish efficient forecasting, we
+propose TimeBase, implemented through Basis Extraction
+and Segment-level Forecasting by two extremely small-
+scale linear layers. This approach drastically reduces the
+model parameters to the hundred level while maintain-
+ing state-of-the-art (SOTA) forecasting performance. Most
+existing multivariate time series (MTS) are homogeneous,
+meaning that each sequence within the dataset exhibits simi-
+lar patterns. Based on this property, we employ the Channel
+Independence (Nie et al ., 2023) to simplify the forecast-
+ing of MTS into separate univariate forecasting tasks. An
+overview of TimeBase is shown in Figure 3.
+3.2.1. B ASIS COMPONENT RECONSTRUCTION
+First, we need to determine the basis length P from the
+time series and segment the series accordingly. The de-
+termination process can be categorized into two scenarios:
+(1) The time series has a predefined prior period much
+smaller than look-back window, for instance, in domains
+like electricity or traffic, the cyclic patterns often follow a
+daily periodicity, allowing us to directly assign P = 24 as
+the segment length from hourly sampled data.(2) When the
+time series lacks clear periodicity or the period exceeds
+3
+TimeBase: The Power of Minimalism in LTSF
+Figure 3.Overview of TimeBase. The core of TimeBase lies in extracting temporal basis components and segment-level forecasting.
+It aims to demonstrate that even the most minimalistic models can exhibit strong predictive power, providing a design foundation for
+more effective time series models. In addition, TimeBase can also serve as a plug-and-play reducer to decrease the complexity of any
+patch-based models.
+1/6 the input horizon, frequency analysis (e.g., FFT) (Wu
+et al., 2023) on the training set Xtrain can help identify domi-
+nant components, whose wavelengths may serve as the basis
+length. In this case, a relatively smaller P is recommended
+to enhance the expressiveness of basis components.
+Based on the predefined basis length P, we divide
+the one-dimensional time series X ∈ RT into N =T
+P
+
+non-overlapping segments, denoted as Xhis =
+[X1, X2, . . . , XN ] ∈ RN×P , each of length P, analogous
+to non-overlapping patches (Nie et al ., 2023). When the
+length of XN is insufficient to meet P, the corresponding
+values from XN−1 will be used to fill in the gaps. The
+segment operation can be represented as:
+Xhis = Segment[N,P ](X) (1)
+where N and P in Segment[N,P ](·) represent the num-
+ber of rows and columns of the transformed 2D ma-
+trix. The maximized rank of the matrix Xhis is Rmax =
+min(N, P). Given that typical time series exhibit similar
+temporal patterns and low-rank characteristics, we have
+R ≪ min(N, P). In this context, directly designing a
+model for forecasting leads to unnecessary resource con-
+sumption. Fortunately, inspired from Basis Representa-
+tion (Benson, 1998) and Linear Decomposition (Dantzig
+and Wolfe, 1960), a series fundamental temporal pattern
+can be identified, referred to as the basis components
+Xbasis ∈ RR×P to capture compact information and min-
+imize the model size. Just as any vector in a coordinate
+system can be represented as a linear combination of its ba-
+sis vectors, the combination of basis components in specific
+time series can represent its any segment-level temporal
+pattern (Hochreiter and Schmidhuber, 1997). Conversely,
+we can approximate the full-rank basis components using:
+Xbasis = BasisExtract(Xhis) (2)
+where BasisExtract(·) is implemented by a simple lin-
+ear layer. Formally, Xhis can be expressed as a linear
+combination of basis components, represented as X⊤
+his =
+X⊤
+basisWE +B, where WE ∈ RN×R is the combined weight
+and the bias term B ∈ RR denote the temporal noise ϵ. By
+rearranging, we derive XT
+basis = X⊤
+hisW† − BW †. There-
+fore the objective of Eq. (2) is to learn a linear layer of
+Whis = W† and Bhis = −BW † to approximate the ba-
+sis components. Next, we leverage the well-learned basis
+components to realize segment-level forecasting:
+Xpred = SegmentForecast(Xbasis) (3)
+Here, Xpred ∈ RN′×P represents N′ future segmented
+time series, where N′ =
+L
+P
+
+. The operation
+SegmentForecast(·), implemented also through a linear
+layer, aggregates the basis components for forecasting. Fi-
+nally, Xpred is unfolded to obtain prediction result Y ∈ RL:
+Y = Flatten(Xpred)1:L (4)
+3.2.2. B ASIS ORTHOGONAL RESTRICTION
+To make that the learned Xbasis effectively captures the es-
+sential and diverse temporal patterns, an orthogonal con-
+straint can be applied. From the perspective of the data
+space, the orthogonality of the basis vectors enhances its rep-
+resentation power, providing them ability to express as any
+vector in the data space through linear combination (Dantzig
+and Wolfe, 1960). Therefore, the temporal basis component
+4
+TimeBase: The Power of Minimalism in LTSF
+should also be diverse and distinct, preventing the extraction
+of very single time-series patterns. Based on this, we apply
+the Basis Orthogonal Restriction.
+Specifically, we penalize the deviation of Xbasis from an
+orthogonal set by adding a regularization loss Lorth:
+G = X⊤
+basisXbasis (5)
+Lorth = ∥G − diag(G)∥2
+F (6)
+where G is the gram matrix of Xbasis and ∥ · ∥F denotes the
+Frobenius norm. This term encourages Xbasis to approach
+an orthogonal configuration, ensuring that each basis com-
+ponent captures unique and uncorrelated temporal patterns.
+The overall training objective is then updated to:
+L = Lprediction + λorthLorth (7)
+Here, Lprediction represents the original prediction loss, i.e.,
+mean squared error (MSE) for regression, and λorth is a
+hyperparameter that controls the weight of the orthogonal
+regularization term.
+3.3. Parameter Scale of TimeBase
+Theorem 3.1 (Parameter Scale of TimeBase). Let T denote
+the length of look-back window, L is the length of the fore-
+cast, P represents the length of the segment, and R gives
+the number of basis components. The parameter scale of
+TimeBase can be expressed as:
+Number = R
+P|{z}
+a
+×T + R + 1
+P| {z }
+b
+×L + R (8)
+Theorem 3.1 shows that the parameter scale of TimeBase
+grows linearly with both the look-back window lengthT and
+the forecast horizon L. In a typical long-term forecasting
+setup where T = L = 720, the number of parameters in
+TimeBase, with a complexity ofO(aT +bL), is significantly
+smaller than that of DLinear (Zeng et al ., 2023), which
+requires 2T Lparameters, and SparseTSF (Lin et al., 2024b),
+which uses TL
+P2 + P, both with O(T L) complexity.
+4. Experiment
+In this section, we demonstrate the advantages of Time-
+Base in competitive forecasting performance, extremely
+light efficiency and very effective plug-and-play function.
+More experiment details and additional experiment results
+are available at Appendix C.
+4.1. Experiment Setup
+Datasets We conduct experiments on 21 widely-used
+and publicly available real-world datasets , including
+17 normal-scale benchmarks: ETTh1, ETTh2, ETTm1,
+ETTm21, Weather2, Electricity3, Traffic4,Solar Energy (Lai
+et al., 2018), Wind (Li et al., 2022), , METR-LA (Li et al.,
+2017), Exchange Rate (Lai et al ., 2018), ZafNoo (Poy-
+atos et al ., 2020) and CzeLan (Poyatos et al ., 2020),
+AQShunyi (Zhang et al., 2017), AQWan (Zhang et al., 2017),
+and 4 very large datasets: CA (4.52B), GLA (2.02B), GBA
+(1.24B),SD (0.38B) (Liu et al ., 2024c). Adhering to the
+established protocol in (Wu et al ., 2021; Qiu et al ., 2024;
+Liu et al ., 2024c), we partition the datasets into training,
+validation, and test sets with a ratio of 6:2:2 for four ETT
+datasets, CA, GLA, GBA, SD, and 7:1:2 for the remaining
+datasets. The statics of dataset is summarized in Table 1.
+Table 1.Dataset Statistics. Var is the number of variables, Length
+is the dataset length, T is the length of look-back window, L is
+the forecasting horizon, Freq is the sampling frequency, Scale
+represents the number of data points.
+Dataset Var Length T L Freq Scale
+Normal Scale Benchmark
+ETTh1 7 14,400 720 96∼720 1hour 0.1M
+ETTh2 7 14,400 720 96∼720 1hour 0.1M
+ETTm1 7 57,600 720 96∼720 15mins 0.4M
+ETTm2 7 57,600 720 96∼720 15mins 0.4M
+Weather 21 52,696 720 96∼720 10mins 1.1M
+Electricity 321 26,304 720 96∼720 1hour 8.1M
+Traffic 862 17,544 720 96∼720 1hour 15.0M
+Solar 137 52,560 720 96∼720 10mins 7.2M
+Wind 7 48,673 720 96∼720 15mins 0.4M
+METR-LA 207 34,272 720 96∼720 5mins 7.1M
+Exchange 8 7,588 720 96∼720 1day 60.7K
+AQshunyi 11 35,064 720 96∼720 1hour 0.4M
+AQWan 11 35,064 720 96∼720 1hour 0.4M
+ZafNoo 11 19,225 720 96∼720 30mins 0.2M
+CzeLan 11 19,934 720 96∼720 30mins 0.2M
+PM2.5 184 11,688 720 96∼720 3hours 2.2M
+Temp 184 11,688 720 96∼720 3hours 2.2M
+Large
+CA 8600 525,888 720 96∼720 5mins 4820G
+GLA 3834 525,888 720 96∼720 5mins 2020G
+GBA 2352 525,888 720 96∼720 5mins 1240G
+SD 716 525,888 720 96∼720 5mins 380G
+Baselines We compare TimeBase with 10 baselines,
+which comprise the SOTA long-term forecasting models:
+TimeMixer (Wang et al., 2024d), iTransformer (Liu et al.,
+2024a), PatchTST (Nie et al., 2023), DLinear (Zeng et al.,
+2023), TimesNet (Wu et al., 2023), FEDformer (Zhou et al.,
+2022), Autoformer (Wu et al., 2021), and Informer (Zhou
+et al., 2021), relatively efficient models: FITS (Xu et al .,
+2024) and SparseTSF (Lin et al., 2024b).
+1https://github.com/zhouhaoyi/ETDataset
+2https://www.bgc-jena.mpg.de/wetter
+3https://archive.ics.uci.edu/ml/datasets
+4https://pems.dot.ca.gov/
+5
+TimeBase: The Power of Minimalism in LTSF
+Table 2.Long-term time series forecasting results in 17 normal scale datasets, comparing TimeBase with other baselines. Results are
+averaged across different forecasting horizons L ∈ {96, 192, 336, 720}. The input length H is set to 720 across all models. Best results
+are marked in red ; second-best results are underlined in blue .
+TimeBaseSparseTSFTimeMixer FITS iTransformerDLinear PatchTSTTimesNetFEDformerAutoformerInformerMethods (ours) (2024b) (2024d) (2024) (2024a) (2023) (2023) (2023) (2022) (2021) (2021)
+Metric MSEMAEMSEMAEMSEMAEMSEMAEMSEMAEMSEMAEMSEMAEMSEMAEMSEMAEMSEMAEMSEMAE
+ETTh1 0.3960.4140.4070.4190.454 0.4740.417 0.4300.454 0.4670.437 0.4480.420 0.4400.505 0.4990.523 0.5240.726 0.6411.445 0.930
+ETTh2 0.347 0.3970.3440.3860.379 0.4260.3340.3820.392 0.4220.479 0.4710.344 0.3910.433 0.4550.429 0.4701.086 0.8025.486 1.892
+ETTm10.3560.3800.362 0.3840.381 0.4140.3590.3820.370 0.4010.361 0.3830.3550.3850.408 0.4250.438 0.4660.564 0.5221.138 0.818
+ETTm20.2500.3140.252 0.3160.283 0.3470.2520.3140.278 0.3380.271 0.3370.251 0.3190.300 0.3540.409 0.4620.431 0.4633.594 1.473
+Weather0.2190.2630.244 0.2860.238 0.2810.244 0.2860.233 0.2730.242 0.2990.2230.2640.254 0.2930.355 0.3910.446 0.4570.567 0.513
+Electricity0.1670.2580.1680.2640.171 0.2740.172 0.2660.1660.2640.169 0.2720.169 0.2660.238 0.3340.235 0.3480.236 0.3430.408 0.464
+Traffic 0.4180.2780.414 0.2800.419 0.3000.426 0.2910.406 0.2900.418 0.2850.3940.2660.641 0.3460.638 0.4000.684 0.4211.028 0.588
+AQShunyi0.6740.5060.760 0.5460.736 0.5360.763 0.5480.722 0.5200.757 0.5720.6900.5030.788 0.5591.130 0.7571.392 0.8781.688 0.966
+AQWan0.7790.4990.826 0.5260.822 0.5210.813 0.5190.843 0.5380.883 0.5600.8100.5130.857 0.5430.932 0.5651.001 0.6541.123 0.744
+CzeLan0.2250.2620.240 0.2920.234 0.2820.250 0.3040.245 0.2960.242 0.2900.2290.2750.258 0.3120.266 0.3140.289 0.3680.347 0.426
+ZafNoo0.4950.4450.531 0.4900.5050.4640.520 0.4800.540 0.5000.540 0.4950.510 0.4690.545 0.5020.601 0.5390.667 0.6350.726 0.696
+Exchange0.3090.3920.316 0.4100.330 0.4260.3020.4000.3010.4010.312 0.4100.308 0.4000.326 0.4250.380 0.4720.447 0.5890.432 0.581
+METR-LA1.253 0.7541.302 0.7641.270 0.7401.296 0.7601.2530.7341.300 0.7591.2100.7061.390 0.8121.550 0.8761.639 0.9741.894 1.146
+PM2.5 0.4280.4370.467 0.4770.465 0.4740.460 0.4690.480 0.4920.4490.4570.458 0.4660.466 0.4750.560 0.5470.621 0.6500.636 0.663
+Solar 0.2160.2540.2160.2640.244 0.2960.229 0.2790.233 0.2850.227 0.2760.226 0.2750.243 0.2950.252 0.2910.306 0.3800.327 0.411
+Temp 0.1870.3380.295 0.4120.302 0.4230.315 0.4420.302 0.4230.292 0.4180.2910.4060.304 0.4270.343 0.4560.404 0.5870.471 0.682
+Wind 0.9400.7091.014 0.7361.044 0.7581.023 0.7451.025 0.7481.018 0.7390.9680.7031.101 0.7991.230 0.8411.237 0.9471.381 1.033
+4.2. Forecsating Performance of TimeBase
+As shown in Table 2, across 17 normal-scale benchmarks,
+TimeBase achieves Top-2 performance on 16 datasets, with
+the only exception being ETTh2, where its accuracy still
+remains highly competitive. These results further demon-
+strate the robustness and effectiveness of TimeBase across a
+wide range of forecasting tasks. Compared to the standard
+linear model DLinear, TimeBase reduces MSE and MAE by
+8.82% and 7.64%, respectively. When compared with the
+currently most lightweight models, FITS and SparseTSF,
+TimeBase achieves an average reduction of 6.15∼6.34% in
+MSE and 4.85∼5.44% in MAE. Furthermore, against some
+of the most powerful models to date, such as TimeMixer,
+iTransformer, and PatchTST, TimeBase achieves the best
+results on 23 out of 34 average forecasting metrics and ranks
+second on 6, when carefully tuned. Despite its extremely
+compact size, TimeBase delivers competitive forecasting ac-
+curacy, thanks to its compact yet effective modeling design.
+4.3. Efficiency Analysis
+Main Efficiency Comparision In addition to its impres-
+sive predictive performance, TimeBase offers another major
+advantage: its exceptionally lightweight design. Here, we
+provide a more comprehensive comparison, examining both
+static and runtime metrics, which include (1) Parameters:
+The total number of trainable parameters, reflecting the
+model’s size. (2) MACs (Multiply-Accumulate Opera-
+tions): A standard measure of computational complexity
+in neural networks, representing the number of multiply-
+accumulate operations required by the model. (3) Max
+Memory: The peak memory usage during training. (4)
+Epoch Time:The time required to train the model for one
+epoch, averaged over three runs. (5) Infer Time: Infer
+Time indicates the average inference time per sample on
+CPU.
+The look-back window for each model are set as 720, and
+the max memory is recorded with a constant batch size
+of 12. The efficiency analysis presented in Table 3 high-
+lights the remarkable advantages of TimeBase over other
+state-of-the-art models in terms of both static and runtime
+metrics. TimeBase achieves a substantial reduction in the
+number of parameters and computational complexity com-
+pared to many parameter-heavy models. Specifically, com-
+pared to lightest model SparseTSF, TimeBase reduces the
+parameter count by up to 61% and the MACs by over 78%,
+while also using significantly less memory (29% reduction)
+and training faster (34% reduction in epoch time). These
+6
+TimeBase: The Power of Minimalism in LTSF
+Table 3.Efficiency comparison of TimeBase and other state-of-the-art models on the Electricity dataset with a forecasting length of 720.
+To ensure fair comparison, the look-back window is set as 720 for all models. MACs here indicate the computational cost for processing a
+single sample, and memory usage is measured with a batch size of 12 for all models.
+Model Parameters MACs Max Mem.(MB) Epoch Time(s) Infer Time (CPU)
+Informer (2021) 22.45M 7.85G 1424.99 143.05 72.67ms
+Autoformer (2021) 22.14M 8.97G 4348.89 225.78 126.75ms
+FEDformer (2022) 22.14M 10.48G 2361.76 558.03 203.31ms
+PatchTST (2023) 8.69M 14.17G 18034.33 827.34 249.02ms
+DLinear (2023) 1.04M 333.04M 158.21 41.08 3.25ms
+FITS (2024) 133.60K 42.73M 496.70 43.13 3.95ms
+iTransformer (2024a) 5.47M 1.79G 828.32 65.62 30.41ms
+TimeMixer (2024d) 5.58M 30.30G 1376.14 537.26 71.59ms
+SparseTSF (2024b) 1.00K 12.71M 125.20 31.30 2.59ms
+TimeBase(ours) 0.39K 2.77M 88.89 20.60 0.98ms
+Reduction 2.56×↓ 4.58×↓ 1.40×↓ 1.51×↓ 2.64×↓
+results further demonstrate that TimeBase not only main-
+tains strong predictive performance but also offers superior
+efficiency, making it well-suited for resource-constrained
+environments.
+Efficiency in Ultra-long Look-back Window Addition-
+ally, we evaluate the efficiency of TimeBase under ultra-
+long look-back windows, comparing it with DLinear. The
+comparison focuses on three key metrics: running time
+per iteration, GPU memory usage, and parameter count, as
+shown in Figure 4. As the look-back window increases
+from 720 to 6480, with a fixed batch size of 12 and predic-
+tion length of 720, TimeBase consistently demonstrates its
+lightweight nature. Even with a ninefold increase in input
+sequence length, TimeBase’s running time only increases
+by 0.05 seconds, GPU memory usage expands by a factor of
+3.8, and the number of parameters grows by only 3.1 times.
+These results highlight the model’s extreme efficiency and
+scalability in handling ultra-long sequences.
+4.4. Performance on Large-Scale Datasets
+To further validate the robustness of TimeBase under ex-
+treme conditions, we conduct experiments on four large-
+scale datasets. As shown in Table 5, TimeBase consis-
+tently outperforms or matches strong baselines across all
+forecasting horizons, underscoring its effectiveness in han-
+dling large-scale forecasting tasks. Notably, TimeBase ranks
+within the top two across all horizons, highlighting its advan-
+tages in both prediction quality and computational efficiency.
+Compared to state-of-the-art models such as iTransformer,
+DLinear, and PatchTST, TimeBase achieves lower forecast-
+ing errors while significantly reducing computational cost,
+as reflected by its much lower Multiply–Accumulate Op-
+erations (MACs). Even on the largest dataset, CA with
+8600 variables, TimeBase requires only 42.11M∼74.30M
+MACs, showcasing its exceptional capability in scenarios
+with limited computational resources or extremely large
+input scales.
+4.5. Plug-and-Play Complexity Reducer for PatchTST
+Settings TimeBase can be seamlessly integrated into
+any patch-based forecasting model to extract basis com-
+ponents prior to patching the input time series. For patch-
+based methods, the general prediction pipeline can be ab-
+stracted as Y = Head(Encode(Patch( X))). With the
+incorporation of TimeBase, the pipeline becomes Y =
+Head(Encode(BasisExtract(Patch(X)))), where the ex-
+traction of basis components significantly reduces the num-
+ber of required patches, thus greatly simplifying model
+complexity. We validate the plug-and-play capability of
+TimeBase by applying it to the widely recognized PatchTST
+model, resulting in the variant PATCH TST ( W/ TIME BASE ).
+To ensure a fair comparison in terms of forecasting accu-
+racy, computational complexity, and parameter count, we
+set the input sequence length to 720 for both PatchTST and
+PATCH TST ( W/ TIME BASE ).
+Quantitative Analysis of TimeBase Integration As
+shown in Table 4, PATCH TST ( W/ T IME BASE ) achieves
+comparable or even slightly improved forecasting accuracy,
+measured by MSE and MAE, while significantly reducing
+both parameter count and computational cost. Specifically,
+across 56 forecasting metrics on 7 datasets, PATCH TST ( W/
+TIME BASE ) outperforms the original PatchTST on 43 met-
+rics, while the remaining 13 show only a marginal average
+degradation of 1.54%, which can be considered negligible.
+In terms of overall performance, PATCH TST ( W/ T IME -
+BASE ) reduces MSE and MAE by 1.27% and 1.13%, re-
+spectively, indicating that the basis extraction does not harm
+predictive power, and may even offer slight improvements.
+On the efficiency front, TimeBase enables dramatic reduc-
+tions: MACs are reduced by 77.74% to 93.03%, and the
+7
+TimeBase: The Power of Minimalism in LTSF
+Figure 4.Comparison of efficiency metrics between TimeBase and other lightweight model with varying look-back windows. (a) Running
+time per iteration (s/iter), (b) GPU memory consumption, and (c) Parameter count as the look-back window increases from 720 to 6480.
+Table 4.Performance of TimeBase as a Plug-and-Play Component for Patch-Based Methods. The input length is set as 720.
+Model PatchTST PATCHTST (W/ TIMEBASE)
+Metric MSE MAE MACs Params MSE MAE MACs Params
+96 0.377 0.408 11.05 M 0.15 M0.364↓3.45% 0.398↓2.45% 0.77M↓93.03% 0.03M↓80.00%
+192 0.413 0.431 12.02 M 0.29 M0.402↓2.66% 0.424↓1.62% 0.84M↓93.01% 0.04M↓86.21%
+336 0.436 0.446 13.47 M 0.50 M0.423↓2.98% 0.437↓2.02% 1.24M↓90.79% 0.06M↓88.00%
+ETTh1
+720 0.455 0.475 17.34 M 1.05 M0.475↑4.40% 0.49↑3.16% 1.58M↓90.89% 0.11M↓89.52%
+96 0.276 0.339 11.05 M 0.15 M0.275↓0.36% 0.339↓0.00% 1.28M↓88.42% 0.03M↓80.00%
+192 0.342 0.385 12.02 M 0.29 M0.334↓2.34% 0.381↓1.04% 1.39M↓88.44% 0.05M↓82.76%
+336 0.364 0.405 13.47 M 0.50 M 0.36↓1.10% 0.407↑0.49% 1.25M↓90.72% 0.06M↓88.00%
+ETTh2
+720 0.395 0.434 17.34 M 1.05 M0.397↑0.51% 0.436↑0.46% 1.19M↓93.14% 0.09M↓91.43%
+96 0.298 0.352 258.69 M 1.51 M0.29↓2.68% 0.345↓1.99% 28.87M↓88.84% 0.52M↓65.56%
+192 0.335 0.373 266.43 M2.61 M0.331↓1.19% 0.368↓1.34% 29.73M↓88.84% 0.65M↓75.10%
+336 0.366 0.394 278.05 M 4.27 M0.364↓0.55% 0.386↓2.03% 31.02M↓88.84% 0.83M↓80.56%
+ETTm1
+720 0.420 0.421 309.01 M8.69 M0.419↓0.24% 0.416↓1.19% 34.46M↓88.85% 1.32M↓84.81%
+96 0.165 0.260 258.69 M 1.51 M0.165↓0.00% 0.256↓1.54% 57.59M↓77.74% 0.65M↓56.95%
+192 0.219 0.298 266.43 M2.61 M0.222↑1.37% 0.293↓1.68% 29.73M↓88.84% 0.65M↓75.10%
+336 0.268 0.333 278.05 M 4.27 M0.273↑1.87% 0.332↓0.30% 61.89M↓77.74% 1.26M↓70.49%
+ETTm2
+720 0.352 0.386 309.01 M8.69 M0.353↑0.28% 0.385↓0.26% 68.77M↓77.75% 2.24M↓74.22%
+96 0.149 0.199 776.08 M 1.51 M0.145↓2.68% 0.195↓2.01% 86.60M↓88.84% 0.52M↓65.56%
+192 0.193 0.243 799.30 M2.61 M0.189↓2.07% 0.238↓2.06% 89.18M↓88.84% 0.65M↓75.10%
+336 0.240 0.281834.14 M 4.27 M0.243↑1.25% 0.284↑1.07% 92.62M↓88.90% 0.83M↓80.56%
+Weather
+720 0.312 0.334 927.04 M8.69 M0.314↑0.64% 0.334↓0.00% 103.38M↓88.85% 1.32M↓84.81%
+96 0.141 0.240 11.86 G 1.51 M 0.128↓9.22% 0.223↓7.08% 1.32G↓88.87% 0.52M↓65.56%
+192 0.156 0.256 12.22 G 2.61 M0.145↓7.05% 0.238↓7.03% 1.36G↓88.87% 0.65M↓75.10%
+336 0.172 0.267 12.75 G 4.27 M 0.160↓6.98% 0.255↓4.49% 1.42G↓88.86% 0.83M↓80.56%
+Electricity
+720 0.207 0.299 14.17 G 8.69 M0.197↓4.83% 0.288↓3.68% 1.58G↓88.85% 1.32M↓84.81%
+96 0.363 0.250 31.86 G 1.51 M 0.360↓0.83% 0.252↑0.80% 4.27G↓86.60% 0.55M↓63.58%
+192 0.382 0.258 32.81 G 2.61 M0.371↓2.88% 0.256↓0.78% 4.39G↓86.62% 0.70M↓73.18%
+336 0.399 0.268 34.24 G 4.27 M 0.396↓0.75% 0.278↑3.73% 4.58G↓86.62% 0.92M↓78.45%
+Traffic
+720 0.432 0.289 38.05 G 8.69 M0.422↓2.31% 0.284↓1.73% 5.09G↓86.62% 1.51M↓82.62%
+number of parameters is decreased by 56.95% to 91.43%.
+For example, on the Traffic dataset, the parameter count
+of PatchTST ranges from 1.51M to 8.69M, whereas the
+TimeBase-enhanced variant achieves the same task with
+substantially fewer parameters and computations. These
+results demonstrate that the low-rank nature of long-term
+time series often leads to substantial computational redun-
+dancy, which can be effectively mitigated by TimeBase via
+basis component extraction. Its plug-and-play design al-
+lows seamless integration with existing patch-based models,
+enabling users to boost efficiency significantly without the
+need for architectural re-design or retraining from scratch.
+4.6. Hyperparameter Analysis
+This section explores the impact of two key hyperparame-
+ters on the performance of TimeBase: the number of basis
+functions R and the orthogonal loss weight λorth. Fig-
+8
+TimeBase: The Power of Minimalism in LTSF
+Figure 5. Effect of orthogonal loss weight λorth across Traffic, Electricity, ETTh1, and ETTh2.
+Table 5.Long-term time series forecasting results in large scale
+datasets. Input lengths of all models are set to 720.
+Methods TimeBase iTransformer DLinear PatchTST
+Metric MAEMACsMAE MACsMAE MACsMAE MACs
+96 0.25942.11M0.309 7.24G0.279 1.78G0.266 7.61G
+1920.29947.06M0.340 7.45G 0.312 3.57G 0.35815.22G
+3360.31754.49M0.337 7.76G0.355 6.24G0.32126.63GCA
+7200.38674.30M0.441 8.61G 0.38613.38G0.43957.07G
+96 0.30218.77M0.361 3.23G0.358 795.39M0.314 3.39G
+1920.33820.98M0.345 3.32G 0.385 1.59G 0.397 6.78G
+3360.39724.29M0.413 3.46G0.447 2.78G0.40711.87GGLA
+7200.45233.13M0.489 3.84G 0.488 5.97G 0.47325.44G
+96 0.18311.52M0.206 1.98G0.189487.94M0.198 2.08G
+1920.19412.87M0.198 2.04G 0.212975.87M0.224 4.16G
+3360.19914.90M0.231 2.13G0.237 1.71G0.208 7.28GGBA
+7200.20620.32M0.229 2.36G 0.237 3.66G 0.22715.61G
+96 0.1633.51M0.194 606.99M0.187 148.54M0.175633.47M
+1920.1733.92M0.199624.73M0.184297.08M0.174 1.27G
+3360.1794.54M0.185651.35M0.208 519.88M0.195 2.22GSD
+7200.1836.19M0.216722.32M0.202 1.11G 0.218 4.75G
+Figure 6.Effect of basis number R.
+ure 5 shows the MSE results as the orthogonal loss weight
+λorth is varied across [0.00, 0.04, 0.08, 0.12, 0.16, 0.20].
+For datasets such as ETTh1, and ETTh2, prediction perfor-
+mance fluctuates with different values of λorth. However,
+for Traffic and Electricity, the performance remains rela-
+tively stable. Overall, an appropriate value of λorth can
+enhance forecasting performance, which are varied across
+different datasets. In Figure 6, the number of basis number
+R is varied from [2, 4, 6, 12, 18, 24, 30], and the correspond-
+ing MSE results for Traffic, Electricity datasets are reported.
+The results show that using too few basis components (e.g.,
+R = 2) leads to a noticeable performance drop. However,
+once R exceeds a modest threshold (typically R ≥ 4), the
+model performance stabilizes. These findings indicate that
+TimeBase can achieve strong forecasting performance with
+a small number of basis components. In practice, we typi-
+cally set R = 6 for most datasets. For datasets with more
+complex temporal patterns, a larger R is recommended to
+enhance the expressive capacity of the basis components.
+5. Conclusion
+Considering the temporal pattern similarity and low-rank
+characteristics, we design TimeBase, the lightest known
+model for long-term forecasting, with only 0.39K param-
+eters, 2.77M MACs computation, 88.89M memory usage,
+and a CPU inference speed of 0.98ms. This demonstrates
+that even the most minimalist models can achieve strong
+predictive performance, providing a design foundation for
+more efficient time series models. Furthermore, TimeBase
+can function as a plug-and-play tool to reduce the complex-
+ity of any patch-based models. This approach (1) enables
+long-term time series forecasting models to be deployed
+on resource-constrained edge devices, and (2) offers new
+insights for lightweight model designs, encouraging time
+series researchers to fully leverage sequential data and inspir-
+ing the development of backbone networks for pre-trained
+large LTSF models.
+Acknowledgement
+This work was supported by the National Natural Science
+Foundation of China (No.12227901), Natural Science Foun-
+dation of Jiangsu Province (BK.20240460, BK.20240461),
+the grant from State Key Laboratory of Resources and Envi-
+ronmental Information System. The AI-driven experiments,
+simulations and model training are performed on the robotic
+AI-Scientist platform of Chinese Academy of Science.
+9
+TimeBase: The Power of Minimalism in LTSF
+Impact Statement
+This paper aims to advance the field of machine learning.
+The research may have various social impacts, but we be-
+lieve it is not necessary to emphasize them here.
+References
+Yihao Ang, Yifan Bao, Qiang Huang, Anthony K. H. Tung,
+and Zhiyong Huang. 2024. TSGAssist: An Interactive
+Assistant Harnessing LLMs and RAG for Time Series
+Generation Recommendations and Benchmarking. Proc.
+VLDB Endow. 17, 12 (Nov. 2024), 4309–4312. https:
+//doi.org/10.14778/3685800.3685862
+Yihao Ang, Qiang Huang, Yifan Bao, Anthony K. H. Tung,
+and Zhiyong Huang. 2023. TSGBench: Time Series Gen-
+eration Benchmark. Proc. VLDB Endow.17, 3 (Novem-
+ber 2023), 305–318. https://www.vldb.org/
+pvldb/vol17/p305-huang.pdf
+David J Benson. 1998. Representations and cohomology:
+Volume 1, basic representation theory of finite groups and
+associative algebras. V ol. 1. Cambridge university press.
+Christopher Chatfield. 2013. The analysis of time series:
+theory and practice. Springer.
+Lu Chen, Yunjun Gao, Ziquan Fang, Xiaoye Miao, Chris-
+tian S Jensen, and Chenjuan Guo. 2019. Real-time dis-
+tributed co-movement pattern detection on streaming tra-
+jectories. Proceedings of the VLDB Endowment 12, 10
+(2019), 1208–1220.
+Lu Chen, Qilu Zhong, Xiaokui Xiao, Yunjun Gao, Pengfei
+Jin, and Christian S Jensen. 2018. Price-and-time-aware
+dynamic ridesharing. In 2018 IEEE 34th international
+conference on data engineering (ICDE) . IEEE, 1061–
+1072.
+Yuhang Chen, Chaoyun Zhang, Minghua Ma, Yudong Liu,
+Ruomeng Ding, Bowen Li, Shilin He, Saravan Rajmohan,
+Qingwei Lin, and Dongmei Zhang. 2023. ImDiffusion:
+Imputed Diffusion Models for Multivariate Time Series
+Anomaly Detection. Proc. VLDB Endow. 17, 3 (Nov.
+2023), 359–372. https://doi.org/10.14778/
+3632093.3632101
+Yunyao Cheng, Peng Chen, Chenjuan Guo, Kai Zhao,
+Qingsong Wen, Bin Yang, and Christian S. Jensen.
+2024. Weakly Guided Adaptation for Robust Time Se-
+ries Forecasting. Proc. VLDB Endow. 17, 4 (March
+2024), 766–779. https://doi.org/10.14778/
+3636218.3636231
+George B Dantzig and Philip Wolfe. 1960. Decomposition
+principle for linear programs. Operations research 8, 1
+(1960), 101–111.
+Abhimanyu Das, Weihao Kong, Andrew Leach, Shaan K
+Mathur, Rajat Sen, and Rose Yu. 2024. Long-term Fore-
+casting with TiDE: Time-series Dense Encoder. Transac-
+tions on Machine Learning Research (2024).
+Jacob Devlin. 2018. Bert: Pre-training of deep bidirectional
+transformers for language understanding. arXiv preprint
+arXiv:1810.04805 (2018).
+Xin Ding, Lu Chen, Yunjun Gao, Christian S Jensen, and
+Hujun Bao. 2018. UlTraMan: A unified platform for big
+trajectory data management and analytics. Proceedings
+of the VLDB Endowment 11, 7 (2018), 787–799.
+Alexey Dosovitskiy. 2020. An image is worth 16x16
+words: Transformers for image recognition at scale.arXiv
+preprint arXiv:2010.11929 (2020).
+Vijay Ekambaram, Arindam Jati, Nam Nguyen, Phan-
+wadee Sinthong, and Jayant Kalagnanam. 2023. Tsmixer:
+Lightweight mlp-mixer model for multivariate time series
+forecasting. In Proceedings of the 29th ACM SIGKDD
+Conference on Knowledge Discovery and Data Mining.
+459–469.
+Gene H Golub and Charles F Van Loan. 2013. Matrix
+computations. JHU press.
+Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun.
+2016. Deep residual learning for image recognition. In
+Proceedings of the IEEE conference on computer vision
+and pattern recognition. 770–778.
+Sepp Hochreiter and J ¨urgen Schmidhuber. 1997. Long
+short-term memory. Neural computation 9, 8 (1997),
+1735–1780.
+Roger A Horn and Charles R Johnson. 2012. Matrix analy-
+sis. Cambridge university press.
+Qihe Huang, Lei Shen, Ruixin Zhang, Jiahuan Cheng,
+Shouhong Ding, Zhengyang Zhou, and Yang Wang.
+2024a. HDMixer: Hierarchical Dependency with Ex-
+tendable Patch for Multivariate Time Series Forecasting.
+In Proceedings of the AAAI Conference on Artificial In-
+telligence, V ol. 38. 12608–12616.
+Qihe Huang, Lei Shen, Ruixin Zhang, Shouhong Ding,
+Binwu Wang, Zhengyang Zhou, and Yang Wang. 2024b.
+Crossgnn: Confronting noisy multivariate time series via
+cross interaction refinement. Advances in Neural Infor-
+mation Processing Systems 36 (2024).
+Qihe Huang, Zhengyang Zhou, Kuo Yang, Gengyu Lin,
+Zhongchao Yi, and Yang Wang. 2024c. Leret: Language-
+empowered retentive network for time series forecasting.
+In Proceedings of the Thirty-Third International Joint
+Conference on Artificial Intelligence, IJCAI-24.
+10
+TimeBase: The Power of Minimalism in LTSF
+Ming Jin, Shiyu Wang, Lintao Ma, Zhixuan Chu, James Y
+Zhang, Xiaoming Shi, Pin-Yu Chen, Yuxuan Liang, Yuan-
+Fang Li, Shirui Pan, et al. 2023. Time-llm: Time series
+forecasting by reprogramming large language models.
+arXiv preprint arXiv:2310.01728 (2023).
+Richard H Jones and William M Brelsford. 1967. Time
+series with periodic structure. Biometrika 54, 3-4 (1967),
+403–408.
+Mourad Khayati, Quentin Nater, and Jacques Pasquier.
+2024. ImputeVIS: An Interactive Evaluator to Bench-
+mark Imputation Techniques for Time Series Data. Proc.
+VLDB Endow. 17, 12 (Nov. 2024), 4329–4332. https:
+//doi.org/10.14778/3685800.3685867
+Diederik P Kingma. 2014. Adam: A method for stochastic
+optimization. arXiv preprint arXiv:1412.6980 (2014).
+Guokun Lai, Wei-Cheng Chang, Yiming Yang, and Hanxiao
+Liu. 2018. Modeling long-and short-term temporal pat-
+terns with deep neural networks. InThe 41st international
+ACM SIGIR conference on research & development in
+information retrieval. 95–104.
+Yan Li, Xinjiang Lu, Yaqing Wang, and Dejing Dou. 2022.
+Generative time series forecasting with diffusion, denoise,
+and disentanglement. Advances in Neural Information
+Processing Systems 35 (2022), 23009–23022.
+Yaguang Li, Rose Yu, Cyrus Shahabi, and Yan Liu.
+2017. Diffusion convolutional recurrent neural net-
+work: Data-driven traffic forecasting. arXiv preprint
+arXiv:1707.01926 (2017).
+Zhe Li, Zhongwen Rao, Lujia Pan, and Zenglin Xu. 2023.
+Mts-mixers: Multivariate time series forecasting via fac-
+torized temporal and channel mixing. arXiv preprint
+arXiv:2302.04501 (2023).
+Shengsheng Lin, Weiwei Lin, Xinyi Hu, Wentai Wu,
+Ruichao Mo, and Haocheng Zhong. 2024a. Cyclenet:
+enhancing time series forecasting through modeling peri-
+odic patterns. Advances in Neural Information Processing
+Systems 37 (2024), 106315–106345.
+Shengsheng Lin, Weiwei Lin, Wentai Wu, Haojun Chen,
+and Junjie Yang. 2024b. SparseTSF: Modeling Long-term
+Time Series Forecasting with* 1k* Parameters. In Forty-
+first International Conference on Machine Learning.
+Shengsheng Lin, Weiwei Lin, Wentai Wu, Songbo Wang,
+and Yongxiang Wang. 2023a. PETformer: Long-term
+Time Series Forecasting via Placeholder-enhanced Trans-
+former. arXiv (2023). arXiv:2308.04791 [cs.LG]
+Shengsheng Lin, Weiwei Lin, Wentai Wu, Feiyu Zhao,
+Ruichao Mo, and Haotong Zhang. 2023b. Segrnn: Seg-
+ment recurrent neural network for long-term time series
+forecasting. arXiv preprint arXiv:2308.11200 (2023).
+Chenxi Liu, Hao Miao, Qianxiong Xu, Shaowen Zhou,
+Cheng Long, Yan Zhao, Ziyue Li, and Rui Zhao. 2025a.
+Efficient Multivariate Time Series Forecasting via Cal-
+ibrated Language Models with Privileged Knowledge
+Distillation. In 41th IEEE International Conference on
+Data Engineering.
+Chenxi Liu, Qianxiong Xu, Hao Miao, Sun Yang,
+Lingzheng Zhang, Cheng Long, Ziyue Li, and Rui Zhao.
+2025b. TimeCMA: Towards LLM-Empowered Multivari-
+ate Time Series Forecasting via Cross-Modality Align-
+ment. In Thirty-Nineth AAAI Conference on Artificial
+Intelligence.
+Chenxi Liu, Sun Yang, Qianxiong Xu, Zhishuai Li, Cheng
+Long, Ziyue Li, and Rui Zhao. 2024d. Spatial-Temporal
+Large Language Model for Traffic Prediction. In 25th
+IEEE International Conference on Mobile Data Manage-
+ment. 31–40.
+Guangcan Liu, Zhouchen Lin, Shuicheng Yan, Ju Sun, Yong
+Yu, and Yi Ma. 2012. Robust recovery of subspace struc-
+tures by low-rank representation. IEEE transactions on
+pattern analysis and machine intelligence 35, 1 (2012),
+171–184.
+Minhao Liu, Ailing Zeng, Muxi Chen, Zhijian Xu, Qiuxia
+Lai, Lingna Ma, and Qiang Xu. 2022. Scinet: Time series
+modeling and forecasting with sample convolution and
+interaction. Advances in Neural Information Processing
+Systems 35 (2022), 5816–5828.
+Shizhan Liu, Hang Yu, Cong Liao, Jianguo Li, Weiyao Lin,
+Alex X Liu, and Schahram Dustdar. 2021b. Pyraformer:
+Low-complexity pyramidal attention for long-range time
+series modeling and forecasting. In International confer-
+ence on learning representations.
+Xu Liu, Yutong Xia, Yuxuan Liang, Junfeng Hu, Yiwei
+Wang, Lei Bai, Chao Huang, Zhenguang Liu, Bryan Hooi,
+and Roger Zimmermann. 2024c. Largest: A benchmark
+dataset for large-scale traffic forecasting. Advances in
+Neural Information Processing Systems 36 (2024).
+Yiheng Liu, Tianle Han, Siyuan Ma, Jiayue Zhang,
+Yuanyuan Yang, Jiaming Tian, Hao He, Antong Li, Meng-
+shen He, Zhengliang Liu, et al . 2023. Summary of
+chatgpt-related research and perspective towards the fu-
+ture of large language models. Meta-Radiology (2023),
+100017.
+11
+TimeBase: The Power of Minimalism in LTSF
+Yong Liu, Tengge Hu, Haoran Zhang, Haixu Wu, Shiyu
+Wang, Lintao Ma, and Mingsheng Long. 2024a. iTrans-
+former: Inverted Transformers Are Effective for Time
+Series Forecasting. In The Twelfth International Confer-
+ence on Learning Representations.
+Yong Liu, Chenyu Li, Jianmin Wang, and Mingsheng Long.
+2024b. Koopa: Learning non-stationary time series dy-
+namics with koopman predictors. Advances in Neural
+Information Processing Systems 36 (2024).
+Ze Liu, Yutong Lin, Yue Cao, Han Hu, Yixuan Wei, Zheng
+Zhang, Stephen Lin, and Baining Guo. 2021a. Swin
+transformer: Hierarchical vision transformer using shifted
+windows. In Proceedings of the IEEE/CVF international
+conference on computer vision. 10012–10022.
+Donghao Luo and Xue Wang. 2024. ModernTCN: A mod-
+ern pure convolution structure for general time series anal-
+ysis. In The Twelfth International Conference on Learning
+Representations.
+Hao Miao, Ziqiao Liu, Yan Zhao, Chenjuan Guo, Bin Yang,
+Kai Zheng, and Christian S Jensen. 2024. Less is more:
+Efficient time series dataset condensation via two-fold
+modal matching. PVLDB 18, 2 (2024), 226–238.
+Hao Miao, Ronghui Xu, Yan Zhao, Senzhang Wang, Jianxin
+Wang, Philip S Yu, and Christian S Jensen. 2025. A
+Parameter-Efficient Federated Framework for Streaming
+Time Series Anomaly Detection via Lightweight Adapta-
+tion. TMC (2025).
+Yuqi Nie, Nam H Nguyen, Phanwadee Sinthong, and
+Jayant Kalagnanam. 2023. A Time Series is Worth 64
+Words: Long-term Forecasting with Transformers. InThe
+Eleventh International Conference on Learning Repre-
+sentations.
+Adam Paszke, Sam Gross, Francisco Massa, Adam Lerer,
+James Bradbury, Gregory Chanan, Trevor Killeen, Zem-
+ing Lin, Natalia Gimelshein, Luca Antiga, et al . 2019.
+Pytorch: An imperative style, high-performance deep
+learning library. Advances in neural information process-
+ing systems 32 (2019).
+Rafael Poyatos, V´ıctor Granda, V´ıctor Flo, Mark A Adams,
+Bal´azs Adorj ´an, David Aguad ´e, Marcos PM Aidar,
+Scott Allen, M Susana Alvarado-Barrientos, Kristina J
+Anderson-Teixeira, et al . 2020. Global transpiration
+data from sap flow measurements: the SAPFLUXNET
+database. Earth System Science Data Discussions 2020
+(2020), 1–57.
+Xiangfei Qiu, Jilin Hu, Lekui Zhou, Xingjian Wu, Junyang
+Du, Buang Zhang, Chenjuan Guo, Aoying Zhou, Chris-
+tian S. Jensen, Zhenli Sheng, and Bin Yang. 2024. TFB:
+Towards Comprehensive and Fair Benchmarking of Time
+Series Forecasting Methods. Proc. VLDB Endow. 17, 9
+(Aug. 2024), 2363–2377. https://doi.org/10.
+14778/3665844.3665863
+Alec Radford, Jeffrey Wu, Rewon Child, David Luan, Dario
+Amodei, Ilya Sutskever, et al. 2019. Language models
+are unsupervised multitask learners. OpenAI blog 1, 8
+(2019), 9.
+Mingtian Tan, Mike A Merrill, Vinayak Gupta, Tim Althoff,
+and Thomas Hartvigsen. 2024. Are Language Models
+Actually Useful for Time Series Forecasting? arXiv
+preprint arXiv:2406.16964 (2024).
+Binwu Wang, Pengkun Wang, Yudong Zhang, Xu Wang,
+Zhengyang Zhou, Lei Bai, and Yang Wang. 2024c. To-
+wards Dynamic Spatial-Temporal Graph Learning: A
+Decoupled Perspective. In Proceedings of the AAAI Con-
+ference on Artificial Intelligence, V ol. 38. 9089–9097.
+Binwu Wang, Pengkun Wang, Yudong Zhang, Xu Wang,
+Zhengyang Zhou, and Yang Wang. 2024b. Condition-
+guided urban traffic co-prediction with multiple sparse
+surveillance data. IEEE Transactions on Vehicular Tech-
+nology (2024).
+Binwu Wang, Yudong Zhang, Jiahao Shi, Pengkun Wang,
+Xu Wang, Lei Bai, and Yang Wang. 2023a. Knowledge
+Expansion and Consolidation for Continual Traffic Pre-
+diction With Expanding Graphs. IEEE Transactions on
+Intelligent Transportation Systems (2023).
+Binwu Wang, Yudong Zhang, Xu Wang, Pengkun Wang,
+Zhengyang Zhou, Lei Bai, and Yang Wang. 2023b. Pat-
+tern Expansion and Consolidation on Evolving Graphs
+for Continual Traffic Prediction. In Proceedings of the
+29th ACM SIGKDD Conference on Knowledge Discovery
+and Data Mining. 2223–2232.
+Shiyu Wang, Jiawei Li, Xiaoming Shi, Zhou Ye, Baichuan
+Mo, Wenze Lin, Shengtong Ju, Zhixuan Chu, and Ming
+Jin. 2024a. TimeMixer++: A General Time Series Pattern
+Machine for Universal Predictive Analysis.arXiv preprint
+arXiv:2410.16032 (2024).
+Shiyu Wang, Haixu Wu, Xiaoming Shi, Tengge Hu, Huakun
+Luo, Lintao Ma, James Y Zhang, and JUN ZHOU. 2024d.
+TimeMixer: Decomposable Multiscale Mixing for Time
+Series Forecasting. In The Twelfth International Confer-
+ence on Learning Representations.
+Haixu Wu, Tengge Hu, Yong Liu, Hang Zhou, Jianmin
+Wang, and Mingsheng Long. 2023. TimesNet: Tem-
+poral 2D-Variation Modeling for General Time Series
+Analysis. In International Conference on Learning Rep-
+resentations.
+12
+TimeBase: The Power of Minimalism in LTSF
+Haixu Wu, Jiehui Xu, Jianmin Wang, and Mingsheng Long.
+2021. Autoformer: Decomposition transformers with
+auto-correlation for long-term series forecasting. Ad-
+vances in Neural Information Processing Systems 34
+(2021), 22419–22430.
+Zhijian Xu, Ailing Zeng, and Qiang Xu. 2024. FITS: Mod-
+eling Time Series with 10k Parameters. In The Twelfth
+International Conference on Learning Representations.
+Zhongchao Yi, Zhengyang Zhou, Qihe Huang, Yanjiang
+Chen, Liheng Yu, Xu Wang, and Yang Wang. 2024.
+Get Rid of Isolation: A Continuous Multi-task Spatio-
+Temporal Learning Framework. In Thirty-eighth Confer-
+ence on Neural Information Processing Systems.
+Ailing Zeng, Muxi Chen, Lei Zhang, and Qiang Xu. 2023.
+Are transformers effective for time series forecasting?. In
+Proceedings of the AAAI conference on artificial intelli-
+gence, V ol. 37. 11121–11128.
+Shuyi Zhang, Bin Guo, Anlan Dong, Jing He, Ziping Xu,
+and Song Xi Chen. 2017. Cautionary tales on air-quality
+improvement in Beijing. Proceedings of the Royal Society
+A: Mathematical, Physical and Engineering Sciences473,
+2205 (2017), 20170457.
+Yunhao Zhang and Junchi Yan. 2023. Crossformer: Trans-
+former Utilizing Cross-Dimension Dependency for Mul-
+tivariate Time Series Forecasting. In International Con-
+ference on Learning Representations.
+Kai Zhao, Chenjuan Guo, Yunyao Cheng, Peng Han, Miao
+Zhang, and Bin Yang. 2024. Multiple Time Series Fore-
+casting with Dynamic Graph Modeling. Proc. VLDB
+Endow. 17, 4 (March 2024), 753–765. https://doi.
+org/10.14778/3636218.3636230
+Bolong Zheng, Yongyong Gao, Jingyi Wan, Lingsen Yan,
+Long Hu, Bo Liu, Yunjun Gao, Xiaofang Zhou, and Chris-
+tian S. Jensen. 2023. DecLog: Decentralized Logging in
+Non-V olatile Memory for Time Series Database Systems.
+Proc. VLDB Endow. 17, 1 (Sept. 2023), 1–14. https:
+//doi.org/10.14778/3617838.3617839
+Haoyi Zhou, Shanghang Zhang, Jieqi Peng, Shuai Zhang,
+Jianxin Li, Hui Xiong, and Wancai Zhang. 2021. In-
+former: Beyond efficient transformer for long sequence
+time-series forecasting. In Proceedings of the AAAI con-
+ference on artificial intelligence, V ol. 35. 11106–11115.
+Tian Zhou, Ziqing Ma, Qingsong Wen, Xue Wang, Liang
+Sun, and Rong Jin. 2022. FEDformer: Frequency en-
+hanced decomposed transformer for long-term series fore-
+casting. In Proc. 39th International Conference on Ma-
+chine Learning (Baltimore, Maryland).
+Tian Zhou, Peisong Niu, Xue Wang, Liang Sun, and Rong
+Jin. 2023c. One Fits All: Power General Time Series
+Analysis by Pretrained LM. NeurIPS (2023).
+Zhengyang Zhou, Qihe Huang, Gengyu Lin, Kuo Yang,
+LEI BAI, and Yang Wang. 2023a. GReTo: Remedying
+dynamic graph topology-task discordance via target ho-
+mophily. In The Eleventh International Conference on
+Learning Representations. https://openreview.
+net/forum?id=8duT3mi_5n
+Zhengyang Zhou, Qihe Huang, Kuo Yang, Kun Wang, Xu
+Wang, Yudong Zhang, Yuxuan Liang, and Yang Wang.
+2023b. Maintaining the status quo: Capturing invariant
+relations for ood spatiotemporal learning. In Proceed-
+ings of the 29th ACM SIGKDD conference on knowledge
+discovery and data mining. 3603–3614.
+Rundong Zuo, Guozhong Li, Rui Cao, Byron Choi, Jian-
+liang Xu, and Sourav S Bhowmick. 2024. DARKER:
+Efficient Transformer with Data-Driven Attention Mech-
+anism for Time Series. Proc. VLDB Endow. 17, 11
+(Aug. 2024), 3229–3242. https://doi.org/10.
+14778/3681954.3681996
+13
+TimeBase: The Power of Minimalism in LTSF
+A. Lightweight Forecasting Survey
+As for lightweight forecasting , many Linear-based models have emerged, aiming to achieve lightweight forecasting solutions
+(Wang et al., 2024a). The main differences of them from TimeBase are summarized in Table 6. DLinear (Zeng et al .,
+2023) introduces a linear model based on trend and seasonal decomposition, whose competitive forecasting performance
+empirically demonstrated the feasibility of using Linear for LTSF. Following this, TiDE (Das et al., 2024) provides theoretical
+proof that the simplest linear analogue could achieve near-optimal error rates for linear dynamical systems. Later, numerous
+Mixer-based works emerge, such as MTS-Mixer (Li et al., 2023), TSMixer (Ekambaram et al., 2023) and HDMixer (Huang
+et al., 2024a), which stack standard MLP layers to efficiently capture correlations across different dimensions of multivariate
+time series. Furthermore, Koopa (Liu et al., 2024b) addresses the challenge of dynamic and unstable time series systems
+by disentangling time-variant and time-invariant components using Fourier filters and designing a Koopman Predictor
+to advance the respective dynamics. TimeMixer (Wang et al ., 2024d) tackles the issue of different granularity levels in
+micro and macro series by proposing mixing blocks, fully leveraging disentangled multi-scale series in both past extraction
+and future prediction phases. These works represent efficient time series forecasting models based on Linear structures
+(1.03 M ∼ 31.07 M). More recently, FITS (Xu et al ., 2024) further reduces model complexity to 10K parameters by
+employing low-pass filtering to extract a compact set of frequency-domain features via linear layers, while SparseTSF (Lin
+et al., 2024b) leverages periodic structures in the data to achieve an even more compact design with only 1.0K parameters.
+However, it still remains challenging when faced with stricter deployment constraints on edge devices and higher efficiency
+demands (Chatfield, 2013). To address this, we propose TimeBase to significantly reduce data complexity by extracting
+temporal basis components using the low-rank characteristics in long-term time series. Our approach could require only
+0.39K parameters to achieve competitive predictive performance.
+Table 6.Differences between TimeBase and other lightweight linear-based models. Model size refers to the parameter count, and
+performance is evaluated using the MSE metric, both assessed in the 720-horizon electricity forecasting task.
+Linear-based ModelTimeBase(Ours)SparseTSF FITS TimeMixerKoopa DLinearMTS-MixerTSMixerHDMixer TiDE
+Model Size Extremely LightExtremely LightExtremely LightLight Normal Light Light Light Light Normal(0.39 K) (1.0 K) (10 K) (5.57M) (30.04 M)(1.03M) (2.02M) (1.05M) (4.81M) (31.07M)
+Performance Perfect Perfect Perfect Perfect Perfect Perfect Good Good Good Good(0.208) (0.208) (0.209) (0.209) (0.215) (0.209) (0.213) (0.236) (0.243) (0.241)
+Forecasting TypeSegment-levelSegment-levelFrequency-levelPoint-levelPoint-levelPoint-levelPoint-levelPoint-levelPoint-levelPoint-level
+Plug-and-play ✓ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗ ✗
+B. Effectiveness Analysis of TimeBase
+Low Rank Characteristics Assume we have a historical time series matrixXhis ∈ RN×P , whereN represents the number
+of temporal segments and P denotes the length of each segment. According to the definition of singular value decomposition
+(SVD), any matrix X ∈ RN×P can be decomposed as:
+Xhis = UΣV T (9)
+where U is an N × N orthogonal matrix, Σ is an N × P diagonal matrix containing the singular values, and V is an P × P
+orthogonal matrix. We can establish a threshold to compute the approximate rank:
+Rank(Xhis) ≈ #{σi ∈ Σ : σi > ϵ} (10)
+where σi is the singular values of Xhis for a small threshold ϵ >0, and #{·} is the number. Figure 1 (b) illustrates the
+singular value distribution from real-world long-term time series data. The rapid decay of the singular values indicates
+that a large portion of the matrix’s information is captured by only a few dominant components, thereby confirming its
+low-rank nature. Thus, Due to the extreme similarity in temporal patterns across different segments, long-term time series
+Xhis ∈ RN×P often exhibits approximate low-rank characteristics:
+Rank(Xhis) ≪ min(N, P) (11)
+Generalization of TimeBase Specifically, in the context of TimeBase, the right singular vectors in V T of Eq(9) can
+be interpreted as candidate basis components E ∈ RR×P , where R ≪ min(N, P) specifies the number of significant
+14
+TimeBase: The Power of Minimalism in LTSF
+components to be retained. Next, to reconstruct the time series data Xhis using these basis vectors, it can be achieved by a
+linear layer in a deep learning framework, which applies the following transformation: XT
+his ≈ ET WE + B. Based on this,
+we can get ET ≈ (XT
+his − B) × W†
+E, and the prediction is XT
+pred = ET Wpred + Bpred. The prediction error is defined as:
+r = XT
+pred − ET Wpred − Bpred (12)
+By ignoring the bias term Bpred, the norm of the error is:
+∥r∥2 = ∥Xpred − WpredE∥2 (13)
+To derive the optimal coefficient matrixWpred, we need to solve the following optimization problem:
+min
+Wpred
+∥Xpred − WpredE∥2
+2
+= min
+Wpred
+Tr
+ 
+(Xpred − WpredE)(Xpred − WpredE)T 
+= min
+Wpred
+Tr(XpredXT
+pred) − 2 Tr(WpredEXT
+pred) + Tr(WpredEET WT
+pred)
+(14)
+Next, we take the derivative:
+∇Wpred ∥Xpred − WpredE∥2
+2
+=∇Wpred Tr(XpredXT
+pred) − 2 Tr(WpredEXT
+pred) + Tr(WpredEET WT
+pred)
+= − 2XpredET + 2WpredEET
+(15)
+Setting the derivative equal to zero, we get:
+Wpred = XpredET (EET )−1 (16)
+Substituting the optimal coefficient Wpred into the error expression, we obtain the error:
+r = Xpred − XpredET (EET )−1E
+= Xpred(I − ET (EET )−1E)
+(17)
+Here, P = I − ET (EET )−1E is a projection matrix. The norm property of the projection matrix can be bounded:
+P = ∥I − ET (EET )−1E∥2 = 1 − σmin, (18)
+where σmin represents the smallest singular value of EET . Since singular values are equivalent to eigenvalues in this
+context:
+σmin = λmin(EET ) (19)
+Next, based on the fact that the spectral norm of the projection matrix is bounded above by 1
+λmin(EET ) (Golub and Van Loan,
+2013), and utilizing the inequality property of matrix norms, ∥AB∥2 ≤ ∥A∥2∥B∥2 (Horn and Johnson, 2012), we obtain:
+∥r∥2 ≤ 1
+λmin(EET )∥Xpred∥2 (20)
+where λmin(EET ) denotes the smallest eigenvalue of the Gram matrix EET . This result highlights that the generalization
+capability of TimeBase to arbitrary time series relies on learning a well-represented basis matrix E. If E exhibits a favorable
+eigenvalue distribution (i.e., λmin(EET ) is large), the upper bound on prediction error is lower, highlighting the importance
+of a learned high-quality basis components.
+C. Experiment Details
+C.1. Experiment Setups
+We briefly describe the selected 10 state-of-the-art baselines as follows: 1) iTransformer (Liu et al., 2024a) simply inverts
+the duties of the attention mechanism and the feed-forward network to encode each individual series into variate tokens and
+15
+TimeBase: The Power of Minimalism in LTSF
+for forecasting. 2) PatchTST (Nie et al., 2023) is a strong versatile transformer baseline using channel-independence and
+patching. 3) TimesNet (Wu et al., 2023) is a task-general foundational model for time series, reshaping 1-dim temporal
+data to 2-dim space and using 2-dim backbone to deal with the data. 4) FEDformer (Zhou et al ., 2022) introduces a
+frequency-enhanced decomposer to model seasonal-trend time series in an efficient manner. 5) Autoformer (Wu et al.,
+2021) employs an auto-correlation mechanism and series decomposition block to improve long-sequence forecasting. 6)
+Informer (Zhou et al., 2021) utilizes a sparse self-attention mechanism and a distilling operation to handle long time series
+more efficiently. 7) DLinear (Zeng et al., 2023) is a simple linear-based model combined with a decomposition module. 8)
+FITS (Xu et al., 2024) introduces an innovative method for time series forecasting using a complex-valued neural network,
+effectively capturing both the magnitude and phase of the data. This dual representation enables a more thorough and
+efficient analysis of time series signals. 9) SparseTSF (Lin et al., 2024b) simplifies the time series forecasting process by
+down sampling the original sequences at fixed intervals. 10) TimeMixer (Wang et al., 2024d) tackles the issue of different
+granularity levels in micro and macro series by proposing mixing blocks.
+Implementation Details We build TimeBase using PyTorch 1.13.0 (Paszke et al., 2019). The model is trained with the
+Adam optimizer (Kingma, 2014) with L2 loss over 30 epochs. After the first three epochs, a learning rate decay of 0.8 is
+applied, and early stopping is employed with a patience threshold of five epochs. In TimeBase, Channel Independence (CI)
+(Nie et al., 2023) is involved to simplify the multivariate forecasting process to univariate time series forecasting. Due to its
+highly simplistic design, TimeBase requires minimal hyperparameter tuning. The segment length P is set to the natural
+period of the dataset (e.g., P = 24 for ETTh1), or respectively shorter when dealing with datasets that exhibit extremely long
+periods (e.g., P = 4 for Weather). We perform a grid search for TimeBase to find the optimal hyperparameters, specifically
+for the regularization parameter λorth = [0.00, 0.04, 0.08, 0.12, 0.16, 0.20] to accommodate variances between datasets, as
+well as the learning rate between 0.01 and 0.5. The loss function is MSE. To enhance the reliability of our results, we re-run
+baselines in an uniform and fair setting. For SparseTSF, PatchTST, DLinear, FITS, TimeMixer, Fedformer, and TimesNet,
+we utilized their official code repositories. For Autoformer and Informer, we leverage the code provided in the official
+DLinear repository to run these models. To ensure a fair comparison with standard LTSF baselines such as (Xu et al ., 2024;
+Lin et al., 2024b), which utilize a uniform input length of 720, we also adopt an input length of 720 for all models. It is
+important to note that we have corrected the bug involvingtest loader where drop last=True during testing on the
+test set, ensuring that drop last=False is used instead, which ensures a fair comparison in LTSF(Qiu et al., 2024).
+C.2. Additional Results
+Figure 7. Visualization of the synthetic data generated using the equation Y = | cos(X)| sin(100X). The dataset comprises 5000
+samples, which are split into training (60%), validation (20%), and testing (20%) sets.
+Effectiveness on Synthetic Data The synthetic dataset derived from the function Y = |cos(X)|sin(100X) is shown in
+Figure 7, and it provides a controlled and challenging benchmark to evaluate the forecasting performance of TimeBase.
+The data was sampled with high frequency to capture intricate oscillations, divided into training, validation, and testing
+sets in a 6:2:2 ratio. The basis number is set as 6 for TimeBase to achieve efficient basis extraction. TimeBase consistently
+demonstrated superior accuracy and efficiency across varying prediction lengths. For a forecasting length of 100, it achieved
+an MSE of 0.007 and an MAE of 0.070, utilizing only 0.19K parameters and 0.077M MACs, substantially less than its
+competitors. At a forecasting length of 200, TimeBase maintained robust accuracy (MSE = 0.010, MAE = 0.082) while still
+requiring minimal resources (0.23K parameters, 0.093M MACs). For a length of 300, it continued to excel in efficiency
+and delivered competitive accuracy (MSE = 0.013, MAE = 0.094), outperforming DLinear and approaching PatchTST’s
+16
+TimeBase: The Power of Minimalism in LTSF
+Table 7.Performance of TimeBase on synthetic data for a forecasting length of 100, 200, 300.
+L Model MSE MAE MACs Params
+100
+TimeBase 0.007 0.070 0.077M 0.19K
+DLinear 0.015 0.081 0.1M 100K
+PatchTST 0.011 0.085 1.28M 219K
+200
+TimeBase 0.010 0.082 0.093M 0.23K
+DLinear 0.021 0.124 0.2M 200K
+PatchTST 0.017 0.083 1.48M 420K
+300
+TimeBase 0.013 0.094 0.099M 0.26K
+DLinear 0.039 0.180 0.3M 300K
+PatchTST 0.023 0.136 1.69M 622K
+accuracy but at a fraction of the computational cost.
+C.3. Ablation Study
+Figure 8.MSE comparison with and without orthogonal constraint across different prediction lengths for Traffic, Electricity, ETTh1, and
+ETTh2 datasets.
+Figure 8 illustrates the MSE results for various prediction lengths, both with and without the orthogonal constraint. The
+inclusion of the orthogonal constraint consistently leads to improvements across all datasets, with gains up to 0.036 in MSE.
+This indicates that the orthogonal constraint helps the model learn more representative basis components, enhancing both the
+model’s representational capacity and predictive performance. The positive impact across multiple datasets and forecasting
+horizons demonstrates the value of incorporating the orthogonal constraint into the training process.
+C.4. Segment Length Analysis
+Figure 9.MSE results for different segment lengths ( P = [6, 12, 18, 24, 30]) across various prediction lengths on Traffic, Electricity,
+ETTh1, and ETTh2 datasets.
+This section explores the impact of segment length on the forecasting performance of TimeBase across the Traffic, Electricity,
+ETTh1, and ETTh2 datasets. The analysis evaluates how varying the length of sub-sequence segments, denoted as P, affects
+prediction accuracy for different forecasting horizons. Figure 9 shows that across all datasets and forecasting horizons, the
+best performance is consistently achieved when the segment length is set to P = 24. In contrast, shorter or longer segment
+lengths (P = 6, 18, 30) result in noticeably higher MSE values, indicating suboptimal performance. This suggests that
+17
+TimeBase: The Power of Minimalism in LTSF
+the choice of segment length significantly affects the model’s ability to capture temporal patterns effectively. The superior
+performance at P = 24 highlights the importance of aligning the segment length with the inherent periodicity of the data.
+Deviation from this optimal segment length reduces the model’s capacity to accurately represent the underlying time series
+dynamics, thus leading to a degradation in forecasting accuracy. This analysis underscores the necessity of selecting an
+appropriate segment length that corresponds to the temporal nature of the data. The findings suggest that segmenting the time
+series into periods of P = 24 yields the most representative and predictive sub-sequences, enhancing overall forecasting
+performance.
+C.5. Performance on Further Prediction
+To better illustrate its strengths in long-term time series forecasting, we extended the maximum prediction horizon beyond
+720 to include 1080, 1440, and 1800 time steps. We compared its performance against well-established LTSF models,
+such as iTransformer and DLinear, across multiple datasets (ETTh1, ETTh2, and Electricity). As shown in Table 8, the
+results underscore that TimeBase consistently outperforms these models in ultra-long-term forecasting tasks. It achieves
+this while maintaining linear growth in model complexity (measured by parameters, MACs), demonstrating scalability
+as the prediction length increases. Specifically, TimeBase not only yields lower Mean Squared Error (MSE) values but
+also achieves these results with significantly fewer parameters and MACs compared to its counterparts. For example, in
+the ETTh1 dataset at a prediction length of 1800, TimeBase achieves an MSE of 0.714 with only 0.7K parameters and
+0.1M MACs. In contrast, iTransformer and DLinear exhibit higher MSEs of 0.812 and 0.796, respectively, while using
+523.9K and 2.59M parameters, and 6.78M and 18.15M MACs. Similar trends are observed across the ETTh2 and Electricity
+datasets, where TimeBase demonstrates robust accuracy and efficiency advantages. These findings validate TimeBase’s
+effectiveness in ultra-long-term forecasting tasks, particularly when resource efficiency is critical. Moreover, the linear
+growth in computational cost ensures its feasibility for deployment on edge devices.
+Table 8.Further prediction length on Electricity, ETTh2 and ETTh1. The input length is set as 720 for all models.
+L 1080 1440 1800
+Metric MSE Param MAC MSE Param MAC MSE Param MAC
+ELC.
+TimeBase0.234 0.5 K 3.47 M 0.264 0.6 K 4.16 M 0.295 0.7 K 4.85 M
+iTrans. 0.253 5.65 M 1.85 G 0.272 5.84 M 1.91 G 0.325 6.03 M 1.97 G
+DLinear 0.255 1.6 M 499.45 M 0.290 2.1 M 665.86 M 0.321 2.59 M 832.26 M
+ETTh2
+TimeBase0.478 0.5 K 0.07 M 0.543 0.6 K 0.09 M 0.552 0.7 K 0.1 M
+iTrans. 0.501 431.1 K 5.58 M 0.575 477.4 K 6.18 M 0.597 523.9 K 6.78 M
+DLinear 0.583 1.6 M 10.89 M 0.672 2.1 M 14.52 M 0.652 2.59 M 18.15 M
+ETTh1
+TimeBase0.551 0.5 K 0.07 M 0.636 0.6 K 0.09 M 0.714 0.7 K 0.1 M
+iTrans. 0.602 431.1 K 5.58 M 0.708 477.4 K 6.18 M 0.812 523.9 K 6.78 M
+DLinear 0.582 160 M 10.89 M 0.693 2.1 M 14.52 M 0.796 2.59 M 18.15 M
+C.6. Extension to Multi-Seasonality
+In time series forecasting, many real-world datasets exhibit multiple seasonalities, which are crucial for accurate modeling
+and prediction. For example, traffic data often contains both daily and weekly seasonal patterns, which can significantly
+influence forecasting accuracy. TimeBase, initially designed for univariate time series forecasting, can be extended to handle
+such multi-seasonal data by learning distinct period bases for each individual seasonality and combining their outputs to
+generate more accurate predictions. This extension allows TimeBase to model complex periodic patterns while retaining its
+minimalistic architecture. Mathematically, the multi-seasonal extension of TimeBase can be formulated as follows:
+MSTimeBase =
+X
+i
+TimeBase(X; P = pi) (21)
+where X represents the input data and P = pi denotes the different period bases corresponding to each seasonality. By
+learning multiple period bases (p ∈ [24, 168] hours, for example), the model can capture both short-term and long-term
+seasonal patterns and combine them to enhance the accuracy of the forecast. To evaluate this extension, we applied the
+multi-seasonality approach to the Traffic dataset, considering both daily and weekly seasonalities. The results, summarized
+in Table 9, demonstrate that incorporating multiple seasonalities into TimeBase improves the prediction performance with
+only a modest increase in computational cost and model complexity. Specifically, the model’s Mean Squared Error (MSE)
+18
+TimeBase: The Power of Minimalism in LTSF
+Figure 10.Visualization of the learned basis components on the Electricity dataset and the corresponding Pearson correlation coefficients.
+and Mean Absolute Error (MAE) improve when compared to the original TimeBase model, despite only a slight increase in
+the number of parameters and computational cost. This extension underscores the versatility and power of TimeBase in
+dealing with complex, multi-seasonal patterns, making it suitable for a wide range of LTSF tasks. The ability to extend
+TimeBase while maintaining its lightweight nature reflects its potential for scalable deployment in real-world applications,
+where seasonalities often vary and need to be captured for accurate forecasting.
+Table 9.Performance of TimeBase extended to multi-seasonality. The prediction length is 720 for Traffic dataset.
+Model MSE MAE MACs Params R
+iTransformer 0.450 0.313 1.01 G 11.61 M /
+TimeBase 0.456 0.301 9.93 M 0.51 K 8
+MSTimeBase 0.450 0.295 16.76 M 0.49 K 6
+C.7. Basis Visualization
+Figure 10 displays the basis components extracted by TimeBase from the Electricity dataset, along with the Pearson
+correlation matrix between them. The results show that the Pearson correlation coefficients between most basis components
+are close to zero, indicating low correlation among them. This suggests that TimeBase is capable of extracting distinct and
+representative basis components from the approximate low-rank structure of long-term time series data. By identifying
+these representative basis components, TimeBase can perform segment-level forecasting using a compact set of basis
+components. This approach significantly reduces the number of parameters required by the model while maintaining
+competitive forecasting performance. The ability to leverage such compact representations is key to TimeBase’s parameter
+efficiency and contributes to its strong performance on long-term time series forecasting tasks.
+C.8. Full Results
+19
+TimeBase: The Power of Minimalism in LTSF
+Table 10.Full Long-term time series forecasting results in normal scale datasets, comparing TimeBase with other baselines. Input lengths
+of all models are set to 720. Top 2 results are highlighted in bold.
+TimeBaseSparseTSFTimeMixer FITS iTransformerDLinear PatchTSTTimesNetFEDformerAutoformerInformerMethods (ours) (2024b) (2024d) (2024) (2024a) (2023) (2023) (2023) (2022) (2021) (2021)
+Metric MSEMAEMSEMAEMSEMAEMSEMAEMSEMAEMSEMAEMSEMAEMSEMAEMSEMAEMSEMAEMSEMAE
+96 0.3490.3840.3620.3890.410 0.4410.380 0.4020.389 0.4210.378 0.4020.377 0.4080.437 0.4540.485 0.5000.555 0.5581.269 0.8551920.3870.4100.4040.4120.448 0.4650.415 0.4240.424 0.4460.415 0.4250.413 0.4310.456 0.4690.481 0.4980.599 0.5751.487 0.9433360.4080.4180.4350.4280.482 0.4900.439 0.4390.456 0.4690.449 0.4490.436 0.4460.494 0.4940.522 0.5210.853 0.7021.544 0.945ETTh1
+7200.4390.4460.4260.4480.475 0.5000.433 0.4570.545 0.5320.507 0.5170.455 0.4750.632 0.5780.604 0.5750.899 0.7301.481 0.975
+96 0.292 0.3450.294 0.3460.315 0.3800.2710.3360.305 0.3610.294 0.3600.2760.3390.349 0.4030.401 0.4510.541 0.5595.189 1.8121920.339 0.3870.3400.3770.383 0.4150.3320.3740.405 0.4210.412 0.4370.342 0.3850.500 0.4880.425 0.4641.207 0.8666.514 2.0113360.358 0.4100.3600.3980.385 0.4380.3550.3960.411 0.4360.471 0.4780.364 0.4050.445 0.4650.427 0.4710.825 0.7195.284 1.859ETTh2
+7200.400 0.4480.3830.4250.432 0.4710.3780.4230.448 0.4700.740 0.6090.395 0.4340.438 0.4650.462 0.4931.772 1.0624.955 1.884
+96 0.3110.3510.314 0.3590.332 0.3840.313 0.3570.315 0.3690.3140.3500.2980.3520.359 0.3910.406 0.4410.455 0.4640.632 0.5741920.3380.3710.348 0.3760.355 0.3980.3390.3690.349 0.3880.347 0.3810.3350.3730.368 0.3980.450 0.4770.562 0.5141.131 0.8023360.3640.3860.368 0.3860.386 0.4160.3670.3850.381 0.4090.367 0.3870.366 0.3940.429 0.4380.436 0.4660.737 0.6081.391 0.923ETTm1
+7200.4130.4140.4190.4130.452 0.4570.417 0.4170.437 0.4390.415 0.4150.420 0.4210.477 0.4740.462 0.4790.503 0.5021.397 0.973
+96 0.1620.2560.167 0.2590.192 0.2850.1660.2560.179 0.2740.163 0.2570.165 0.2600.200 0.2880.339 0.4060.325 0.3911.870 1.0021920.2180.2930.219 0.2970.253 0.3290.2180.2930.239 0.3140.223 0.3040.219 0.2980.274 0.3370.397 0.4520.369 0.4142.807 1.3143360.2700.3280.271 0.3300.307 0.3620.2710.3280.309 0.3560.291 0.3550.2680.3330.340 0.3820.449 0.4910.418 0.4524.442 1.661ETTm2
+7200.3520.3800.3530.3800.380 0.4120.352 0.3800.387 0.4070.407 0.4330.352 0.3860.384 0.4070.451 0.4990.612 0.5945.258 1.914
+96 0.1460.1980.174 0.2310.163 0.2230.176 0.2320.159 0.2120.174 0.2420.1490.1990.176 0.2340.289 0.3420.323 0.3890.283 0.3611920.1850.2410.216 0.2670.201 0.2540.216 0.2680.203 0.2520.215 0.2770.1930.2430.219 0.2700.340 0.3940.389 0.4230.445 0.4613360.2360.2810.260 0.2990.258 0.3000.261 0.2990.253 0.2910.262 0.3190.2400.2810.277 0.3110.370 0.4080.497 0.4950.587 0.526Weather
+7200.3090.3310.325 0.3450.329 0.3480.325 0.3460.317 0.3370.319 0.3590.3120.3340.344 0.3560.420 0.4210.573 0.5200.953 0.703
+96 0.1390.2310.139 0.2390.142 0.2470.147 0.2350.1350.2330.141 0.2440.141 0.2400.202 0.3080.226 0.3410.225 0.3340.395 0.4601920.1530.2450.1550.2500.164 0.2750.159 0.2560.155 0.2530.155 0.2580.156 0.2560.218 0.3220.220 0.3360.223 0.3320.405 0.4603360.1690.2620.171 0.2650.1710.2600.169 0.2700.169 0.2670.170 0.2750.172 0.2670.232 0.3320.224 0.3370.233 0.3410.404 0.460Electricity
+7200.2070.2940.208 0.3000.209 0.3130.214 0.3020.2040.3010.209 0.3090.2080.2990.299 0.3750.271 0.3780.261 0.3640.429 0.477
+96 0.3940.2670.389 0.2680.396 0.2940.402 0.2750.374 0.2730.396 0.2720.3630.2500.605 0.3250.664 0.4310.668 0.4010.829 0.4871920.4030.2710.399 0.2720.404 0.2950.419 0.2860.393 0.2830.404 0.2750.3820.2580.627 0.3400.613 0.3820.703 0.4390.902 0.5253360.4170.2780.417 0.2790.419 0.3020.423 0.2920.409 0.2920.417 0.2830.3990.2680.631 0.3490.612 0.3790.666 0.4210.949 0.545Traffic
+7200.4560.2980.449 0.2990.458 0.3090.459 0.3110.450 0.3140.457 0.3100.4320.2890.700 0.3710.664 0.4100.697 0.4241.430 0.793
+96 0.6290.4890.751 0.5530.703 0.5340.759 0.5550.686 0.5080.751 0.5790.6430.4760.759 0.5601.247 0.8191.394 0.9311.221 0.8641920.6610.5000.774 0.5510.720 0.5240.774 0.5530.728 0.5200.771 0.5710.6920.5010.785 0.5571.218 0.8131.394 0.8721.595 0.9513360.6830.5100.752 0.5440.747 0.5460.755 0.5440.732 0.5290.758 0.5800.6950.5140.802 0.5661.071 0.7421.438 0.9001.699 0.957AQShunyi
+7200.7250.5230.763 0.5370.772 0.5410.763 0.5380.744 0.5240.748 0.5590.7320.5200.807 0.5540.985 0.6551.344 0.8092.236 1.094
+96 0.7260.4770.758 0.4860.762 0.4840.795 0.5100.798 0.5110.835 0.5310.7350.4670.828 0.5270.865 0.5230.895 0.5921.027 0.6991920.7610.4920.851 0.5420.779 0.4920.7650.4850.785 0.5010.884 0.5580.792 0.5000.807 0.5101.001 0.6030.935 0.6001.293 0.8343360.7830.5020.810 0.5310.857 0.5590.861 0.5640.818 0.5370.842 0.5500.8040.5250.810 0.5290.893 0.5690.990 0.6661.017 0.711AQWan
+7200.8470.5240.883 0.5460.891 0.5490.8310.5170.971 0.6040.972 0.6000.909 0.5610.982 0.6060.967 0.5661.185 0.7591.156 0.731
+96 0.1770.2240.204 0.2630.1820.2330.208 0.2680.202 0.2590.187 0.2390.184 0.2360.204 0.2620.208 0.2600.251 0.3340.293 0.3841920.2110.2500.227 0.2740.216 0.2590.242 0.2920.233 0.2820.226 0.2710.2140.2570.256 0.3080.258 0.3070.285 0.3600.329 0.3993360.2430.2760.239 0.3050.246 0.3120.247 0.3160.239 0.3050.238 0.3010.2290.2900.274 0.3470.299 0.3650.263 0.3540.366 0.476CzeLan
+7200.2690.2970.292 0.3250.291 0.3220.303 0.3380.305 0.3400.315 0.3490.2880.3190.299 0.3320.300 0.3240.357 0.4230.399 0.446
+96 0.4350.4070.435 0.4390.4100.4110.458 0.4610.442 0.4470.423 0.4230.412 0.4130.443 0.4440.484 0.4730.548 0.5660.651 0.6721920.4700.4350.548 0.5090.4730.4370.506 0.4680.560 0.5220.534 0.4940.518 0.4790.572 0.5290.579 0.5120.738 0.7120.745 0.7303360.5110.4530.5250.4740.576 0.5200.528 0.4770.536 0.4860.596 0.5370.528 0.4770.579 0.5230.566 0.4990.624 0.5640.662 0.601ZafNoo
+7200.5650.4840.617 0.5400.5600.4870.590 0.5150.623 0.5460.606 0.5270.581 0.5060.587 0.5110.776 0.6710.758 0.6980.847 0.783
+96 0.0870.2070.0830.2110.090 0.2290.094 0.2410.096 0.2440.096 0.2430.083 0.2110.088 0.2240.092 0.2240.119 0.3160.106 0.2761920.1850.3060.172 0.3170.1670.3050.167 0.3070.176 0.3250.169 0.3100.168 0.3070.173 0.3170.208 0.3550.237 0.4440.252 0.4823360.355 0.4360.3080.3950.342 0.4370.319 0.4090.3120.3990.344 0.4380.324 0.4130.362 0.4620.405 0.5120.437 0.5610.536 0.700Exchange
+7200.6080.6190.701 0.7160.721 0.7340.629 0.6430.6190.6350.637 0.6480.659 0.6700.683 0.6960.813 0.7950.994 1.0350.835 0.865
+96 1.0280.6551.056 0.6671.051 0.6571.047 0.6611.0230.6401.096 0.6851.053 0.6581.206 0.7551.440 0.8821.443 0.9081.666 1.0881921.1120.7111.232 0.7301.1630.6891.295 0.7721.196 0.7131.330 0.7881.1340.6721.359 0.8061.478 0.8391.366 0.8301.452 0.9043361.317 0.7711.356 0.7721.3040.7371.309 0.7431.320 0.7501.353 0.7641.2500.7061.376 0.7781.555 0.8601.525 0.8832.036 1.209METR-LA
+7201.558 0.8771.562 0.8851.564 0.8791.534 0.8651.474 0.8341.4230.8001.4040.7891.619 0.9101.725 0.9212.221 1.2772.420 1.384
+96 0.4320.4350.475 0.4820.445 0.4490.495 0.5010.466 0.4740.4370.4410.450 0.4540.462 0.4670.560 0.5500.596 0.6150.566 0.5931920.4290.4320.458 0.4650.479 0.4830.455 0.4600.505 0.5110.454 0.4580.461 0.4650.4520.4560.480 0.4740.567 0.6140.670 0.6783360.4260.4330.478 0.4820.473 0.4750.450 0.4530.461 0.4670.4490.4510.475 0.4770.490 0.4920.586 0.5550.671 0.6840.749 0.793PM2.5
+7200.4250.4480.456 0.4790.464 0.4870.4400.4610.489 0.5140.457 0.4790.448 0.4700.461 0.4840.612 0.6090.652 0.6860.561 0.589
+96 0.1920.2390.205 0.2410.232 0.2710.218 0.2570.217 0.2550.2000.2340.205 0.2390.243 0.2840.231 0.2540.279 0.3390.308 0.3771920.2130.2520.215 0.2650.238 0.2930.2070.2560.208 0.2570.239 0.2940.227 0.2800.253 0.3110.257 0.3010.337 0.4180.332 0.4223360.2220.2610.2130.2760.234 0.3010.229 0.2950.238 0.3090.231 0.2980.225 0.2900.222 0.2870.260 0.3190.263 0.3520.314 0.421Solar
+7200.2350.2640.2320.2720.273 0.3190.261 0.3070.270 0.3190.237 0.2770.249 0.2910.254 0.2980.260 0.2900.345 0.4130.355 0.424
+96 0.1420.2860.149 0.3000.158 0.3160.168 0.3380.155 0.3100.165 0.3290.1450.2910.155 0.3090.173 0.3380.201 0.4110.227 0.4591920.1550.3050.168 0.3230.1630.3120.181 0.3510.168 0.3240.174 0.3350.166 0.3190.187 0.3580.179 0.3260.246 0.4910.281 0.5643360.1760.3230.2200.3730.249 0.4210.223 0.3810.232 0.3950.246 0.4170.221 0.3740.236 0.4000.250 0.4120.312 0.5540.349 0.606Temp
+7200.2740.4370.642 0.6540.637 0.6430.689 0.6990.652 0.6630.5840.5900.632 0.6390.636 0.6420.769 0.7470.859 0.8931.026 1.101
+96 0.7850.6260.7960.5890.908 0.6690.7870.5810.824 0.6090.824 0.6070.802 0.5910.892 0.6571.008 0.7181.110 0.8471.132 0.8361920.9020.6900.949 0.6981.040 0.7640.9100.6741.054 0.7790.961 0.7070.944 0.6941.008 0.7411.256 0.8761.218 0.9541.540 1.1883360.9970.7371.182 0.8511.039 0.7471.100 0.7951.025 0.7421.0220.7341.043 0.7501.185 0.8531.375 0.9231.209 0.9351.399 1.015Wind
+7201.0750.7821.127 0.8081.189 0.8511.295 0.9321.196 0.8631.266 0.9071.0840.7761.320 0.9461.281 0.8461.410 1.0531.453 1.094
+20

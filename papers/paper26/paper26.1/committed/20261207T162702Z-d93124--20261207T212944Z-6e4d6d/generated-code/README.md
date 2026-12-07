@@ -1,0 +1,3 @@
+# TimeEmb independent implementation
+
+Run `python train.py --smoke` for a small training-only optimizer check. Run `python train.py` for the full protocol, validation search, checkpoint selection, and prediction generation. Both commands read `/inputs/protocol.json` and `/inputs/dataset.csv`. The latter command can be lengthy: it trains each combination in the paper's reported embedding-count and loss-weight grids. Epoch output is also saved to `training.log`. The selected checkpoint is `best_TimeEmb.pt`; predictions are `output/TimeEmb.npy`. `training-results.json` reports the final training loss and selection. `replay.json` gives the inference-only command for a fresh container after training.

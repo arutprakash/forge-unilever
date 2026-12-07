@@ -114,13 +114,13 @@ class ReplayAndConfigTests(unittest.TestCase):
 
     def test_three_inputs_auto_selects_preset_without_mounting_reference(self):
         repo=BASE.parent
-        config=from_inputs(repo/'papers/point-forecasting/paper1/paper1.pdf',repo/'datasets/ETTh1.csv','https://github.com/cure-lab/LTSF-Linear')
+        config=from_inputs(repo/'papers/paper1/paper1.pdf',repo/'datasets/ETTh1.csv','https://github.com/cure-lab/LTSF-Linear')
         self.assertEqual(config['preset'],'dlinear-etth1-336-96')
-        trailing=from_inputs(repo/'papers/point-forecasting/paper1/paper1.pdf',repo/'datasets/ETTh1.csv','https://github.com/cure-lab/LTSF-Linear/')
+        trailing=from_inputs(repo/'papers/paper1/paper1.pdf',repo/'datasets/ETTh1.csv','https://github.com/cure-lab/LTSF-Linear/')
         self.assertEqual(trailing['preset'],config['preset'])
         self.assertNotIn('published_reference',config['protocol'])
         self.assertNotIn('github',json.dumps(config['protocol']))
-        other=from_inputs(repo/'papers/point-forecasting/paper1/paper1.pdf',repo/'datasets/ETTh1.csv','https://github.com/example/new-method')
+        other=from_inputs(repo/'papers/paper1/paper1.pdf',repo/'datasets/ETTh1.csv','https://github.com/example/new-method')
         self.assertIsNone(other['protocol'])
 
 

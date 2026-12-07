@@ -1,0 +1,48 @@
+No implementation code was provided, so replication cannot be scored. The following are five criteria for evaluating it against the paper and the frozen protocol.
+
+1. **Static component and spectral decomposition.** Apply reversible instance normalization to each input channel, then compute the full real FFT along the 96-timestep input. For the normalized input \(x\),
+
+   \[
+   \bar X[k]=\sum_{n=0}^{L-1}x[n]e^{-j2\pi kn/L},
+   \qquad F=\lfloor L/2\rfloor+1=49.
+   \]
+
+   Use a trainable real embedding bank \(E\in\mathbb R^{24\times49\times7}\), indexed by the hour of the **last input timestamp**. Retrieve \(X_s=E[t_{\rm last}\bmod24]\), shared across windows ending in that time slot, and subtract it from the real part of the spectrum:
+
+   \[
+   X_d=\bar X-X_s.
+   \]
+
+   The full spectrum must be retained; the bank is learned across the training set.
+
+2. **Dynamic frequency filtering and fusion.** Apply a trainable complex filter \(\omega\in\mathbb C^{49\times1}\), shared across channels, independently at each frequency. Restore the static component after filtering:
+
+   \[
+   \mathcal H_\omega(X_d)[k]=X_d[k]\omega[k],
+   \qquad
+   \dot X=\mathcal H_\omega(X_d)+X_s.
+   \]
+
+   Both the embedding bank and filter must participate in end-to-end learning.
+
+3. **Forecast projection and inverse normalization.** Convert the fused spectrum back to a real sequence of length 96 using inverse real FFT. Apply the paper’s two-layer temporal MLP with ReLU and biases, then reverse the input instance normalization:
+
+   \[
+   f_\theta(z)=W_2\operatorname{ReLU}(W_1z+b_1)+b_2,
+   \qquad
+   \hat X=\operatorname{InvNorm}\!\left(f_\theta(\operatorname{irFFT}(\dot X))\right).
+   \]
+
+   The output must contain 96 forecast steps for each of the seven channels.
+
+4. **Model and loss hyperparameters.** Use \(L=H=96\), seven channels, a 24-entry hourly bank and MLP hidden width \(d=512\), so \(W_1\in\mathbb R^{512\times96}\) and \(W_2\in\mathbb R^{96\times512}\). Train with the paper’s combined objective:
+
+   \[
+   \mathcal L(\hat X,Y)
+   =\alpha\,\operatorname{MAE}(\operatorname{FFT}(\hat X),\operatorname{FFT}(Y))
+   +(1-\alpha)\operatorname{MSE}(\hat X,Y).
+   \]
+
+   The paper studies \(\alpha\in\{0,0.25,0.5,0.75,1\}\), but does not unambiguously specify a single value for this exact setting. Record the value used and select any tuning choice using validation data; do not assume that \(\alpha=0.75\) is definitively prescribed.
+
+5. **Training, selection and evaluation.** Run TimeEmb independently with seeds 42, 43 and 44. Use Adam at a constant learning rate of 0.001, batch size 256, shuffled training batches without dropping the last batch, at most 30 epochs, and early stopping with patience 5. Select each checkpoint by lowest validation MSE, then evaluate only after selection. Report MSE and MAE in standardized units over **all** test windows at stride 1, with per-run results and their aggregate. Apply the frozen split boundaries and training-only per-channel mean and population standard deviation.

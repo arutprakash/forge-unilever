@@ -1,0 +1,26 @@
+{
+  "models": [
+    {
+      "model": "TimeEmb",
+      "metrics": {
+        "mse": {
+          "author": 0.4282279199470587,
+          "generated": 0.4337851816531715,
+          "difference": 0.005557261706112759,
+          "relative_gap": 0.0129773455845658,
+          "absolute_relative_gap": 0.0129773455845658,
+          "within_tolerance": true
+        },
+        "mae": {
+          "author": 0.4450299386087747,
+          "generated": 0.44511321174206,
+          "difference": 8.327313328526653e-05,
+          "relative_gap": 0.0001871180477106549,
+          "absolute_relative_gap": 0.0001871180477106549,
+          "within_tolerance": true
+        }
+      }
+    }
+  ],
+  "outcome": "numerical_match"
+}

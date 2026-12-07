@@ -1,0 +1,298 @@
+{
+  "mode": "controlled",
+  "adapter": "point_forecasting",
+  "protocol": {
+    "dataset": "SuppliedCSV",
+    "models": [
+      "CrossGNN"
+    ],
+    "lookback": 96,
+    "horizon": 96,
+    "features": [
+      "HUFL",
+      "HULL",
+      "MUFL",
+      "MULL",
+      "LUFL",
+      "LULL",
+      "OT"
+    ],
+    "split": {
+      "train_end": 10452,
+      "validation_end": 13936,
+      "test_end": 17420
+    },
+    "standardization": "per-channel training mean and population standard deviation",
+    "seed": 42,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "timestamp_column": "date",
+    "interval_seconds": 3600,
+    "training": {
+      "optimizer": "Adam",
+      "learning_rate": 0.001,
+      "batch_size": 32,
+      "max_epochs": 30,
+      "patience": 3,
+      "schedule": "constant",
+      "checkpoint_selection": "lowest validation MSE",
+      "training_shuffle": true,
+      "drop_last": false
+    },
+    "evaluation": {
+      "units": "standardized",
+      "metrics": [
+        "mse",
+        "mae"
+      ],
+      "stride": 1,
+      "all_test_windows": true,
+      "test_only_after_selection": true
+    }
+  },
+  "method_settings": {
+    "target_models": [
+      {
+        "model": "CrossGNN",
+        "target_id": "CrossGNN",
+        "selection_reason": "Primary proposed method in abstract and contributions; this controlled task assesses its forecasting rather than comparison baselines."
+      }
+    ],
+    "paper_choices": {
+      "target": {
+        "status": "explicit",
+        "value": "CrossGNN",
+        "evidence": [
+          "p. 1 Abstract"
+        ],
+        "support": {
+          "page": 1,
+          "quote": "we propose CrossGNN, a linear complexity GNN\nmodel to refine the cross-scale and cross-variable interaction for MTS."
+        }
+      },
+      "amsi": {
+        "status": "explicit",
+        "value": "FFT amplitudes averaged across variables",
+        "evidence": [
+          "p. 4 \u00a73.1 equations 1\u20135; pooling and concatenation continue pp. 4\u20135"
+        ],
+        "support": {
+          "page": 4,
+          "quote": "We compute the amplitude of each time series at various\nfrequencies using FFT and subsequently average the amplitude of X across variable dimension:"
+        }
+      },
+      "pooling": {
+        "status": "explicit",
+        "value": "time-axis average pool, kernel and stride equal to selected period",
+        "evidence": [
+          "p. 4 \u00a73.1 equation 4"
+        ],
+        "support": {
+          "page": 4,
+          "quote": "Then, AvgPool(\u00b7) with kernel size ps and stride ps, s \u2208 {1, 2, ..., S}, are applied to the MTS\nX \u2208RL\u00d7D in the time dimension to capture the MTS at s-th scales:"
+        }
+      },
+      "temporal_graph": {
+        "status": "explicit",
+        "value": "initial temporal graph is the softmax of ReLU applied to a learned-vector product",
+        "evidence": [
+          "p. 5 \u00a73.2 equations 6\u20139"
+        ],
+        "support": {
+          "page": 5,
+          "quote": "Escale = Softmax(ReLU(vecscale\n1 \u00d7 vecscale\n2 )), (6)"
+        }
+      },
+      "scale_neighbors": {
+        "status": "explicit",
+        "value": "top ceil(K/period) per scale",
+        "evidence": [
+          "p. 5 \u00a73.2 equations 7\u20139"
+        ],
+        "support": {
+          "page": 5,
+          "quote": "the number of its correlated nodes at s-th scale is restricted to ks = \u2308K\nps\n\u2309, where ps is the period"
+        }
+      },
+      "temporal_message": {
+        "status": "assumption",
+        "value": "Interpret equation 10 as summing scale and trend messages separately, concatenating the previous feature, applying a learned transform and activation, and L2-normalizing; overlapping neighbors contribute twice.",
+        "evidence": [
+          "p. 6 \u00a73.2 equation 10; overlap treatment is an operational interpretation of equations 9\u201310."
+        ]
+      },
+      "variable_graph": {
+        "status": "explicit",
+        "value": "highest correlation scores select homogeneous neighbors and lowest scores select heterogeneous neighbors",
+        "evidence": [
+          "p. 6 \u00a73.3 equations 11\u201312"
+        ],
+        "support": {
+          "page": 6,
+          "quote": "Specifically, we select the nodes with Kvar\n+ highest correlation\nweight as positive neighbors with homogeneous connections, and take the nodes with Kvar\n\u2212 lowest\ncorrelation score as negative neighbors with heterogeneous connections."
+        }
+      },
+      "decoder": {
+        "status": "explicit",
+        "value": "two MLPs: C to 1 then concatenated temporal length to forecast length",
+        "evidence": [
+          "p. 7 \u00a73.4 equation 14; axis wording inconsistent with p. 5"
+        ],
+        "support": {
+          "page": 7,
+          "quote": "We take two MLPs as the\ndecoder, where the first MLPC maps the time dimension of features from C to 1, while the second\nMLPT maps the time dimension from the historical input sequence L\u2032 to the output sequence length."
+        }
+      },
+      "paper_hyperparameters": {
+        "status": "explicit",
+        "value": {
+          "scales": 5,
+          "K": 10,
+          "loss": "MSE"
+        },
+        "evidence": [
+          "p. 13 Appendix A.3; lookback in preceding sentence"
+        ],
+        "support": {
+          "page": 13,
+          "quote": "We set the scale numbers S to 5 and set K to 10 for all datasets, as sensitivity experiments\nhave shown that S does not have a significant impact beyond 5 and CrossGNN is not sensitive to K.\nAdditionally, the mean squared error (MSE) is used as the loss function."
+        }
+      },
+      "bias": {
+        "status": "unspecified",
+        "value": null,
+        "evidence": [
+          "pp. 4\u20137 \u00a7\u00a73.1\u20133.4 do not specify learned layer bias; omission in equations does not establish absence."
+        ]
+      },
+      "initialization": {
+        "status": "unspecified",
+        "value": null,
+        "evidence": [
+          "pp. 4\u20137 \u00a7\u00a73.1\u20133.4 do not specify initialization distributions."
+        ]
+      },
+      "padding": {
+        "status": "unspecified",
+        "value": null,
+        "evidence": [
+          "p. 4 \u00a73.1 gives pooled lengths but does not specify padding implementation."
+        ]
+      },
+      "controlled_architecture": {
+        "status": "assumption",
+        "value": {
+          "channel_width": 8,
+          "graph_embedding_width": 8,
+          "temporal_layers": 1,
+          "variable_layers": 1,
+          "activation": "ReLU",
+          "positive_neighbors": 3,
+          "negative_neighbors": 3
+        },
+        "evidence": [
+          "pp. 5\u20137 \u00a7\u00a73.2\u20133.4 and p. 13 Appendix A.3 leave graph widths, layer counts, activation and neighbor counts unspecified; width 8 is a controlled small-data choice."
+        ]
+      },
+      "frequency_convention": {
+        "status": "assumption",
+        "value": "Per input window, use real FFT, average amplitudes over the seven variables, exclude DC, choose five bins by descending amplitude with lower frequency index breaking ties; period is max(1, floor(96/bin_index)); retain repeated periods in rank order.",
+        "evidence": [
+          "p. 4 \u00a73.1 equations 1\u20133 leave FFT range, DC, ties and period rounding ambiguous; these are operational choices, not paper facts."
+        ]
+      },
+      "graph_conventions": {
+        "status": "assumption",
+        "value": "Use same-scale indices with absolute difference <= 1 including self; clamp top-k to available nodes; union for renormalization, then sum scale and trend messages separately including overlap; variable sets select 3 highest and 3 lowest with ties by index, allowing self; normalize L2 over channel dimension with epsilon 1e-12.",
+        "evidence": [
+          "pp. 5\u20136 equations 7\u201313; trend prose and appendix differ on self; overlap, graph dimensions and normalization axis/epsilon are not resolved."
+        ]
+      },
+      "paper_only_defaults": {
+        "status": "assumption",
+        "value": "Use PyTorch default Linear biases and initialization, and unpadded average pooling with floor output length; record author-reference differences rather than changing author architecture.",
+        "evidence": [
+          "pp. 4\u20137 \u00a7\u00a73.1\u20133.4 do not specify bias, initialization or padding; p. 4 gives floor length."
+        ]
+      }
+    },
+    "loss": "mean squared error on standardized targets",
+    "dimensions": {
+      "input": [
+        96,
+        7
+      ],
+      "output": [
+        96,
+        7
+      ],
+      "scales": 5,
+      "K": 10,
+      "channel_width": 8
+    },
+    "training_preprocessing": "Training receives raw train+validation CSV rows, not standardized values. Candidate fits per-feature mean and population std on rows [0, train_end), replaces zero std by one, and standardizes its train/validation inputs and targets. The host does not supply a scaler or standardized training CSV.",
+    "branch_roles": "Paper-only follows directly supported requirements and labeled assumptions; author-reference preserves repository architecture and method-specific defaults under common controls, recording differences. Host handles seeds, test windows and metrics as specified in execution-contract.json."
+  },
+  "rubric": [
+    {
+      "id": 1,
+      "criterion": "Verify selected CrossGNN target and forecasting input/output dimensions; author branch preserves requested author model and documents paper/source differences.",
+      "evidence": [
+        "paper pp. 1, 3 \u00a73",
+        "contract.json protocol and method_settings.paper_choices",
+        "execution-contract.json fields review and inference"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 2,
+      "criterion": "Verify paper-only AMSI FFT-based selection, period pooling and concatenation against supported statements and documented operational assumptions; author branch preserves its own computations.",
+      "evidence": [
+        "paper pp. 4\u20135 \u00a73.1",
+        "contract.json method_settings.paper_choices"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 3,
+      "criterion": "Verify paper-only temporal graph construction, neighbor restriction, renormalization and message passing against equations and explicitly labeled operational assumptions; record author discrepancies without rewriting its architecture.",
+      "evidence": [
+        "paper pp. 5\u20136 \u00a73.2",
+        "contract.json method_settings.paper_choices"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 4,
+      "criterion": "Verify paper-only variable graph, positive and negative interactions and direct decoder against paper equations and declared assumptions; preserve and document author computations separately.",
+      "evidence": [
+        "paper pp. 6\u20137 \u00a7\u00a73.3\u20133.4",
+        "contract.json method_settings.paper_choices"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 5,
+      "criterion": "Verify candidate training-only scaling, MSE loss, Adam and shared protocol training and validation checkpoint selection; confirm execution interface, while treating seed repetition, evaluation and aggregation as host responsibilities.",
+      "evidence": [
+        "paper p. 13 Appendix A.3",
+        "contract.json protocol and method_settings.paper_choices",
+        "execution-contract.json fields training_preprocessing, training, inference, evaluation and aggregation"
+      ],
+      "max_score": 20
+    }
+  ],
+  "assumptions": [
+    "No proposed protocol was supplied; the profile default 6:2:2 split is used, with half-open raw row boundaries and training history allowed for validation and test forecast windows. Host independently validates coverage.",
+    "Horizon 96 selects one of the paper horizons; this is a narrower controlled experiment. Adam, learning rate 0.001, batch 32, 30 epochs, constant schedule, shuffle and three seeds are controlled choices; optimizer and most training settings are not specified by the paper. Patience 3 follows Appendix A.3.",
+    "Inputs are hourly as indicated by first two profile timestamps. Dataset label identifies supplied CSV and does not assert ETTh1 or ETTh2 identity.",
+    "For paper-only graph vector products use trainable node embeddings with graph_embedding_width 8, recompute graphs for the derived pooled length, and apply one temporal then one variable layer. If dynamic pooled length changes, use deterministically indexed parameter embeddings sized to maximum possible concatenated pooled length; source must document handling.",
+    "For variable negative weights use normalized negative reciprocals as in equation 12; when selected sets overlap, maintain separate positive and negative contributions. Decoder maps the feature axis C to 1 and the resulting concatenated time axis to 96; this resolves the paper\u2019s inconsistent axis wording.",
+    "MSE and MAE are supported. Complexity, ranking, robustness, and baseline comparisons are outside this controlled experiment; no unsupported metrics are required. Training/validation values and author source are not mounted as planning evidence; future host provisioning is required, but no checkpoint or test values are expected now."
+  ],
+  "unresolved": [],
+  "target_claim": "Paper pp. 1, 3 and 8 claims CrossGNN models cross-scale and cross-variable interactions effectively and reports 47 first and 9 second ranks across 64 settings. This controlled task assesses the CrossGNN forecasting method on the supplied seven-feature CSV, one horizon, and the frozen controls; it does not establish those comparative rankings, full paper performance, robustness, or end-to-end linear complexity."
+}

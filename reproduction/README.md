@@ -64,7 +64,7 @@ Run from the repository root with just the three inputs:
 
 ```sh
 python3 forge.py run \
-  --paper papers/point-forecasting/paper1/paper1.pdf \
+  --paper papers/paper1/paper1.pdf \
   --dataset datasets/ETTh1.csv \
   --author-repo https://github.com/cure-lab/LTSF-Linear
 ```
@@ -89,7 +89,7 @@ python3 forge.py plan --paper PATH.pdf --dataset PATH.csv --author-repo https://
 ```
 
 Use `--experiment paper1.3` to put new runs under
-`papers/point-forecasting/paper1/paper1.3/runs/<run-id>/`. Without it, the default is
+`papers/paper1/paper1.3/runs/<run-id>/`. Without it, the default is
 `<PDF parent>/runs/<run-id>/`. For a PDF outside the repository, its default
 paper home is `<repo>/papers/<PDF stem>/`, so outputs still stay in the repo.
 `--output-root PATH` overrides the run parent. `--run-id NAME` gives a stable
@@ -271,13 +271,13 @@ execution is a separate verification step and is not implied by those unit tests
 Run the pinned AutoReproduce evaluators automatically after a complete experiment:
 
 ```bash
-python3 forge.py run --paper papers/point-forecasting/paper2/paper2.pdf --dataset datasets/ETTh1.csv --author-repo https://github.com/VEWOXIC/FITS --experiment paper2.1 --benchmark-suite autoreproduce
+python3 forge.py run --paper papers/paper2/paper2.pdf --dataset datasets/ETTh1.csv --author-repo https://github.com/VEWOXIC/FITS --experiment paper2.1 --benchmark-suite autoreproduce
 ```
 
 Evaluate an existing sealed run without training again:
 
 ```bash
-python3 forge.py benchmark --run-dir papers/point-forecasting/paper2/paper2.1/runs/20261017T050224Z-70390f
+python3 forge.py benchmark --run-dir papers/paper2/paper2.1/runs/20261017T050224Z-70390f
 ```
 
 Optional `--model` selects the judge available to the existing Codex login. No API key is required. Outputs are stored outside the source run under `evaluations/<source-run>/<evaluation-id>/`; verify that folder with `forge.py verify --run-dir PATH`. Evaluation failure exits nonzero and retains a sealed partial report. The original experiment seal is checked before and after evaluation.

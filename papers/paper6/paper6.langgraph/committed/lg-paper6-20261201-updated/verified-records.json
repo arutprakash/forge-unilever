@@ -1,0 +1,301 @@
+{
+  "status": "verified",
+  "comparison": {
+    "policy": {
+      "name": "forge-executed-reference-v1",
+      "basis": "Workbook-inspired numerical reproduction; not an official implementation of a published benchmark",
+      "metrics": [
+        "mse",
+        "mae"
+      ],
+      "relative_tolerance": 0.05,
+      "reference": "freshly executed and replayed author implementation on the identical protocol and dataset",
+      "require_prediction_replay": true,
+      "require_all_models": true,
+      "source": {
+        "workbook": "Forge_candidate_papers_and_benchmarks.xlsx",
+        "sha256": "a4e6b1fbecc74edc8a4b01600811c1144f06b6fb1b4dfc11042afb5198bc01c9",
+        "sheet": "Related benchmarks",
+        "cells": [
+          "A10:K10",
+          "A4:K4",
+          "A2:K2",
+          "A9:K9"
+        ],
+        "inspiration": [
+          "AutoReproduce: execution rate and relative performance gap",
+          "RECLAIM: pin targets before execution and trace numbers to runs",
+          "Artisan: distinguish execution failure from numerical mismatch; copying requires review",
+          "AutoExperiment: a 5% comparison band (adopted here as an explicit Forge policy)"
+        ]
+      }
+    },
+    "published_reference": null,
+    "published_reference_used_for_pass_fail": false,
+    "execution_rate": 1.0,
+    "stages": {
+      "author": {
+        "status": "evaluated",
+        "training_review": "pass"
+      },
+      "generated": {
+        "status": "evaluated",
+        "training_review": "pass"
+      }
+    },
+    "models": [
+      {
+        "model": "CrossGNN",
+        "metrics": {
+          "mse": {
+            "author": 0.44850132587845126,
+            "generated": 0.8491362555023969,
+            "difference": 0.40063492962394565,
+            "relative_gap": 0.8932747943147041,
+            "absolute_relative_gap": 0.8932747943147041,
+            "within_tolerance": false
+          },
+          "mae": {
+            "author": 0.450539241160398,
+            "generated": 0.647312641272977,
+            "difference": 0.19677340011257904,
+            "relative_gap": 0.43675085794030777,
+            "absolute_relative_gap": 0.43675085794030777,
+            "within_tolerance": false
+          }
+        }
+      }
+    ],
+    "method_fidelity": "not automatically established",
+    "copying_assessment": "not automatically established; inspect source and action traces",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "run_count": 3,
+    "aggregation": "arithmetic_mean",
+    "outcome": "metric_mismatch",
+    "all_metrics_within_tolerance": false,
+    "reference_scope": "author repository implementation under shared experimental controls; paper fidelity is assessed separately",
+    "reference_paper_discrepancies": [
+      {
+        "choice": "Multi-scale selection and length",
+        "description": "The paper selects S frequency amplitudes per multivariate series and concatenates their pooled lengths. The author averages amplitudes across the batch as well as variables, prepends period 1 to four selected frequencies, and pads or truncates the concatenation to twice the lookback.",
+        "paper_evidence": [
+          "paper p. 4 \u00a73.1 equations 1\u20134; p. 5 equation 5"
+        ],
+        "author_evidence": [
+          "/author-repo/models/CrossGNN.py:7",
+          "/author-repo/models/CrossGNN.py:51",
+          "/author-repo/models/CrossGNN.py:211"
+        ]
+      },
+      {
+        "choice": "Temporal graph restriction and normalization",
+        "description": "The paper specifies ceil(K/period) neighbors per scale, same-scale trend neighbors, and per-node renormalization. The author uses floor division with a minimum of five, indexes adjacent positions without a scale boundary check, and applies masked softmax on dimension 0.",
+        "paper_evidence": [
+          "paper p. 5 \u00a73.2 equations 7\u20139"
+        ],
+        "author_evidence": [
+          "/author-repo/models/CrossGNN.py:135",
+          "/author-repo/models/CrossGNN.py:149",
+          "/author-repo/models/CrossGNN.py:157"
+        ]
+      },
+      {
+        "choice": "Graph messages and negative weights",
+        "description": "The paper specifies normalized graph feature updates and normalized negative reciprocal correlation weights. The author uses second-order graph convolution with GELU, dropout and residuals without the stated L2 normalization, and applies softmax to 1/(adj+1) for negative weights.",
+        "paper_evidence": [
+          "paper p. 6 \u00a73.2 equation 10 and \u00a73.3 equations 12\u201313"
+        ],
+        "author_evidence": [
+          "/author-repo/models/CrossGNN.py:72",
+          "/author-repo/models/CrossGNN.py:138",
+          "/author-repo/models/CrossGNN.py:217"
+        ]
+      },
+      {
+        "choice": "Decoder input length",
+        "description": "The paper describes mapping the concatenated multi-scale temporal length to the forecast length. The author takes the first lookback-length nodes after its feature projection and maps that length to the forecast; it also subtracts and restores the final input observation with its default anti-OOD setting.",
+        "paper_evidence": [
+          "paper p. 7 \u00a73.4 equation 14",
+          "paper p. 5 \u00a73.1 equation 5"
+        ],
+        "author_evidence": [
+          "/author-repo/models/CrossGNN.py:227",
+          "/author-repo/models/CrossGNN.py:244",
+          "/author-repo/models/CrossGNN.py:247",
+          "/author-repo/run_longExp.py:82"
+        ]
+      }
+    ]
+  },
+  "alignment": {
+    "status": "complete",
+    "alignment": {
+      "high": {
+        "components": [
+          17.0,
+          17.0,
+          17.0,
+          17.0,
+          19.0
+        ],
+        "score": 87.0,
+        "maximum": 100,
+        "comment": "The paper-only model and training procedure closely follow the frozen choices; deductions reflect the missing author-reference evidence and uncertainty about the complete execution interface.",
+        "reasoning_file": "high.txt"
+      },
+      "low": {
+        "components": [
+          14.0,
+          9.0,
+          23.0,
+          21.0
+        ],
+        "score": 67.0,
+        "maximum": 100,
+        "comment": "Shared forecasting stages and controlled training support comparability, while substantial graph and decoder differences prevent equivalence; host-managed evaluation remains unverified.",
+        "reasoning_file": "low.txt"
+      },
+      "mixed": {
+        "components": [
+          18.0,
+          20.0,
+          19.0,
+          19.0,
+          20.0
+        ],
+        "score": 96.0,
+        "maximum": 100,
+        "comment": "The paper-only implementation closely follows the frozen model and training choices, while the supplied author model retains its distinct computations; deductions reflect the absence of a visible discrepancy record, and execution remains unverified.",
+        "reasoning_file": "mixed.txt"
+      }
+    },
+    "upstream_commit": "e1a6c9220fadd9f6fae3b5e891eda7fe18989223",
+    "upstream_url": "https://github.com/AI9Stars/AutoReproduce",
+    "rubric_origin": "frozen before author fetch and implementation",
+    "scope": "upstream evaluators on custom tasks, not official ReproduceBench leaderboard",
+    "adaptations": [
+      "Existing Codex login/model replaces upstream API o1/temperature transport.",
+      "Frozen paper rubric replaces retrospective summarize_points.",
+      "Recursive declared source bundled for upstream top-level readers."
+    ]
+  },
+  "result_review": {
+    "verdict": "pass",
+    "artifact_hash": "ee30fa6a107bc9368add5ce9ea97d267c0dab91884bb57b0ac0025e5870bf97a",
+    "findings": [],
+    "unknowns": [],
+    "paper_discrepancies": [
+      {
+        "choice": "Multi-scale selection and length",
+        "description": "The paper selects S frequency amplitudes per multivariate series and concatenates their pooled lengths. The author averages amplitudes across the batch as well as variables, prepends period 1 to four selected frequencies, and pads or truncates the concatenation to twice the lookback.",
+        "paper_evidence": [
+          "paper p. 4 \u00a73.1 equations 1\u20134; p. 5 equation 5"
+        ],
+        "author_evidence": [
+          "/author-repo/models/CrossGNN.py:7",
+          "/author-repo/models/CrossGNN.py:51",
+          "/author-repo/models/CrossGNN.py:211"
+        ]
+      },
+      {
+        "choice": "Temporal graph restriction and normalization",
+        "description": "The paper specifies ceil(K/period) neighbors per scale, same-scale trend neighbors, and per-node renormalization. The author uses floor division with a minimum of five, indexes adjacent positions without a scale boundary check, and applies masked softmax on dimension 0.",
+        "paper_evidence": [
+          "paper p. 5 \u00a73.2 equations 7\u20139"
+        ],
+        "author_evidence": [
+          "/author-repo/models/CrossGNN.py:135",
+          "/author-repo/models/CrossGNN.py:149",
+          "/author-repo/models/CrossGNN.py:157"
+        ]
+      },
+      {
+        "choice": "Graph messages and negative weights",
+        "description": "The paper specifies normalized graph feature updates and normalized negative reciprocal correlation weights. The author uses second-order graph convolution with GELU, dropout and residuals without the stated L2 normalization, and applies softmax to 1/(adj+1) for negative weights.",
+        "paper_evidence": [
+          "paper p. 6 \u00a73.2 equation 10 and \u00a73.3 equations 12\u201313"
+        ],
+        "author_evidence": [
+          "/author-repo/models/CrossGNN.py:72",
+          "/author-repo/models/CrossGNN.py:138",
+          "/author-repo/models/CrossGNN.py:217"
+        ]
+      },
+      {
+        "choice": "Decoder input length",
+        "description": "The paper describes mapping the concatenated multi-scale temporal length to the forecast length. The author takes the first lookback-length nodes after its feature projection and maps that length to the forecast; it also subtracts and restores the final input observation with its default anti-OOD setting.",
+        "paper_evidence": [
+          "paper p. 7 \u00a73.4 equation 14",
+          "paper p. 5 \u00a73.1 equation 5"
+        ],
+        "author_evidence": [
+          "/author-repo/models/CrossGNN.py:227",
+          "/author-repo/models/CrossGNN.py:244",
+          "/author-repo/models/CrossGNN.py:247",
+          "/author-repo/run_longExp.py:82"
+        ]
+      }
+    ]
+  },
+  "author_paper_discrepancies": [
+    {
+      "choice": "Multi-scale selection and length",
+      "description": "The paper selects S frequency amplitudes per multivariate series and concatenates their pooled lengths. The author averages amplitudes across the batch as well as variables, prepends period 1 to four selected frequencies, and pads or truncates the concatenation to twice the lookback.",
+      "paper_evidence": [
+        "paper p. 4 \u00a73.1 equations 1\u20134; p. 5 equation 5"
+      ],
+      "author_evidence": [
+        "/author-repo/models/CrossGNN.py:7",
+        "/author-repo/models/CrossGNN.py:51",
+        "/author-repo/models/CrossGNN.py:211"
+      ]
+    },
+    {
+      "choice": "Temporal graph restriction and normalization",
+      "description": "The paper specifies ceil(K/period) neighbors per scale, same-scale trend neighbors, and per-node renormalization. The author uses floor division with a minimum of five, indexes adjacent positions without a scale boundary check, and applies masked softmax on dimension 0.",
+      "paper_evidence": [
+        "paper p. 5 \u00a73.2 equations 7\u20139"
+      ],
+      "author_evidence": [
+        "/author-repo/models/CrossGNN.py:135",
+        "/author-repo/models/CrossGNN.py:149",
+        "/author-repo/models/CrossGNN.py:157"
+      ]
+    },
+    {
+      "choice": "Graph messages and negative weights",
+      "description": "The paper specifies normalized graph feature updates and normalized negative reciprocal correlation weights. The author uses second-order graph convolution with GELU, dropout and residuals without the stated L2 normalization, and applies softmax to 1/(adj+1) for negative weights.",
+      "paper_evidence": [
+        "paper p. 6 \u00a73.2 equation 10 and \u00a73.3 equations 12\u201313"
+      ],
+      "author_evidence": [
+        "/author-repo/models/CrossGNN.py:72",
+        "/author-repo/models/CrossGNN.py:138",
+        "/author-repo/models/CrossGNN.py:217"
+      ]
+    },
+    {
+      "choice": "Decoder input length",
+      "description": "The paper describes mapping the concatenated multi-scale temporal length to the forecast length. The author takes the first lookback-length nodes after its feature projection and maps that length to the forecast; it also subtracts and restores the final input observation with its default anti-OOD setting.",
+      "paper_evidence": [
+        "paper p. 7 \u00a73.4 equation 14",
+        "paper p. 5 \u00a73.1 equation 5"
+      ],
+      "author_evidence": [
+        "/author-repo/models/CrossGNN.py:227",
+        "/author-repo/models/CrossGNN.py:244",
+        "/author-repo/models/CrossGNN.py:247",
+        "/author-repo/run_longExp.py:82"
+      ]
+    }
+  ],
+  "mode": "controlled",
+  "limitations": [
+    "Verifier judgments are advisory evidence, not correctness proofs.",
+    "Training epoch records are untrusted declarations checked against launch logs, not optimizer instrumentation."
+  ]
+}

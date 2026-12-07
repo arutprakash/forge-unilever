@@ -1,0 +1,1 @@
+{"files":["models.py","data.py","predict.py","best_TimeEmb.pt"],"commands":[{"model":"TimeEmb","argv":["python","predict.py","--checkpoint","best_TimeEmb.pt","--dataset","/inputs/dataset.csv","--protocol","/inputs/protocol.json","--output","/replay-output/TimeEmb.npy"]}]}
