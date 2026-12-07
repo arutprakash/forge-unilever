@@ -1,0 +1,274 @@
+{
+  "mode": "controlled",
+  "adapter": "point_forecasting",
+  "protocol": {
+    "dataset": "SuppliedCSV",
+    "models": [
+      "iTransformer"
+    ],
+    "lookback": 96,
+    "horizon": 96,
+    "features": [
+      "HUFL",
+      "HULL",
+      "MUFL",
+      "MULL",
+      "LUFL",
+      "LULL",
+      "OT"
+    ],
+    "split": {
+      "train_end": 10452,
+      "validation_end": 13936,
+      "test_end": 17420
+    },
+    "standardization": "per-channel training mean and population standard deviation",
+    "seed": 42,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "timestamp_column": "date",
+    "interval_seconds": 3600,
+    "training": {
+      "optimizer": "Adam",
+      "learning_rate": 0.0001,
+      "batch_size": 32,
+      "max_epochs": 10,
+      "patience": 10,
+      "schedule": "constant",
+      "checkpoint_selection": "lowest validation MSE",
+      "training_shuffle": true,
+      "drop_last": false
+    },
+    "evaluation": {
+      "units": "standardized",
+      "metrics": [
+        "mse",
+        "mae"
+      ],
+      "stride": 1,
+      "all_test_windows": true,
+      "test_only_after_selection": true
+    }
+  },
+  "method_settings": {
+    "target_models": [
+      {
+        "model": "iTransformer",
+        "target_id": "iTransformer",
+        "selection_reason": "Primary proposed model in abstract and \u00a74.1; the experiment evaluates this target rather than comparison baselines."
+      }
+    ],
+    "paper_choices": {
+      "tokenization": {
+        "status": "explicit",
+        "value": "Each complete variate history is embedded as a token; shared feed-forward processing is per token and attention mixes tokens.",
+        "evidence": [
+          "PDF p.4 \u00a73.1"
+        ],
+        "support": {
+          "page": 4,
+          "quote": "The obtained variate tokens interact with each\nother by self-attention and are independently processed by the shared feed-forward network in each\nTrmBlock."
+        }
+      },
+      "mapping": {
+        "status": "explicit",
+        "value": "Embedding maps T to D and projection maps D to S, both MLPs.",
+        "evidence": [
+          "PDF p.4 \u00a73.1"
+        ],
+        "support": {
+          "page": 4,
+          "quote": "Embedding : RT 7\u2192 RD and Projection : RD 7\u2192 RS are\nboth implemented by multi-layer perceptron (MLP)."
+        }
+      },
+      "positions": {
+        "status": "explicit",
+        "value": "No positional embedding.",
+        "evidence": [
+          "PDF p.4 \u00a73.1"
+        ],
+        "support": {
+          "page": 4,
+          "quote": "the position embedding in the vanilla Transformer is no longer needed here."
+        }
+      },
+      "layer_normalization": {
+        "status": "explicit",
+        "value": "Normalize each individual variate token representation.",
+        "evidence": [
+          "PDF p.5 \u00a73.2"
+        ],
+        "support": {
+          "page": 5,
+          "quote": "the normalization is applied to the series representation of individual variate as Equation 2"
+        }
+      },
+      "attention": {
+        "status": "explicit",
+        "value": "Linear query, key and value projections; scaled query-key scores across variate tokens.",
+        "evidence": [
+          "PDF p.5 \u00a73.2"
+        ],
+        "support": {
+          "page": 5,
+          "quote": "each entry of the pre-Softmax scores is formulated as Ai,j = (QK\u22a4/\u221adk)i,j"
+        }
+      },
+      "blocks": {
+        "status": "assumption",
+        "value": "Two post-residual blocks, attention then token-wise FFN, using Algorithm 1; D=256, 4 attention heads, FFN width 1024 and GELU, dropout 0.1. The operational choices beyond L and D are reproducible assumptions.",
+        "evidence": [
+          "PDF p.13 Algorithm 1; p.14 \u00a7A.2 supplies ranges but no per-dataset assignment."
+        ]
+      },
+      "embedding_projection": {
+        "status": "assumption",
+        "value": "Use one shared linear layer for T\u2192D and one shared linear layer for D\u2192S; no positional embedding.",
+        "evidence": [
+          "PDF p.4 \u00a73.1 describes MLPs but not depth."
+        ]
+      },
+      "temporal_normalization": {
+        "status": "assumption",
+        "value": "For each input window and variate, subtract the time-axis mean and divide by sqrt(population variance + 1e-5); reverse using the same mean and scale after projection, before loss. No affine parameters. This is an interpretation of the conceptual figure, not a specified formula.",
+        "evidence": [
+          "PDF p.4 Fig. 4 depicts temporal normalization and inverse scaling but does not specify operational details."
+        ]
+      },
+      "layernorm_details": {
+        "status": "assumption",
+        "value": "Use PyTorch LayerNorm over D with default epsilon 1e-5 and affine parameters; population variance.",
+        "evidence": [
+          "PDF p.5 \u00a73.2 Eq. 2 describes token normalization; numerical stabilization and affine parameters are unspecified."
+        ]
+      },
+      "bias": {
+        "status": "unspecified",
+        "value": null,
+        "evidence": [
+          "PDF pp.4\u20135 and 13 \u00a73, Algorithm 1 do not state whether learned layers use bias; use PyTorch defaults for paper-only implementation."
+        ]
+      },
+      "initialization": {
+        "status": "unspecified",
+        "value": null,
+        "evidence": [
+          "PDF pp.13\u201314 \u00a7A.2 do not specify initialization; use PyTorch defaults for paper-only implementation."
+        ]
+      },
+      "padding": {
+        "status": "unspecified",
+        "value": null,
+        "evidence": [
+          "PDF pp.4\u20135 and 13 Algorithm 1 do not specify padding; use framework defaults where applicable."
+        ]
+      },
+      "loss": {
+        "status": "explicit",
+        "value": "L2 loss",
+        "evidence": [
+          "PDF p.14 \u00a7A.2"
+        ],
+        "support": {
+          "page": 14,
+          "quote": "{10\u22123, 5\u00d710\u22124, 10\u22124} and L2 loss for the model optimization."
+        }
+      },
+      "loss_reduction": {
+        "status": "assumption",
+        "value": "Mean squared error over batch, forecast times and variates.",
+        "evidence": [
+          "PDF p.14 \u00a7A.2 states L2 loss without reduction."
+        ]
+      },
+      "optimizer_defaults": {
+        "status": "assumption",
+        "value": "PyTorch Adam defaults for betas, epsilon and weight decay; use protocol learning rate.",
+        "evidence": [
+          "PDF p.14 \u00a7A.2 states Adam but not these settings."
+        ]
+      }
+    },
+    "architecture_dimensions": {
+      "input_variates": 7,
+      "lookback": 96,
+      "horizon": 96,
+      "token_dimension": 256,
+      "blocks": 2,
+      "attention_heads": 4,
+      "feed_forward_width": 1024
+    },
+    "training_preprocessing": "Training receives raw train+validation CSV rows, not standardized values. Candidate fits per-feature mean and population std on rows [0, train_end), replaces zero std by one, and standardizes its train/validation inputs and targets. The host does not supply a scaler or standardized training CSV.",
+    "branch_roles": "Paper choices apply to the independent paper-only branch. Author reference preserves requested repository computations and method-specific defaults under shared protocol controls; record discrepancies without rewriting its architecture.",
+    "window_policy": "Training targets wholly within [0, train_end); validation targets wholly within [train_end, validation_end), with earlier rows available for context. Stride one; host controls test coverage.",
+    "missing_assets": "Dataset profile supplies metadata only; actual raw train and validation CSV and the actual author repository source must be supplied to later stages. No pretrained weights are required by the paper's described training procedure.",
+    "unsupported_metrics": "The point forecasting host supports MSE and MAE only; other tasks or metrics have no validated adapter here."
+  },
+  "rubric": [
+    {
+      "id": 1,
+      "criterion": "Check the paper-only model embeds whole variate histories as tokens, uses self-attention over variates and a shared per-token feed-forward network, and projects to all seven forecast series; author reference preserves its actual source and records discrepancies.",
+      "evidence": [
+        "paper p.4 \u00a73.1",
+        "contract.json method_settings.paper_choices",
+        "contract.json protocol"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 2,
+      "criterion": "Check paper-only blocks and token normalization against the paper and the explicitly identified controlled assumptions, including the temporal normalization interpretation; preserve author operations and document differences.",
+      "evidence": [
+        "paper pp.4\u20135 \u00a7\u00a73.1\u20133.2",
+        "paper p.13 Algorithm 1",
+        "contract.json method_settings.paper_choices"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 3,
+      "criterion": "Check the candidate fits training-only per-feature scaling from raw training rows and standardizes training and validation windows and targets, using the stated dimensions, feature order and chronological boundaries.",
+      "evidence": [
+        "execution-contract.json training_preprocessing",
+        "contract.json protocol",
+        "paper p.13 \u00a7A.1"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 4,
+      "criterion": "Check both branches use the shared Adam controls and mean squared training loss, select the lowest validation MSE checkpoint, and respect the per-seed invocation contract; distinguish paper facts from controlled assumptions.",
+      "evidence": [
+        "paper p.14 \u00a7A.2",
+        "contract.json protocol",
+        "contract.json method_settings.paper_choices",
+        "execution-contract.json training"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 5,
+      "criterion": "Check the selected checkpoint supports standardized finite point forecasts of the specified shape and deterministic replay; host owns complete test window coverage, MSE/MAE and seed aggregation. Missing necessary evidence yields an inconclusive verdict.",
+      "evidence": [
+        "contract.json protocol",
+        "execution-contract.json inference",
+        "execution-contract.json evaluation",
+        "execution-contract.json aggregation",
+        "paper p.6 \u00a74.1"
+      ],
+      "max_score": 20
+    }
+  ],
+  "assumptions": [
+    "No proposed controls supplied: use the profile's 17,420-row chronological default split, hourly interval and all seven value columns; dataset identity beyond SuppliedCSV is not established.",
+    "Select 96-step input and 96-step forecast from the paper's reported settings, not a claim that this CSV is a particular ETT subset. One horizon and three seeds are narrower than the paper's multi-dataset comparisons and five-seed robustness report.",
+    "Choose D=256, L=2, Adam learning rate 0.0001, batch size 32 and 10 epochs from paper ranges; constant schedule, patience, checkpoint selection, model internals and loss reduction are controlled decisions rather than verified published per-dataset settings.",
+    "CPU execution and host-standardized element-weighted metrics are controlled adaptations; author model differences are recorded, not automatically violations.",
+    "Host supplies test evaluation and seed repetition; candidates fit their own training scalers and train once per active seed. No development access to test data."
+  ],
+  "unresolved": [],
+  "target_claim": "Paper p.1 abstract and p.6 \u00a74.1 report that iTransformer produces strong multivariate forecasts and is particularly good on high-dimensional time series. This controlled task evaluates iTransformer forecasts on the supplied seven-feature CSV under the stated single-horizon protocol; it does not reproduce the paper's comparative rankings, multiple datasets, generalization or aggregate published scores."
+}

@@ -1,0 +1,18 @@
+{
+  "files": {
+    "README.md": "29da43d998d6cda625035abc4cff902ccf882989ea354b24337c5596bbf9982b",
+    "RESULTS.md": "a5e13679579dd24a06d91824e0ec29a88dd06c80190e8184b019f92326430f4b",
+    "comparison.json": "55eb329c2c72305f8a8ec8ea628bc945600e107a183ebd978d72463e36d96f40",
+    "contract-lock.json": "4f11ef1392d391ef6288b5402ddddf588bb6456276266b55edcb1fd8ce8d6d42",
+    "contract.json": "4cb8211f9a326e5403310b38abc8d196ef01e1a7f5c069724fe8cf99cffedb5c",
+    "generated-code/model.py": "19d4cf514a0baed6aa70f77d8e0fa6b2aa114740e28170d4d7b62a8c7b86e109",
+    "generated-code/predict.py": "bb4882c8cbfd86735f599f1cc4220325d44fb325dff38429ab3c75867206f4b7",
+    "generated-code/train.py": "2059391caefe47c5c6fb4db7984835640b3ecfd9eae403d0d9a01f2e2f55d2ad",
+    "narrative.json": "5ef2b7cede777d557a6d0aff8ff83f48ccde681bc64e66239278b009068a2515",
+    "provenance.json": "f987cf1c80a59f46fc822511700708914363124d2b30ec2f00659fc190e4e5b1",
+    "results/author/metrics.json": "ea3632649f3075846b62b3184b306502d373353b43b4cb8d579d0616f58d4181",
+    "results/generated/metrics.json": "edf8d173625d807c5098f7f30812b0956a0cdcd98e0401e1d1542ff3ee73fe25",
+    "verified-records.json": "9ac83cdebc3756cf9bcfd12877809561db835affd059f21604b8ff4fd1844f0b"
+  },
+  "note": "Local hash seal; archive its hash externally to detect replacement of the entire seal."
+}

@@ -1,0 +1,141 @@
+{
+  "status": "verified",
+  "comparison": {
+    "policy": {
+      "name": "forge-executed-reference-v1",
+      "basis": "Workbook-inspired numerical reproduction; not an official implementation of a published benchmark",
+      "metrics": [
+        "mse",
+        "mae"
+      ],
+      "relative_tolerance": 0.05,
+      "reference": "freshly executed and replayed author implementation on the identical protocol and dataset",
+      "require_prediction_replay": true,
+      "require_all_models": true,
+      "source": {
+        "workbook": "Forge_candidate_papers_and_benchmarks.xlsx",
+        "sha256": "a4e6b1fbecc74edc8a4b01600811c1144f06b6fb1b4dfc11042afb5198bc01c9",
+        "sheet": "Related benchmarks",
+        "cells": [
+          "A10:K10",
+          "A4:K4",
+          "A2:K2",
+          "A9:K9"
+        ],
+        "inspiration": [
+          "AutoReproduce: execution rate and relative performance gap",
+          "RECLAIM: pin targets before execution and trace numbers to runs",
+          "Artisan: distinguish execution failure from numerical mismatch; copying requires review",
+          "AutoExperiment: a 5% comparison band (adopted here as an explicit Forge policy)"
+        ]
+      }
+    },
+    "published_reference": null,
+    "published_reference_used_for_pass_fail": false,
+    "execution_rate": 1.0,
+    "stages": {
+      "author": {
+        "status": "evaluated",
+        "training_review": "pass"
+      },
+      "generated": {
+        "status": "evaluated",
+        "training_review": "pass"
+      }
+    },
+    "models": [
+      {
+        "model": "iTransformer",
+        "metrics": {
+          "mse": {
+            "author": 0.44773452944326453,
+            "generated": 0.4465174837311183,
+            "difference": -0.001217045712146203,
+            "relative_gap": -0.002718230630234256,
+            "absolute_relative_gap": 0.002718230630234256,
+            "within_tolerance": true
+          },
+          "mae": {
+            "author": 0.45512238867501154,
+            "generated": 0.45423549828585497,
+            "difference": -0.0008868903891565694,
+            "relative_gap": -0.0019486854771934097,
+            "absolute_relative_gap": 0.0019486854771934097,
+            "within_tolerance": true
+          }
+        }
+      }
+    ],
+    "method_fidelity": "not automatically established",
+    "copying_assessment": "not automatically established; inspect source and action traces",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "run_count": 3,
+    "aggregation": "arithmetic_mean",
+    "outcome": "numerical_match",
+    "all_metrics_within_tolerance": true,
+    "reference_scope": "author repository implementation under shared experimental controls; paper fidelity is assessed separately",
+    "reference_paper_discrepancies": [
+      {
+        "choice": "Final encoder normalization",
+        "description": "The author encoder applies an additional LayerNorm after the last block and before projection; Algorithm 1 projects the final block output directly. The adaptation preserves the author operation.",
+        "paper_evidence": [
+          "paper.pdf p.13 Algorithm 1, lines 8\u201311: block LayerNorm followed by projection"
+        ],
+        "author_evidence": [
+          "/author-repo/model/iTransformer.py:26",
+          "/author-repo/model/iTransformer.py:38",
+          "/author-repo/layers/Transformer_EncDec.py:71",
+          "/author-repo/layers/Transformer_EncDec.py:76"
+        ]
+      }
+    ]
+  },
+  "alignment": {
+    "status": "skipped"
+  },
+  "result_review": {
+    "verdict": "pass",
+    "artifact_hash": "81835329341d462c41df12d8916c93eaa1bd5ed6c95e47c7a212cbd512a64d21",
+    "findings": [],
+    "unknowns": [],
+    "paper_discrepancies": [
+      {
+        "choice": "Final encoder normalization",
+        "description": "The author encoder applies an additional LayerNorm after the last block and before projection; Algorithm 1 projects the final block output directly. The adaptation preserves the author operation.",
+        "paper_evidence": [
+          "paper.pdf p.13 Algorithm 1, lines 8\u201311: block LayerNorm followed by projection"
+        ],
+        "author_evidence": [
+          "/author-repo/model/iTransformer.py:26",
+          "/author-repo/model/iTransformer.py:38",
+          "/author-repo/layers/Transformer_EncDec.py:71",
+          "/author-repo/layers/Transformer_EncDec.py:76"
+        ]
+      }
+    ]
+  },
+  "author_paper_discrepancies": [
+    {
+      "choice": "Final encoder normalization",
+      "description": "The author encoder applies an additional LayerNorm after the last block and before projection; Algorithm 1 projects the final block output directly. The adaptation preserves the author operation.",
+      "paper_evidence": [
+        "paper.pdf p.13 Algorithm 1, lines 8\u201311: block LayerNorm followed by projection"
+      ],
+      "author_evidence": [
+        "/author-repo/model/iTransformer.py:26",
+        "/author-repo/model/iTransformer.py:38",
+        "/author-repo/layers/Transformer_EncDec.py:71",
+        "/author-repo/layers/Transformer_EncDec.py:76"
+      ]
+    }
+  ],
+  "mode": "controlled",
+  "limitations": [
+    "Verifier judgments are advisory evidence, not correctness proofs.",
+    "Training epoch records are untrusted declarations checked against launch logs, not optimizer instrumentation."
+  ]
+}
