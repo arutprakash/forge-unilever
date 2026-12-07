@@ -20,15 +20,26 @@ flowchart LR
 
 **Docker** isolates the two implementations. **LangGraph** is available for orchestration and resumable runs. Both implementations use the same three seeds, typically **42, 43, and 44**, and Forge reports the mean error across them. [Architecture](ARCHITECTURE.md) · [LangGraph setup](reproduction/langgraph_engine/README.md)
 
+### Agent roles
+
+- **Planning agents** extract requirements from the paper and review the proposed protocol before Forge freezes it.
+- **Separate coding agents** adapt the author’s repository and build the independent implementation. Only the author branch receives the reference code.
+- **Review agents** check the implementations and, when enabled, the LLM judge explains alignment with the paper and author code. Forge computes the numerical metrics from replayed predictions.
+
 ## How to run
 
-From the repository root, start Docker and make sure your Codex CLI login is available. Replace `paperN` with the numbered folder in the [paper index](papers/README.md) and set the author repository URL. Change the dataset path if the paper uses a different CSV.
+From the repository root, start Docker and sign in to the Codex CLI. Run the environment check first. It checks Docker access, that you’re running as a non-root user, and that the Codex login cache is available. Continue when it reports `"ready": true`.
+
+```bash
+python3 forge.py preflight
+```
+
+Replace `paperN` with the numbered folder in the [paper index](papers/README.md) and set the author repository URL. Change the dataset path if the paper uses a different CSV.
 
 ```bash
 PAPER=paperN
 AUTHOR_REPO=https://github.com/OWNER/REPO
 
-python3 forge.py preflight
 python3 -u forge.py run \
   --paper "papers/${PAPER}/${PAPER}.pdf" \
   --dataset datasets/ETTh1.csv \
@@ -37,7 +48,7 @@ python3 -u forge.py run \
   --benchmark-suite autoreproduce
 ```
 
-The benchmark flag adds the LLM judge. To use LangGraph, install its dependencies and add `--engine langgraph`. [Run options](reproduction/README.md) · [LangGraph commands](reproduction/langgraph_engine/README.md#same-inputs-switch-the-engine)
+The benchmark flag adds the LLM judge. For LangGraph, install its dependencies, then run `.venv-langgraph/bin/python forge.py preflight --engine langgraph` to check those dependencies and SQLite checkpoint support. Use that same Python interpreter and `--engine langgraph` for the run. [Run options](reproduction/README.md) · [LangGraph commands](reproduction/langgraph_engine/README.md#same-inputs-switch-the-engine)
 
 ## Where to find evidence
 

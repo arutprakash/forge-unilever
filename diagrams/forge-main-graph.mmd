@@ -1,0 +1,39 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	understand(understand)
+	plan(plan)
+	verify_protocol(verify_protocol)
+	freeze(freeze)
+	author_branch(author_branch)
+	generated_branch(generated_branch)
+	evaluate(evaluate)
+	result_verify(result_verify)
+	alignment_node(alignment_node)
+	report_node(report_node)
+	failure(failure)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> understand;
+	alignment_node --> report_node;
+	author_branch --> generated_branch;
+	evaluate --> result_verify;
+	freeze --> author_branch;
+	generated_branch -.-> evaluate;
+	generated_branch -.-> failure;
+	plan --> verify_protocol;
+	result_verify -.-> alignment_node;
+	result_verify -.-> report_node;
+	understand --> plan;
+	verify_protocol -.-> failure;
+	verify_protocol -.-> freeze;
+	verify_protocol -.-> plan;
+	failure --> __end__;
+	report_node --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
+

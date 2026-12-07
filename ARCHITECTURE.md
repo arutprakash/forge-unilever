@@ -1,13 +1,10 @@
-# Proposed LangGraph multi-agent architecture
+# Forge multi-agent architecture
 
-Status: architecture specification with an opt-in implementation in
-[`reproduction/langgraph_engine`](reproduction/langgraph_engine/README.md).
-The implementation is written but not runtime-validated: no model training,
-agents, benchmark campaigns or tests were launched during implementation.
-The default engine remains the original Python orchestrator; select the new
-engine with `--engine langgraph` and the original with `--engine legacy`.
-This design specifies a paper-only reproduction system with independently
-executed author references and a separate workflow for improving orchestration.
+Forge supports time-series point forecasting. The original Python orchestrator
+is the default. Use `--engine langgraph` to select the opt-in implementation
+described here, which covers reproduction and a separate orchestration-improvement
+workflow. Completed LangGraph runs and the scope of validation are documented below.
+[LangGraph engine guide](reproduction/langgraph_engine/README.md)
 
 ## System purpose and scope
 
@@ -24,9 +21,9 @@ Two explicit experiment modes prevent misleading conclusions:
 | Published-experiment reproduction | Paper's dataset/version, splits, preprocessing, tuning budget and evaluation | Agreement with the specified published experiment, subject to documented gaps |
 | Controlled implementation comparison | Shared prospectively fixed protocol for both implementations | Agreement under that protocol; not necessarily reproduction of the printed table |
 
-The current 30-paper collection primarily tests time-series methods. The 25-paper
-point-forecasting group is a development opportunity, not evidence of cross-domain
-generality. The other groups need different task adapters even when using ETTh1.
+The current run catalog covers time-series point forecasting. Other task families
+require task-specific adapters and evaluation evidence, including when they share
+the ETTh1 dataset. [Paper run catalog](papers/README.md)
 
 ## Holistic architecture: two separate LangGraph workflows
 
@@ -102,9 +99,9 @@ flowchart TB
 | Trusted evaluator | Metric formulas, aggregation, target access, coverage and invalid-output handling |
 | Comparison | Primary metrics, direction, tolerance rationale and uncertainty/repeated-seed policy |
 
-Initial adapters: point forecasting, exogenous forecasting, conformal prediction,
-probabilistic forecasting and imputation. Classification, vision, graphs and other
-domains require additional independently validated adapters and evaluation papers.
+Point forecasting is the enabled adapter. Exogenous forecasting, conformal
+prediction, probabilistic forecasting, and imputation require independently
+validated adapters and evaluators before they can run.
 An adapter registry entry is not trusted merely because an agent proposed it.
 Evaluator tests should use independent fixtures, known answers and adversarial
 invalid outputs; the reproduction agent cannot approve its own evaluator.
@@ -490,8 +487,10 @@ reviewed against execution logs. SQLite/node caching provides recovery scaffoldi
 hard process termination may require Docker cleanup. Existing legacy archives
 cannot be resumed as LangGraph attempts and should not be relabeled.
 
-All new paths require runtime validation before results can be trusted. Source
-construction and syntax inspection do not establish successful Docker execution,
-agent behavior, model compatibility, checkpoint recovery or fair cross-domain
-performance. The user explicitly requested no training or testing during this
-implementation; no such runs have been performed.
+The LangGraph engine has host regression coverage and completed point-forecasting
+runs with three shared seeds, fresh prediction replay, and alignment scoring.
+The Paper 1 export includes a result recheck of its original sealed execution.
+Paper 6 completed with a numerical mismatch, which the run and judge reports
+record. This validation covers the recorded configurations. Recovery behavior,
+other paper configurations, and cross-domain performance require their own evidence.
+[Paper 1 results](papers/paper1/paper1.langgraph/committed/lg-recheck-20261130T214252Z-e076ac/RESULTS.md) · [Paper 6 results](papers/paper6/paper6.langgraph/committed/lg-paper6-20261201-updated/RESULTS.md) · [Validation history](FIXES.md)

@@ -1,0 +1,26 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	implement(implement)
+	verify(verify)
+	lock(lock)
+	train(train)
+	training_verify(training_verify)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> implement;
+	implement --> verify;
+	lock --> train;
+	train --> training_verify;
+	training_verify -. &nbsp;stop&nbsp; .-> __end__;
+	training_verify -.-> implement;
+	verify -. &nbsp;stop&nbsp; .-> __end__;
+	verify -.-> implement;
+	verify -.-> lock;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
+
