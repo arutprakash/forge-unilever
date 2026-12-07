@@ -1,0 +1,33 @@
+{
+  "summary": "The recorded outcome is a numerical match under the stated comparison policy. The comparison uses a freshly executed author implementation rather than a published benchmark result. Method fidelity and copying are not automatically established, and verifier judgments are advisory rather than proofs of correctness. Training epoch records are declarations checked against launch logs, not optimizer instrumentation.",
+  "claims": [
+    {
+      "path": "status",
+      "value": "verified"
+    },
+    {
+      "path": "comparison.outcome",
+      "value": "numerical_match"
+    },
+    {
+      "path": "comparison.all_metrics_within_tolerance",
+      "value": true
+    },
+    {
+      "path": "comparison.published_reference_used_for_pass_fail",
+      "value": false
+    },
+    {
+      "path": "comparison.method_fidelity",
+      "value": "not automatically established"
+    },
+    {
+      "path": "comparison.copying_assessment",
+      "value": "not automatically established; inspect source and action traces"
+    },
+    {
+      "path": "result_review.verdict",
+      "value": "pass"
+    }
+  ]
+}

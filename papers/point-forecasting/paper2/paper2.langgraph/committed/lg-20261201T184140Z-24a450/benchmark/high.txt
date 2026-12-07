@@ -1,0 +1,23 @@
+1. The training code reads the protocol’s ordered feature list, fits per-channel population statistics on training rows, and constructs chronological windows whose target horizons stay within their splits. It also takes the dimensions and training controls from the protocol and seeds each invocation. The code does not independently validate the dataset identifier or timestamps, and no execution evidence is provided to confirm the input data or actual run.
+
+Score: [18/20 points]
+
+2. The model follows the paper’s stated order: reversible zero-mean normalization, rFFT, low-pass selection, one complex linear layer, zero padding, irFFT and inverse normalization. Its population-variance formula, bins 1–60, default FFT normalization and amplitude correction match the frozen implementation assumptions.
+
+Score: [20/20 points]
+
+3. A single `nn.Linear` operates on each channel with shared weights, and the model produces 456 time steps, covering the 360-step lookback and 96-step horizon. The 60-to-76 projection and padding to 229 rFFT bins match the controlled indexing choices. The layer’s bias and initialization use framework defaults, as required for unspecified paper choices.
+
+Score: [20/20 points]
+
+4. Training uses time-domain MSE over the full backcast and forecast, while checkpoint selection uses forecast-only validation MSE. The prediction loop streams the final 96 steps per request. Seed repetition and test evaluation are correctly left to the host, but no execution evidence confirms the interface or checkpoint behavior in a run.
+
+Score: [19/20 points]
+
+5. The supplied code contains no identifiable author-reference implementation, author source, or paper-versus-author discrepancy record. The contract requires the actual author model and its method-specific defaults; the paper-only implementation cannot establish their preservation. With no author source or execution evidence, the finding is inconclusive.
+
+Score: [0/20 points]
+
+Total: 77/100 points.
+
+Score explanation: The paper-only model and training logic closely match the frozen choices; deductions reflect unverified data and execution behavior and the missing author-reference evidence, whose fidelity remains inconclusive.

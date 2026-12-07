@@ -85,7 +85,7 @@ def verify_run(root):
         path = root / relative
         if not path.resolve().is_relative_to(root) or path.is_symlink() or not path.is_file() or sha256(path) != expected:
             raise ValueError(f'Missing or altered artifact: {relative}')
-    for path in [root / 'audit/events.jsonl', *root.glob('*/audit/events.jsonl'), *root.glob('*/*/audit/events.jsonl')]:
-        if path.is_file():
+    for path in root.rglob('events.jsonl'):
+        if path.is_file() and 'audit' in path.relative_to(root).parts:
             verify_chain(path)
     return {'verified_files': len(seal['files']), 'seal_sha256': sha256(root / 'audit-seal.json')}

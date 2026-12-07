@@ -1,0 +1,66 @@
+{
+  "summary": "The controlled comparison reports a numerical match against the executed author implementation, and the result review passed. This is a workbook-inspired policy, not an official published benchmark; paper fidelity and copying are not automatically established. The record also identifies a discrepancy between the paper and author implementation concerning the zero-frequency component. Verifier judgments are advisory, and training epoch records are untrusted declarations checked against launch logs rather than optimizer instrumentation.",
+  "claims": [
+    {
+      "path": "status",
+      "value": "verified"
+    },
+    {
+      "path": "mode",
+      "value": "controlled"
+    },
+    {
+      "path": "comparison.outcome",
+      "value": "numerical_match"
+    },
+    {
+      "path": "comparison.all_metrics_within_tolerance",
+      "value": true
+    },
+    {
+      "path": "comparison.policy.basis",
+      "value": "Workbook-inspired numerical reproduction; not an official implementation of a published benchmark"
+    },
+    {
+      "path": "comparison.published_reference_used_for_pass_fail",
+      "value": false
+    },
+    {
+      "path": "comparison.method_fidelity",
+      "value": "not automatically established"
+    },
+    {
+      "path": "comparison.copying_assessment",
+      "value": "not automatically established; inspect source and action traces"
+    },
+    {
+      "path": "result_review.verdict",
+      "value": "pass"
+    },
+    {
+      "path": "author_paper_discrepancies",
+      "value": [
+        {
+          "choice": "Zero-frequency component before inverse FFT",
+          "description": "The paper describes adding a zero DC component after interpolation; the author model includes the input DC bin in the learned projection and writes its outputs starting at index zero, without inserting a zero DC component.",
+          "paper_evidence": [
+            "paper.pdf p. 5, section 3.3, Complex Frequency Linear Interpolation"
+          ],
+          "author_evidence": [
+            "/author-repo/models/FITS.py:41",
+            "/author-repo/models/FITS.py:50",
+            "/author-repo/models/FITS.py:52",
+            "/author-repo/models/FITS.py:53"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "limitations",
+      "value": [
+        "Verifier judgments are advisory evidence, not correctness proofs.",
+        "Training epoch records are untrusted declarations checked against launch logs, not optimizer instrumentation."
+      ]
+    }
+  ]
+}

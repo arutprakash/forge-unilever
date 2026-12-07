@@ -1,0 +1,23 @@
+**1. Common protocol and preprocessing.** Both training scripts read the ordered features from the protocol, calculate training-row population statistics, standardize development data, and construct chronological windows with forecast targets inside their respective splits. The generated script uses the protocol’s dimensions, seed, batch size, shuffle setting, Adam learning rate, epoch budget, constant schedule and patience. The contract identifies the dataset as SuppliedCSV; the script reads the supplied CSV path rather than checking that identifier. No execution evidence is provided to confirm the supplied data or completed runs, so source inspection cannot establish full compliance.
+
+Score: [18/20 points]
+
+**2. Paper-only forecasting pipeline.** The generated model follows the paper’s stated order: reversible zero-mean normalization, rFFT, low-pass selection, one complex linear projection, zero padding, irFFT and inverse normalization. It implements the contract’s population-variance formula, default FFT convention and amplitude correction. The reference instead uses sample variance and includes DC in its projection; those differences are consistent with the separate branch responsibilities and are not deductions from the paper-only implementation.
+
+Score: [20/20 points]
+
+**3. Shared weights, span and frequency choices.** The generated model applies one complex linear layer across channels and returns the full 456-step lookback-plus-horizon span. Its default maps bins 1–60 to 76 bins, prepends zero DC and pads to 229 rFFT bins, matching the controlled assumptions. The reference’s shared configuration instead projects from index zero, as identified in the verified discrepancy. The generated layer’s framework-default bias and initialization are acceptable because the paper leaves them unspecified.
+
+Score: [20/20 points]
+
+**4. Training loss, selection and inference.** The generated `Windows` target contains the backcast and forecast, and training minimizes their combined time-domain MSE as required by the paper-only assumption. The supplied reference training script instead uses forecast-only MSE, which is permitted for the author branch. Both select checkpoints using forecast-only validation MSE and expose a streamed forecast interface. The host owns test-window coverage, metrics and seed repetition. No execution evidence confirms that training, checkpoint selection or streaming completed, accounting for the deduction.
+
+Score: [18/20 points]
+
+**5. Author-reference preservation.** The supplied reference model has the evidenced author behavior: it projects a spectrum starting at DC and writes the projection starting at index zero, whereas paper section 3.3 calls for an added zero DC component. That difference should be recorded as a paper discrepancy, not “fixed” in either branch. The reference script also uses forecast-only training loss. However, the excerpt and stated source locations do not establish that the actual repository assets were preserved unchanged in an executable reference, and no execution or discrepancy-record evidence is supplied. The criterion therefore remains substantially inconclusive rather than demonstrating a changed author computation.
+
+Score: [10/20 points]
+
+**Overall score: 86/100 points**
+
+Score explanation: The paper-only code closely follows the frozen pipeline, dimensions and training assumptions; deductions reflect absent execution evidence and inconclusive verification of author-source preservation and discrepancy recording.

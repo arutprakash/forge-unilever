@@ -1,0 +1,36 @@
+**Similarities**
+
+- Both active model configurations use shared temporal layers: each channel is processed independently, with no cross-channel mixing, hidden layers, or nonlinear activations. Linear applies one map; DLinear applies two maps and sums their outputs; NLinear subtracts and restores the last observation.
+- Both DLinear implementations use a 25-point, stride-one moving average with 12 repeated endpoint values on each side. The residual is the input minus the trend. Both use PyTorch’s default `nn.Linear` bias and initialization; the commented visualization initialization is inactive.
+- Under the supplied protocol, both training scripts use the same training-only population statistics, zero-standard-deviation handling, stride-one windows, Adam settings, MSE loss, validation calculation, and patience-based stopping. Both seed Python, NumPy, and PyTorch.
+
+**Differences**
+
+- In `author_models/NLinear.py`, `seq_last` is detached; in `ForecastModel.forward`, `last` remains in the computation graph. The forward values and model-parameter gradients are the same, but gradients with respect to the input can differ. This does not affect the shown training loop, where input windows do not require gradients. Detachment is unspecified by the paper contract, so this is an author-code difference rather than a demonstrated paper violation.
+- The author models support `individual=True` per-channel layers; the generated model supports shared layers only. The supplied author `build_model` sets `individual=False`, so the active controlled architectures match. The generated code therefore has narrower configurable coverage, not a difference in this experiment.
+- The generated trainer checks that the protocol names Adam and rejects nonfinite validation loss. The standard trainer directly uses Adam. These checks do not change normal execution under the supplied protocol.
+- No execution results are supplied. The code supports a controlled comparison, but it does not demonstrate matching measured results or the paper’s broader Transformer comparisons.
+
+**Scoring**
+
+The active forward pipelines have the same modules and data flow. A small deduction reflects the author models’ additional per-channel configuration, which the generated model does not expose.
+
+Overall Structure: 24/25
+
+All active Linear and DLinear operations match, including padding and default linear-layer settings. NLinear’s undetached last value changes input-gradient behavior, and the generated model lacks the author’s individual-layer option; neither difference contradicts an explicit paper choice for this controlled run.
+
+Model Details: 24/25
+
+The supplied optimizer, learning rate, batch size, schedule, and elementwise mean MSE agree. The generated optimizer-name check does not change behavior for the specified Adam protocol, so no deduction is warranted.
+
+Training Details: 25/25
+
+Preprocessing, windows, seed handling, updates, validation, and early stopping agree for valid finite data. The nonfinite-loss check creates a different failure path, while the NLinear gradient distinction has no effect on the shown raw-input training loop. No runs are available to verify outcomes, so a small deduction reflects that operational difference and the evidence limit.
+
+Experimental Integrity: 24/25
+
+Total Score: 97/100
+
+The segments are **not completely equivalent** as general model implementations because of NLinear’s input-gradient behavior and the author’s optional individual-channel mode. For the supplied shared-channel training protocol, their model outputs and training process are functionally aligned.
+
+Score explanation: Shared temporal models and controlled training closely match; deductions reflect the optional author configuration, input-gradient behavior, and differing failure handling, with execution outcomes unverified.

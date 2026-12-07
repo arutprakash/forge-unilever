@@ -1,0 +1,49 @@
+{
+  "dataset": "ETTh1",
+  "evaluation": {
+    "all_test_windows": true,
+    "metrics": [
+      "mse",
+      "mae"
+    ],
+    "stride": 1,
+    "test_only_after_selection": true,
+    "units": "standardized"
+  },
+  "features": [
+    "HUFL",
+    "HULL",
+    "MUFL",
+    "MULL",
+    "LUFL",
+    "LULL",
+    "OT"
+  ],
+  "horizon": 96,
+  "interval_seconds": 3600,
+  "lookback": 336,
+  "models": [
+    "Linear",
+    "NLinear",
+    "DLinear"
+  ],
+  "seed": 42,
+  "split": {
+    "test_end": 14400,
+    "train_end": 8640,
+    "validation_end": 11520
+  },
+  "standardization": "per-channel training mean and population standard deviation",
+  "timestamp_column": "date",
+  "training": {
+    "batch_size": 64,
+    "checkpoint_selection": "lowest validation MSE",
+    "drop_last": false,
+    "learning_rate": 0.001,
+    "max_epochs": 50,
+    "optimizer": "Adam",
+    "patience": 5,
+    "schedule": "constant",
+    "training_shuffle": true
+  }
+}

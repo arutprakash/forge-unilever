@@ -1,0 +1,28 @@
+{
+  "execution_rate": 1.0,
+  "metric_gaps": [
+    {
+      "model": "OLS",
+      "metric": "mse",
+      "gap": 0.00479015726424421
+    },
+    {
+      "model": "OLS",
+      "metric": "mae",
+      "gap": 0.010725392304629522
+    },
+    {
+      "model": "OLS_IN",
+      "metric": "mse",
+      "gap": 0.0221900623508854
+    },
+    {
+      "model": "OLS_IN",
+      "metric": "mae",
+      "gap": 0.031803572686900636
+    }
+  ],
+  "mean_gap_across_model_metrics": 0.01737729615166494,
+  "formula": "abs(reference-candidate)/max(reference,candidate); zero/zero=0",
+  "scope": "custom FITS/task metrics; not the 13-task official aggregate"
+}

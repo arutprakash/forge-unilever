@@ -1,0 +1,18 @@
+1. **Target and data controls.** The code selects TimeMixer, preserves the protocol’s feature order, uses the specified lookback and horizon, and fits population standard deviations on training rows only. Its stride-one windows keep training and validation targets within their respective endpoints, and selection uses no test rows. However, `train.py` reads no timestamp column, so the required hourly interval is not checked. Test-window coverage is the host’s responsibility and cannot be verified from this code.
+Score: [18/20 points]
+
+2. **Multiscale embedding and PDM.** The implementation builds four scales using three average-pooling steps, embeds each into 16 dimensions, and applies two PDM blocks. It uses the specified moving-average decomposition and channel feedforward residual. The kernel, padding, layer dimensions and residual interpretation match the documented paper-only assumptions. The paper leaves bias, initialization and model normalization unspecified, so the PyTorch defaults and absence of extra normalization do not warrant a paper-based deduction. No author-reference code is presented to assess.
+Score: [20/20 points]
+
+3. **Seasonal and trend mixing.** The code sequentially propagates seasonal information from fine to coarse and trend information from coarse to fine, adding each result residually at the adjacent scale. Each temporal mixer has two linear layers with an intermediate GELU, matching the cited equations and controlled dimensions.
+Score: [20/20 points]
+
+4. **Forecasting and ensemble.** Each scale maps its temporal dimension to the horizon and then projects the representation to the seven variates. The model sums the scale predictions, and training calculates MSE on that sum, matching the predictor and ensemble-loss evidence. The linear-layer bias and initialization are unspecified by the paper and are covered by the documented framework-default assumption.
+Score: [20/20 points]
+
+5. **Training and selection.** The code iteratively fits Adam using ensemble MSE and reads the batch size, learning rate, shuffle, drop-last, epoch limit, schedule and patience from the protocol. It saves the lowest-validation-MSE checkpoint and seeds Python, NumPy and PyTorch from the supplied seed. The host owns seed repetition and final metric aggregation; actual executions and their results are not shown, so those later stages remain inconclusive.
+Score: [20/20 points]
+
+**Total: 98/100 points**
+
+Score explanation: The implementation closely follows the specified architecture, data windows and training controls; the deduction reflects the missing hourly timestamp check, while host-side evaluation and completed runs remain unverified.

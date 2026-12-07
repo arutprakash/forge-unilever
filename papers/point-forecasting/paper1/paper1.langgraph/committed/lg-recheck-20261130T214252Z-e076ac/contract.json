@@ -1,0 +1,202 @@
+{
+  "mode": "controlled",
+  "adapter": "point_forecasting",
+  "protocol": {
+    "dataset": "ETTh1",
+    "models": [
+      "Linear",
+      "NLinear",
+      "DLinear"
+    ],
+    "lookback": 336,
+    "horizon": 96,
+    "features": [
+      "HUFL",
+      "HULL",
+      "MUFL",
+      "MULL",
+      "LUFL",
+      "LULL",
+      "OT"
+    ],
+    "split": {
+      "train_end": 8640,
+      "validation_end": 11520,
+      "test_end": 14400
+    },
+    "standardization": "per-channel training mean and population standard deviation",
+    "seed": 42,
+    "training": {
+      "optimizer": "Adam",
+      "learning_rate": 0.001,
+      "batch_size": 64,
+      "max_epochs": 50,
+      "patience": 5,
+      "schedule": "constant",
+      "checkpoint_selection": "lowest validation MSE",
+      "training_shuffle": true,
+      "drop_last": false
+    },
+    "evaluation": {
+      "units": "standardized",
+      "metrics": [
+        "mse",
+        "mae"
+      ],
+      "stride": 1,
+      "all_test_windows": true,
+      "test_only_after_selection": true
+    },
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "timestamp_column": "date",
+    "interval_seconds": 3600
+  },
+  "method_settings": {
+    "paper_choices": {
+      "direct_shared_temporal_mapping": {
+        "status": "explicit",
+        "value": "Each model maps 336 input timesteps directly to 96 future timesteps independently per channel using weights shared across the seven channels; no cross-channel mixing.",
+        "evidence": [
+          "Paper p. 4 \u00a74 and Fig. 2: W is T by L, shared across variates, without spatial correlations; p. 2 \u00a72 defines direct multi-step prediction."
+        ]
+      },
+      "linear": {
+        "status": "explicit",
+        "value": "One temporal linear layer, 336 inputs and 96 outputs.",
+        "evidence": [
+          "Paper p. 4 \u00a74: vanilla Linear is a one-layer linear model."
+        ]
+      },
+      "nlinear": {
+        "status": "explicit",
+        "value": "Subtract each channel\u2019s last observed value, apply the shared temporal layer, then add that value to every forecast step.",
+        "evidence": [
+          "Paper p. 4 \u00a74: NLinear subtracts the last value, applies a linear layer and adds it back."
+        ]
+      },
+      "dlinear": {
+        "status": "explicit",
+        "value": "Moving-average trend with kernel 25; remainder is input minus trend; independently map each component through a shared-across-channels temporal layer and sum forecasts.",
+        "evidence": [
+          "Paper p. 4 \u00a74 and Fig. 2: moving-average decomposition and sum of two linear outputs; p. 9 Appendix B.2 specifies kernel 25."
+        ]
+      },
+      "loss": {
+        "status": "assumption",
+        "value": "Mean squared error over all forecast elements for training and validation.",
+        "evidence": [
+          "Paper p. 4 \u00a75.1 specifies MSE as an evaluation metric; p. 9 Appendix B.2 refers other hyperparameters to code, and does not establish the training loss."
+        ]
+      },
+      "bias": {
+        "status": "unspecified",
+        "value": null,
+        "evidence": [
+          "Paper p. 4 \u00a74 gives a simplified linear equation; p. 9 Appendix B.2 gives parameter counts, neither definitively specifies learned bias."
+        ]
+      },
+      "initialization": {
+        "status": "unspecified",
+        "value": null,
+        "evidence": [
+          "Paper p. 11 Appendix D.3 specifies 1/L weights for visualizations, not general experiment initialization."
+        ]
+      },
+      "padding_and_alignment": {
+        "status": "unspecified",
+        "value": null,
+        "evidence": [
+          "Paper p. 4 \u00a74 and p. 9 Appendix B.2 describe moving average and kernel size, without boundary padding or alignment details."
+        ]
+      },
+      "dataset_normalization": {
+        "status": "assumption",
+        "value": "Per-feature training-only population mean and standard deviation; replace zero standard deviation by one, as specified by execution-contract.json training_preprocessing.",
+        "evidence": [
+          "Paper p. 10 Appendix D.1 discusses normalizing test data using training mean and variance but does not specify all scaling details."
+        ]
+      },
+      "nlinear_last_value_gradient": {
+        "status": "unspecified",
+        "value": null,
+        "evidence": [
+          "Paper p. 4 \u00a74 describes subtraction and addition but does not specify gradient detachment."
+        ]
+      },
+      "activation_and_extra_layers": {
+        "status": "explicit",
+        "value": "No additional nonlinear activation or hidden layers in the paper\u2019s described one-layer temporal maps.",
+        "evidence": [
+          "Paper p. 4 \u00a74 calls Linear a one-layer linear model and describes DLinear as two one-layer linear maps."
+        ]
+      }
+    },
+    "controlled_implementation": "For paper-unspecified choices, independent code uses documented framework defaults; author branch preserves actual author defaults. Record differences for final alignment, not automatically as violations. For independent DLinear, use centered 25-point average with 12 repeated edge values at each end to retain length, as an operational assumption only; do not require changing author padding. Use framework default bias and initialization; do not infer absence of bias or enforce parameter counts from the simplified equation. NLinear may use framework default gradient behavior; record differences.",
+    "preprocessing_contract": "Training receives raw train+validation CSV rows, not standardized values. Candidate fits per-feature mean and population std on rows [0, train_end), replaces zero std by one, and standardizes its train/validation inputs and targets. The host does not supply a scaler or standardized training CSV.",
+    "optimization": "Use protocol training controls, MSE loss and lowest validation MSE checkpoint. Host invokes one run per active seed, not a candidate seed loop. Host owns test windows, scaling at final inference, replay and metric aggregation per execution-contract.json.",
+    "window_convention": "Controlled assumption: train targets lie wholly in [0, 8640), validation targets wholly in [8640, 11520); validation inputs may use earlier history. Use stride-one eligible training and validation windows. Host owns test coverage."
+  },
+  "rubric": [
+    {
+      "id": 1,
+      "criterion": "Verify direct 336-to-96 point forecasts for all seven channels, shared temporal weights across channels, without cross-channel mixing, and correct Linear layer.",
+      "evidence": [
+        "Paper p. 4 \u00a74 and Fig. 2",
+        "contract.json protocol and method_settings.paper_choices"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 2,
+      "criterion": "Verify NLinear subtracts each channel\u2019s final input value and adds it back to the direct temporal prediction.",
+      "evidence": [
+        "Paper p. 4 \u00a74",
+        "contract.json method_settings.paper_choices"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 3,
+      "criterion": "Verify DLinear uses a kernel-25 moving-average trend and input-minus-trend remainder, separate temporal maps and summed predictions; review unspecified padding as an alignment difference rather than an automatic violation.",
+      "evidence": [
+        "Paper p. 4 \u00a74 and Fig. 2; p. 9 Appendix B.2",
+        "contract.json method_settings.paper_choices"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 4,
+      "criterion": "Verify candidate fits training-only per-channel population scaling from raw training rows, applies it to train and validation inputs and targets, and follows the controlled MSE optimization and validation checkpoint controls.",
+      "evidence": [
+        "Paper p. 10 Appendix D.1",
+        "execution-contract.json training_preprocessing and training",
+        "contract.json protocol and method_settings.paper_choices"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 5,
+      "criterion": "Verify candidate reads the active seed and provides finite correctly shaped standardized direct forecasts with deterministic replay, while host owns seed repetition, test window coverage and MSE/MAE evaluation; assess unspecified bias and initialization against documented defaults without imposing a parameter-count equality.",
+      "evidence": [
+        "Paper p. 4 \u00a7\u00a74\u20135.1; p. 9 Appendix B.2; p. 11 Appendix D.3",
+        "execution-contract.json training, inference and evaluation",
+        "contract.json protocol and method_settings.paper_choices"
+      ],
+      "max_score": 20
+    }
+  ],
+  "assumptions": [
+    "Controlled protocol uses the supplied ETTh1 label as an experiment label, not independent identification of the CSV. Profile contains 17,420 rows and seven numeric headers; controls use the first 14,400 rows: train [0,8640), validation [8640,11520), test [11520,14400). First timestamps and cadence are profile/control metadata; host validates CSV coverage.",
+    "The supplied common controls select lookback 336, horizon 96, three seeds and the listed optimizer and training schedule; they are reproducible controlled choices, not established published hyperparameters. Paper p. 9 Appendix B.2 supports lookback 336; p. 5 Table 2 includes horizon 96.",
+    "Training MSE, exact scaling, window convention and independent moving-average boundary implementation are controlled choices, not demonstrated paper facts. The author branch retains its own unspecified architecture defaults; document material differences.",
+    "The paper\u2019s 1/L initialization applies to a visualization experiment (p. 11 Appendix D.3), not necessarily main results.",
+    "Available profile is metadata only; training/validation CSV is a host-provided execution asset, unavailable in this planning worker. No pretrained weights are required by the described method. Transformer baseline implementations and other benchmark datasets are unavailable and unnecessary for this controlled scope.",
+    "Supported host metrics are standardized MSE and MAE; other metrics, including CRPS and interval coverage/width, are unsupported by the available adapters. No execution results or test observations are available at this stage."
+  ],
+  "unresolved": [],
+  "target_claim": "Paper p. 4 \u00a7\u00a74\u20135.2 and p. 5 Table 2 report that shared temporal LTSF-Linear models forecast multivariate series and often outperform transformer baselines. This controlled experiment evaluates Linear, NLinear and DLinear on the supplied dataset label and protocol at lookback 336 and horizon 96, using host MSE and MAE. It does not establish the paper\u2019s cross-dataset Transformer superiority or reproduce its full published comparison; those comparators and datasets are not supplied."
+}

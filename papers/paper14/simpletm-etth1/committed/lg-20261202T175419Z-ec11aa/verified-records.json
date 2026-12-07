@@ -1,0 +1,174 @@
+{
+  "status": "verified",
+  "comparison": {
+    "policy": {
+      "name": "forge-executed-reference-v1",
+      "basis": "Workbook-inspired numerical reproduction; not an official implementation of a published benchmark",
+      "metrics": [
+        "mse",
+        "mae"
+      ],
+      "relative_tolerance": 0.05,
+      "reference": "freshly executed and replayed author implementation on the identical protocol and dataset",
+      "require_prediction_replay": true,
+      "require_all_models": true,
+      "source": {
+        "workbook": "Forge_candidate_papers_and_benchmarks.xlsx",
+        "sha256": "a4e6b1fbecc74edc8a4b01600811c1144f06b6fb1b4dfc11042afb5198bc01c9",
+        "sheet": "Related benchmarks",
+        "cells": [
+          "A10:K10",
+          "A4:K4",
+          "A2:K2",
+          "A9:K9"
+        ],
+        "inspiration": [
+          "AutoReproduce: execution rate and relative performance gap",
+          "RECLAIM: pin targets before execution and trace numbers to runs",
+          "Artisan: distinguish execution failure from numerical mismatch; copying requires review",
+          "AutoExperiment: a 5% comparison band (adopted here as an explicit Forge policy)"
+        ]
+      }
+    },
+    "published_reference": null,
+    "published_reference_used_for_pass_fail": false,
+    "execution_rate": 1.0,
+    "stages": {
+      "author": {
+        "status": "evaluated",
+        "training_review": "pass"
+      },
+      "generated": {
+        "status": "evaluated",
+        "training_review": "pass"
+      }
+    },
+    "models": [
+      {
+        "model": "SimpleTM",
+        "metrics": {
+          "mse": {
+            "author": 0.4373084411722604,
+            "generated": 0.5308151526728957,
+            "difference": 0.09350671150063528,
+            "relative_gap": 0.21382324852906737,
+            "absolute_relative_gap": 0.21382324852906737,
+            "within_tolerance": false
+          },
+          "mae": {
+            "author": 0.4486074739343305,
+            "generated": 0.5355684201807193,
+            "difference": 0.08696094624638878,
+            "relative_gap": 0.1938464053746875,
+            "absolute_relative_gap": 0.1938464053746875,
+            "within_tolerance": false
+          }
+        }
+      }
+    ],
+    "method_fidelity": "not automatically established",
+    "copying_assessment": "not automatically established; inspect source and action traces",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "run_count": 3,
+    "aggregation": "arithmetic_mean",
+    "outcome": "metric_mismatch",
+    "all_metrics_within_tolerance": false,
+    "reference_scope": "author repository implementation under shared experimental controls; paper fidelity is assessed separately",
+    "reference_paper_discrepancies": [
+      {
+        "choice": "Geometric attention",
+        "description": "The paper gives a sum of softmax dot-product attention and a separately value-multiplied, reduced wedge term. The author implementation mixes dot scores and wedge magnitudes before one softmax and value multiplication; its default alpha=1 removes the dot-score contribution.",
+        "paper_evidence": [
+          "Paper p. 6, Section 4, equation (5)"
+        ],
+        "author_evidence": [
+          "/author-repo/layers/SWTAttention_Family.py:149",
+          "/author-repo/layers/SWTAttention_Family.py:159",
+          "/author-repo/layers/SWTAttention_Family.py:167",
+          "/author-repo/run.py:89"
+        ]
+      },
+      {
+        "choice": "Projection and wavelet order in Figure 1",
+        "description": "The Figure 1 caption describes wavelet transformation followed by projection, whereas the author model projects before the wavelet transform. The construction text on the same page also specifies projection first.",
+        "paper_evidence": [
+          "Paper p. 3, Figure 1 caption and Section 3 construction"
+        ],
+        "author_evidence": [
+          "/author-repo/model/SimpleTM.py:68",
+          "/author-repo/layers/SWTAttention_Family.py:112"
+        ]
+      }
+    ]
+  },
+  "alignment": {
+    "status": "skipped"
+  },
+  "result_review": {
+    "verdict": "pass",
+    "artifact_hash": "03abcb50f4a4453adbac684baa3f23bc0df15a83a7fddd0de3be5039df6bf6da",
+    "findings": [],
+    "unknowns": [],
+    "paper_discrepancies": [
+      {
+        "choice": "Geometric attention",
+        "description": "The paper gives a sum of softmax dot-product attention and a separately value-multiplied, reduced wedge term. The author implementation mixes dot scores and wedge magnitudes before one softmax and value multiplication; its default alpha=1 removes the dot-score contribution.",
+        "paper_evidence": [
+          "Paper p. 6, Section 4, equation (5)"
+        ],
+        "author_evidence": [
+          "/author-repo/layers/SWTAttention_Family.py:149",
+          "/author-repo/layers/SWTAttention_Family.py:159",
+          "/author-repo/layers/SWTAttention_Family.py:167",
+          "/author-repo/run.py:89"
+        ]
+      },
+      {
+        "choice": "Projection and wavelet order in Figure 1",
+        "description": "The Figure 1 caption describes wavelet transformation followed by projection, whereas the author model projects before the wavelet transform. The construction text on the same page also specifies projection first.",
+        "paper_evidence": [
+          "Paper p. 3, Figure 1 caption and Section 3 construction"
+        ],
+        "author_evidence": [
+          "/author-repo/model/SimpleTM.py:68",
+          "/author-repo/layers/SWTAttention_Family.py:112"
+        ]
+      }
+    ]
+  },
+  "author_paper_discrepancies": [
+    {
+      "choice": "Geometric attention",
+      "description": "The paper gives a sum of softmax dot-product attention and a separately value-multiplied, reduced wedge term. The author implementation mixes dot scores and wedge magnitudes before one softmax and value multiplication; its default alpha=1 removes the dot-score contribution.",
+      "paper_evidence": [
+        "Paper p. 6, Section 4, equation (5)"
+      ],
+      "author_evidence": [
+        "/author-repo/layers/SWTAttention_Family.py:149",
+        "/author-repo/layers/SWTAttention_Family.py:159",
+        "/author-repo/layers/SWTAttention_Family.py:167",
+        "/author-repo/run.py:89"
+      ]
+    },
+    {
+      "choice": "Projection and wavelet order in Figure 1",
+      "description": "The Figure 1 caption describes wavelet transformation followed by projection, whereas the author model projects before the wavelet transform. The construction text on the same page also specifies projection first.",
+      "paper_evidence": [
+        "Paper p. 3, Figure 1 caption and Section 3 construction"
+      ],
+      "author_evidence": [
+        "/author-repo/model/SimpleTM.py:68",
+        "/author-repo/layers/SWTAttention_Family.py:112"
+      ]
+    }
+  ],
+  "mode": "controlled",
+  "limitations": [
+    "Verifier judgments are advisory evidence, not correctness proofs.",
+    "Training epoch records are untrusted declarations checked against launch logs, not optimizer instrumentation."
+  ]
+}

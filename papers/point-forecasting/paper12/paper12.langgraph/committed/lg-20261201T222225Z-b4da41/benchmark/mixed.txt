@@ -1,0 +1,31 @@
+**1. Target and data controls.** The reference `train.py` selects TimeMixer, reads through the validation endpoint, checks hourly timestamps, fits per-feature population statistics on training rows, and constructs stride-one windows whose targets stay within their respective partitions. The generated code preserves feature order, training-only scaling, the specified window boundaries, and protocol-driven input and forecast lengths.
+
+The generated code reads the entire feature column set before slicing at the validation endpoint, so test values are loaded into memory even though they do not enter scaling, windows, or checkpoint selection. It also excludes the timestamp column and therefore does not verify the hourly interval. These are deductions against criterion 1; test-window coverage remains host-owned.
+
+Score: [16/20 points]
+
+**2. Multiscale embedding and PDM.** The reference uses average pooling, two configured PDM blocks, and moving-average decomposition. Its configured embedding uses a circular convolution, dropout, and per-window normalization. The generated model instead uses the frozen paper-only assumptions: four scales from three pooling steps, a linear 7-to-16 embedding, two PDM blocks, endpoint-replicated moving averages, and a channel feedforward residual.
+
+Those differences from the author implementation do not warrant a deduction: the contract expressly assigns the paper-only branch its documented assumptions and preserves author computations separately. The supplied author code is consistent with the stated architectural difference, though execution and preservation of a separate author-reference artifact are not independently evidenced here.
+
+Score: [20/20 points]
+
+**3. Seasonal and trend mixing.** The reference `MultiScaleSeasonMixing` propagates residual updates from fine to coarse, while `MultiScaleTrendMixing` propagates them from coarse to fine. Both use adjacent temporal dimensions and two linear layers with GELU. The generated `PDM` implements the same sequential directions and residual propagation, with the controlled hidden dimensions specified in the contract. Its trend modules are indexed in forward scale order and traversed in reverse, which produces the required behavior.
+
+Score: [20/20 points]
+
+**4. Forecast and ensemble.** The reference maps each scale’s temporal axis to the horizon, projects representations to variates, sums forecasts, and then applies finest-scale denormalization. The generated model performs the per-scale temporal mapping and variate projection, sums the predictions, and trains on ensemble MSE. Its separate projection per scale is compatible with the paper-only assumptions; the paper does not specify sharing.
+
+The missing final denormalization is not a paper-only defect: the verified discrepancy identifies it as an additional author operation absent from the paper’s sum equation. Bias is unspecified by the paper, and generated `nn.Linear` layers use the documented PyTorch defaults; no bias-absence deduction is justified.
+
+Score: [20/20 points]
+
+**5. Fitting and selection.** Both training scripts use iterative Adam optimization on ensemble MSE, protocol-driven batch size, shuffling, learning rate, epoch limit and patience, and select the lowest validation MSE. The generated script seeds Python, NumPy and PyTorch from the supplied seed and records checkpoint and epoch evidence. The host owns seed repetition and standardized MSE/MAE aggregation.
+
+The code supports the prescribed process, but no actual training logs, selected checkpoints, repeated-seed runs, or host evaluation results are supplied. Under criterion 5, those later-stage outcomes are inconclusive rather than demonstrated.
+
+Score: [18/20 points]
+
+**Overall Score: 94/100 points**
+
+Score explanation: The paper-only architecture and controlled training logic closely follow the frozen contract; deductions reflect missing timestamp validation, loading test rows before slicing, and unavailable execution and evaluation evidence.

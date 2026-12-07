@@ -1,0 +1,693 @@
+{
+  "agent_id": "codex:default",
+  "artifacts": {
+    "reference": "/Users/adelaiderow/forge-unilever/papers/paper1/langgraph/runs/paper1-langgraph-20261126-review-consistency/graph-attempts/reference/attempt-0",
+    "reproduction": "/Users/adelaiderow/forge-unilever/papers/paper1/langgraph/runs/paper1-langgraph-20261126-review-consistency/graph-attempts/reproduction/attempt-0"
+  },
+  "execution_details": {
+    "planning_usage": [],
+    "reference_modifications": [
+      {
+        "category": "experimental_validity",
+        "patch": "patches/common.py.patch",
+        "path": "common.py",
+        "reason": "Protocol-driven feature ordering, train-only scaling, complete split windows and portable author model construction replace the original data provider."
+      },
+      {
+        "category": "experimental_validity",
+        "patch": "patches/train.py.patch",
+        "path": "train.py",
+        "reason": "Adapt author Adam/MSE training for frozen controls, full batches, validation-only selection, no test before selection, LR logging and portable checkpoints."
+      },
+      {
+        "category": "experimental_validity",
+        "patch": "patches/predict.py.patch",
+        "path": "predict.py",
+        "reason": "Standalone inference exports every ordered standardized test window from the selected checkpoint without repository dependencies."
+      }
+    ],
+    "review_usage": {
+      "reviews/forge-review-5f6236e4ba": {
+        "models": [],
+        "tokens": {
+          "cache_write_input_tokens": 0,
+          "cached_input_tokens": 4352,
+          "input_tokens": 34506,
+          "output_tokens": 517,
+          "reasoning_output_tokens": 51
+        },
+        "turns": 1,
+        "usd": null,
+        "usd_note": "Subscription cost is not inferred from token counts."
+      },
+      "reviews/forge-review-c6f0f11a94": {
+        "models": [],
+        "tokens": {
+          "cache_write_input_tokens": 0,
+          "cached_input_tokens": 8448,
+          "input_tokens": 34387,
+          "output_tokens": 401,
+          "reasoning_output_tokens": 0
+        },
+        "turns": 1,
+        "usd": null,
+        "usd_note": "Subscription cost is not inferred from token counts."
+      },
+      "reviews/forge-review-dd0ec2844f": {
+        "models": [],
+        "tokens": {
+          "cache_write_input_tokens": 0,
+          "cached_input_tokens": 0,
+          "input_tokens": 31403,
+          "output_tokens": 210,
+          "reasoning_output_tokens": 0
+        },
+        "turns": 1,
+        "usd": null,
+        "usd_note": "Subscription cost is not inferred from token counts."
+      },
+      "reviews/forge-review-de99df7c11": {
+        "models": [],
+        "tokens": {
+          "cache_write_input_tokens": 0,
+          "cached_input_tokens": 0,
+          "input_tokens": 36413,
+          "output_tokens": 479,
+          "reasoning_output_tokens": 0
+        },
+        "turns": 1,
+        "usd": null,
+        "usd_note": "Subscription cost is not inferred from token counts."
+      }
+    },
+    "workers": {
+      "reference": [
+        {
+          "artifact": "/Users/adelaiderow/forge-unilever/papers/paper1/langgraph/runs/paper1-langgraph-20261126-review-consistency/graph-attempts/reference/attempt-0",
+          "attempt": 0,
+          "token_usage": {
+            "models": [],
+            "tokens": {
+              "cache_write_input_tokens": 0,
+              "cached_input_tokens": 205056,
+              "input_tokens": 258034,
+              "output_tokens": 5422,
+              "reasoning_output_tokens": 162
+            },
+            "turns": 1,
+            "usd": null,
+            "usd_note": "Subscription cost is not inferred from token counts."
+          }
+        }
+      ],
+      "reproduction": [
+        {
+          "artifact": "/Users/adelaiderow/forge-unilever/papers/paper1/langgraph/runs/paper1-langgraph-20261126-review-consistency/graph-attempts/reproduction/attempt-0",
+          "attempt": 0,
+          "token_usage": {
+            "models": [],
+            "tokens": {
+              "cache_write_input_tokens": 0,
+              "cached_input_tokens": 129536,
+              "input_tokens": 166563,
+              "output_tokens": 4100,
+              "reasoning_output_tokens": 116
+            },
+            "turns": 1,
+            "usd": null,
+            "usd_note": "Subscription cost is not inferred from token counts."
+          }
+        }
+      ]
+    }
+  },
+  "failure": null,
+  "metric_differences": {
+    "all_metrics_within_tolerance": true,
+    "copying_assessment": "not automatically established; inspect source and action traces",
+    "execution_rate": 1.0,
+    "method_fidelity": "not automatically established",
+    "models": [
+      {
+        "metrics": {
+          "mae": {
+            "absolute_relative_gap": 0.015584867991139444,
+            "author": 0.4083132951740442,
+            "difference": -0.006363508804314633,
+            "generated": 0.40194978636972956,
+            "relative_gap": -0.015584867991139444,
+            "within_tolerance": true
+          },
+          "mse": {
+            "absolute_relative_gap": 0.01924520361138226,
+            "author": 0.3858072190669203,
+            "difference": -0.007424938485684041,
+            "generated": 0.37838228058123624,
+            "relative_gap": -0.01924520361138226,
+            "within_tolerance": true
+          }
+        },
+        "model": "Linear"
+      },
+      {
+        "metrics": {
+          "mae": {
+            "absolute_relative_gap": 0.00836347197818485,
+            "author": 0.3984570802923309,
+            "difference": 0.00333248462553426,
+            "generated": 0.40178956491786516,
+            "relative_gap": 0.00836347197818485,
+            "within_tolerance": true
+          },
+          "mse": {
+            "absolute_relative_gap": 0.006807791579618552,
+            "author": 0.3786296057806866,
+            "difference": 0.00257763144202805,
+            "generated": 0.38120723722271466,
+            "relative_gap": 0.006807791579618552,
+            "within_tolerance": true
+          }
+        },
+        "model": "NLinear"
+      },
+      {
+        "metrics": {
+          "mae": {
+            "absolute_relative_gap": 0.00439809056297325,
+            "author": 0.4060282304182159,
+            "difference": 0.0017857489285030836,
+            "generated": 0.407813979346719,
+            "relative_gap": 0.00439809056297325,
+            "within_tolerance": true
+          },
+          "mse": {
+            "absolute_relative_gap": 0.003920919574851733,
+            "author": 0.38167453667960777,
+            "difference": 0.00149651516208954,
+            "generated": 0.3831710518416973,
+            "relative_gap": 0.003920919574851733,
+            "within_tolerance": true
+          }
+        },
+        "model": "DLinear"
+      }
+    ],
+    "outcome": "numerical_match",
+    "policy": {
+      "basis": "Workbook-inspired numerical reproduction; not an official implementation of a published benchmark",
+      "metrics": [
+        "mse",
+        "mae"
+      ],
+      "name": "forge-executed-reference-v1",
+      "reference": "freshly executed and replayed author implementation on the identical protocol and dataset",
+      "relative_tolerance": 0.05,
+      "require_all_models": true,
+      "require_prediction_replay": true,
+      "source": {
+        "cells": [
+          "A10:K10",
+          "A4:K4",
+          "A2:K2",
+          "A9:K9"
+        ],
+        "inspiration": [
+          "AutoReproduce: execution rate and relative performance gap",
+          "RECLAIM: pin targets before execution and trace numbers to runs",
+          "Artisan: distinguish execution failure from numerical mismatch; copying requires review",
+          "AutoExperiment: a 5% comparison band (adopted here as an explicit Forge policy)"
+        ],
+        "sha256": "a4e6b1fbecc74edc8a4b01600811c1144f06b6fb1b4dfc11042afb5198bc01c9",
+        "sheet": "Related benchmarks",
+        "workbook": "Forge_candidate_papers_and_benchmarks.xlsx"
+      }
+    },
+    "published_reference": {
+      "cells": [
+        "C2:P2",
+        "T2"
+      ],
+      "note": "Workbook-transcribed paper Table 2 references, context only; shared training settings differ. Memorization and historical partial-test-batch risk noted in workbook.",
+      "sheet": "Core 30",
+      "source_sha256": "a4e6b1fbecc74edc8a4b01600811c1144f06b6fb1b4dfc11042afb5198bc01c9",
+      "source_workbook": "Forge_candidate_papers_and_benchmarks.xlsx",
+      "values": {
+        "DLinear": {
+          "mae": 0.399,
+          "mse": 0.375
+        },
+        "Linear": {
+          "mae": 0.397,
+          "mse": 0.375
+        },
+        "NLinear": {
+          "mae": 0.394,
+          "mse": 0.374
+        }
+      }
+    },
+    "published_reference_used_for_pass_fail": false,
+    "stages": {
+      "author": {
+        "status": "evaluated"
+      },
+      "paper-only": {
+        "status": "evaluated"
+      }
+    }
+  },
+  "paper_id": "paper1.langgraph",
+  "protocol_id": "60d946ec7af06510d79ab64bcd6e7b38977667c8690aff1fd65764aa3b86d9c8",
+  "qualitative_alignment": {
+    "approved": true,
+    "feedback": [],
+    "rubric": {
+      "architecture": {
+        "rationale": "In models.py, Forecast shares each temporal map across variates, implements NLinear\u2019s last-value subtraction and restoration, and sums separate trend and remainder maps for DLinear, consistent with Section 4. Its width-25 moving average matches Appendix B.2. The bias-free layers are consistent with the Section 4 equation, but the paper does not conclusively resolve learned biases; Appendix B.2\u2019s simplified parameter counts alone do not prove their absence. Replicated endpoint padding and default random initialization are documented assumptions where the general experiment is unspecified. Appendix D.3 specifies 1/L initialization for the visualization experiment, not all training.",
+        "score": 4
+      },
+      "data_and_preprocessing": {
+        "rationale": "data.py load_data uses the specified feature order and training-only per-channel population statistics. Windows produces stride-one targets confined to each split, with preceding context permitted. The supplied source does not verify timestamp cadence or ordering, so those properties depend on the trusted dataset.",
+        "score": 4
+      },
+      "experimental_integrity": {
+        "rationale": "train.py selects all checkpoints before constructing test windows and generates predictions for all test windows without dropping the final batch. Trusted evaluation is stated to have occurred; the implementation documentation\u2019s earlier pre-training status is stale and is not treated as evidence that final execution failed. Metrics and execution logs need not be embedded in the supplied source evidence.",
+        "score": 4
+      },
+      "training_and_selection": {
+        "rationale": "train.py applies the frozen Adam, learning-rate, batch, shuffle, epoch, patience, seed and validation-MSE checkpoint controls. predict.py loads the selected model for test prediction. The protocol overrides the paper\u2019s experimental settings.",
+        "score": 4
+      }
+    }
+  },
+  "reference_metrics": {
+    "dataset_sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066",
+    "mean": [
+      7.937742245659508,
+      2.0210386567335163,
+      5.079770601157927,
+      0.7461858799957015,
+      2.781762386375555,
+      0.7884531235540096,
+      17.1282616982271
+    ],
+    "prediction_shape": [
+      2785,
+      96,
+      7
+    ],
+    "protocol_sha256": "b2100f99a3b7cde7285f438871caab6c3c09368e9477467b571da220a8844e1f",
+    "replay_verified": true,
+    "results": [
+      {
+        "forecast_elements": 1871520,
+        "mae": 0.4083132951740442,
+        "model": "Linear",
+        "mse": 0.3858072190669203,
+        "predictions_sha256": "1f71fd0374e05acd02b768a749d1a3713d40646e903ba8cd669d782afeb2c93f"
+      },
+      {
+        "forecast_elements": 1871520,
+        "mae": 0.3984570802923309,
+        "model": "NLinear",
+        "mse": 0.3786296057806866,
+        "predictions_sha256": "5d32b823954968acd705296b2766b7cbccb03f10a3e9565ca3e5da8e26f05b81"
+      },
+      {
+        "forecast_elements": 1871520,
+        "mae": 0.4060282304182159,
+        "model": "DLinear",
+        "mse": 0.38167453667960777,
+        "predictions_sha256": "b167bbcabedeaeab415cef5e40b8e0aa2402e1379ff1edac2eea2f3851692ea5"
+      }
+    ],
+    "scale": [
+      5.81274940914376,
+      2.0901046504075986,
+      5.51879357903625,
+      1.9263792741329897,
+      1.0235226594952223,
+      0.6302366362251974,
+      9.176491024944383
+    ],
+    "test_target_start_rows": [
+      11520,
+      14304
+    ],
+    "units": "standardized"
+  },
+  "reproduction_metrics": {
+    "dataset_sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066",
+    "mean": [
+      7.937742245659508,
+      2.0210386567335163,
+      5.079770601157927,
+      0.7461858799957015,
+      2.781762386375555,
+      0.7884531235540096,
+      17.1282616982271
+    ],
+    "prediction_shape": [
+      2785,
+      96,
+      7
+    ],
+    "protocol_sha256": "b2100f99a3b7cde7285f438871caab6c3c09368e9477467b571da220a8844e1f",
+    "replay_verified": true,
+    "results": [
+      {
+        "forecast_elements": 1871520,
+        "mae": 0.40194978636972956,
+        "model": "Linear",
+        "mse": 0.37838228058123624,
+        "predictions_sha256": "43ceb6f825e925df3f6a55f930feec87861802205f33db264123a58d85626bd1"
+      },
+      {
+        "forecast_elements": 1871520,
+        "mae": 0.40178956491786516,
+        "model": "NLinear",
+        "mse": 0.38120723722271466,
+        "predictions_sha256": "8c852852d4bb106e38664bc7442404602e5986b3998b41beb0c6107fb1204536"
+      },
+      {
+        "forecast_elements": 1871520,
+        "mae": 0.407813979346719,
+        "model": "DLinear",
+        "mse": 0.3831710518416973,
+        "predictions_sha256": "78c1f7f37c60479b64cba321cd4ea0d752e7f1f7f3e219635da6bec8659c5184"
+      }
+    ],
+    "scale": [
+      5.81274940914376,
+      2.0901046504075986,
+      5.51879357903625,
+      1.9263792741329897,
+      1.0235226594952223,
+      0.6302366362251974,
+      9.176491024944383
+    ],
+    "test_target_start_rows": [
+      11520,
+      14304
+    ],
+    "units": "standardized"
+  },
+  "resource_usage": null,
+  "resource_usage_note": "Not measured by the host orchestrator.",
+  "review_consistency": {
+    "approval_changed": false,
+    "rubric_changes": {},
+    "status": "consistent"
+  },
+  "schema_version": 1,
+  "stages": {
+    "alignment": {
+      "elapsed_seconds": 14.069097582949325,
+      "status": "complete"
+    },
+    "evaluation": {
+      "elapsed_seconds": 67.48596224997891,
+      "status": "complete"
+    },
+    "planning": {
+      "assistance": {
+        "feedback_items": 0,
+        "feedback_rounds": 0
+      },
+      "attempts": 1,
+      "elapsed_seconds": 13.020552291010972,
+      "final_validation": {
+        "approved": true,
+        "deterministic": true,
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "rationale": "The selected Linear, NLinear, and DLinear models are paper-defined direct multi-step forecasting baselines. Architecture details are supplied by the paper and need not appear in the neutral control schema.",
+              "score": 4
+            },
+            "data_and_preprocessing": {
+              "rationale": "ETTh1, its seven variates, chronological splits, and training-only per-channel standardization support the paper's multivariate forecasting task.",
+              "score": 4
+            },
+            "experimental_integrity": {
+              "rationale": "The common lookback, horizon, seed, standardized metrics, and stride-one test evaluation support a controlled comparison. The protocol reserves test data until after selection; this is a design assessment, not a claim that execution has been verified.",
+              "score": 4
+            },
+            "training_and_selection": {
+              "rationale": "The fixed optimizer and training controls, validation-MSE checkpoint selection, and held-out test evaluation form a coherent pre-execution selection procedure. The shared protocol explicitly overrides paper settings.",
+              "score": 4
+            }
+          }
+        }
+      },
+      "first_validation": {
+        "approved": true,
+        "deterministic": true,
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "rationale": "The selected Linear, NLinear, and DLinear models are paper-defined direct multi-step forecasting baselines. Architecture details are supplied by the paper and need not appear in the neutral control schema.",
+              "score": 4
+            },
+            "data_and_preprocessing": {
+              "rationale": "ETTh1, its seven variates, chronological splits, and training-only per-channel standardization support the paper's multivariate forecasting task.",
+              "score": 4
+            },
+            "experimental_integrity": {
+              "rationale": "The common lookback, horizon, seed, standardized metrics, and stride-one test evaluation support a controlled comparison. The protocol reserves test data until after selection; this is a design assessment, not a claim that execution has been verified.",
+              "score": 4
+            },
+            "training_and_selection": {
+              "rationale": "The fixed optimizer and training controls, validation-MSE checkpoint selection, and held-out test evaluation form a coherent pre-execution selection procedure. The shared protocol explicitly overrides paper settings.",
+              "score": 4
+            }
+          }
+        }
+      },
+      "repair_attempts": 0,
+      "status": "complete",
+      "validation_history": [
+        {
+          "approved": true,
+          "deterministic": true,
+          "semantic": {
+            "approved": true,
+            "feedback": [],
+            "rubric": {
+              "architecture": {
+                "rationale": "The selected Linear, NLinear, and DLinear models are paper-defined direct multi-step forecasting baselines. Architecture details are supplied by the paper and need not appear in the neutral control schema.",
+                "score": 4
+              },
+              "data_and_preprocessing": {
+                "rationale": "ETTh1, its seven variates, chronological splits, and training-only per-channel standardization support the paper's multivariate forecasting task.",
+                "score": 4
+              },
+              "experimental_integrity": {
+                "rationale": "The common lookback, horizon, seed, standardized metrics, and stride-one test evaluation support a controlled comparison. The protocol reserves test data until after selection; this is a design assessment, not a claim that execution has been verified.",
+                "score": 4
+              },
+              "training_and_selection": {
+                "rationale": "The fixed optimizer and training controls, validation-MSE checkpoint selection, and held-out test evaluation form a coherent pre-execution selection procedure. The shared protocol explicitly overrides paper settings.",
+                "score": 4
+              }
+            }
+          }
+        }
+      ]
+    },
+    "reference": {
+      "assistance": {
+        "feedback_items": 0,
+        "feedback_rounds": 0
+      },
+      "attempts": 1,
+      "elapsed_seconds": 166.69707141601248,
+      "final_validation": {
+        "approved": true,
+        "deterministic": true,
+        "feedback": [],
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "rationale": "common.py:make_model sets individual=False. models/Linear.py:Model applies one shared temporal projection, and models/NLinear.py:Model subtracts and restores the last observation, consistent with section 4. models/DLinear.py:series_decomp and Model use a 25-point moving average, separate shared projections, and their sum, consistent with section 4 and appendix B.2. The nn.Linear layers have learned biases; section 4's displayed formula omits them, but the paper does not explicitly resolve whether its linear layers include biases, so this is an acknowledged ambiguity rather than a demonstrated contradiction. Default random initialization is consistent with appendix D.3's description of 1/L initialization specifically for visualization. Endpoint replication is a reasonable boundary assumption where the supplied paper does not specify padding.",
+              "score": 4
+            },
+            "data_and_preprocessing": {
+              "rationale": "common.py:load_data selects the frozen feature order and applies per-channel training means and population standard deviations. Windows preserves chronological order, uses preceding context, and confines forecast targets to each split. The constant-channel scale fallback is documented. These choices implement the frozen controls; appendix D.1 discusses normalization using training statistics.",
+              "score": 4
+            },
+            "experimental_integrity": {
+              "rationale": "train.py:run completes selection for all models before loading test rows. common.py:predict and predict.py export standardized predictions in chronological stride-one window order from the selected checkpoint, consistent with the frozen interface and section 5.1's forecasting evaluation. Full training and trusted evaluation are pending, as permitted at readiness; the smoke test does not establish final performance.",
+              "score": 4
+            },
+            "training_and_selection": {
+              "rationale": "train.py:run implements seeded Adam training with the frozen learning rate, constant schedule, shuffled training, all batches, a 50-epoch limit, and patience 5. Validation MSE is weighted by batch size and the lowest value selects each checkpoint. These frozen controls override paper experiment settings; appendix B.2 does not fully specify the training hyperparameters.",
+              "score": 4
+            }
+          }
+        }
+      },
+      "first_validation": {
+        "approved": true,
+        "deterministic": true,
+        "feedback": [],
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "rationale": "common.py:make_model sets individual=False. models/Linear.py:Model applies one shared temporal projection, and models/NLinear.py:Model subtracts and restores the last observation, consistent with section 4. models/DLinear.py:series_decomp and Model use a 25-point moving average, separate shared projections, and their sum, consistent with section 4 and appendix B.2. The nn.Linear layers have learned biases; section 4's displayed formula omits them, but the paper does not explicitly resolve whether its linear layers include biases, so this is an acknowledged ambiguity rather than a demonstrated contradiction. Default random initialization is consistent with appendix D.3's description of 1/L initialization specifically for visualization. Endpoint replication is a reasonable boundary assumption where the supplied paper does not specify padding.",
+              "score": 4
+            },
+            "data_and_preprocessing": {
+              "rationale": "common.py:load_data selects the frozen feature order and applies per-channel training means and population standard deviations. Windows preserves chronological order, uses preceding context, and confines forecast targets to each split. The constant-channel scale fallback is documented. These choices implement the frozen controls; appendix D.1 discusses normalization using training statistics.",
+              "score": 4
+            },
+            "experimental_integrity": {
+              "rationale": "train.py:run completes selection for all models before loading test rows. common.py:predict and predict.py export standardized predictions in chronological stride-one window order from the selected checkpoint, consistent with the frozen interface and section 5.1's forecasting evaluation. Full training and trusted evaluation are pending, as permitted at readiness; the smoke test does not establish final performance.",
+              "score": 4
+            },
+            "training_and_selection": {
+              "rationale": "train.py:run implements seeded Adam training with the frozen learning rate, constant schedule, shuffled training, all batches, a 50-epoch limit, and patience 5. Validation MSE is weighted by batch size and the lowest value selects each checkpoint. These frozen controls override paper experiment settings; appendix B.2 does not fully specify the training hyperparameters.",
+              "score": 4
+            }
+          }
+        }
+      },
+      "repair_attempts": 0,
+      "status": "complete",
+      "validation_history": [
+        {
+          "approved": true,
+          "deterministic": true,
+          "feedback": [],
+          "semantic": {
+            "approved": true,
+            "feedback": [],
+            "rubric": {
+              "architecture": {
+                "rationale": "common.py:make_model sets individual=False. models/Linear.py:Model applies one shared temporal projection, and models/NLinear.py:Model subtracts and restores the last observation, consistent with section 4. models/DLinear.py:series_decomp and Model use a 25-point moving average, separate shared projections, and their sum, consistent with section 4 and appendix B.2. The nn.Linear layers have learned biases; section 4's displayed formula omits them, but the paper does not explicitly resolve whether its linear layers include biases, so this is an acknowledged ambiguity rather than a demonstrated contradiction. Default random initialization is consistent with appendix D.3's description of 1/L initialization specifically for visualization. Endpoint replication is a reasonable boundary assumption where the supplied paper does not specify padding.",
+                "score": 4
+              },
+              "data_and_preprocessing": {
+                "rationale": "common.py:load_data selects the frozen feature order and applies per-channel training means and population standard deviations. Windows preserves chronological order, uses preceding context, and confines forecast targets to each split. The constant-channel scale fallback is documented. These choices implement the frozen controls; appendix D.1 discusses normalization using training statistics.",
+                "score": 4
+              },
+              "experimental_integrity": {
+                "rationale": "train.py:run completes selection for all models before loading test rows. common.py:predict and predict.py export standardized predictions in chronological stride-one window order from the selected checkpoint, consistent with the frozen interface and section 5.1's forecasting evaluation. Full training and trusted evaluation are pending, as permitted at readiness; the smoke test does not establish final performance.",
+                "score": 4
+              },
+              "training_and_selection": {
+                "rationale": "train.py:run implements seeded Adam training with the frozen learning rate, constant schedule, shuffled training, all batches, a 50-epoch limit, and patience 5. Validation MSE is weighted by batch size and the lowest value selects each checkpoint. These frozen controls override paper experiment settings; appendix B.2 does not fully specify the training hyperparameters.",
+                "score": 4
+              }
+            }
+          }
+        }
+      ]
+    },
+    "report": {
+      "status": "complete"
+    },
+    "reproduction": {
+      "assistance": {
+        "feedback_items": 0,
+        "feedback_rounds": 0
+      },
+      "attempts": 1,
+      "elapsed_seconds": 126.55435329204192,
+      "final_validation": {
+        "approved": true,
+        "deterministic": true,
+        "feedback": [],
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "rationale": "In models.py, Forecast uses shared temporal maps without channel mixing, matching the direct multi-step formulation and weight sharing in Section 4. Its NLinear subtraction and restoration match Section 4; its DLinear trend and remainder branches match Section 4 and use the width 25 specified in Appendix B.2. The paper does not specify edge handling, so replicated endpoints are a reasonable stated assumption. All maps use bias=False: Section 4 writes the basic map as WX, but the paper does not conclusively settle whether its linear layers include learned biases, and Appendix B.2's simplified parameter counts alone do not resolve that ambiguity. The bias-free choice is therefore an assumption, not an established contradiction. Default random initialization is also a reasonable assumption for these experiments; Appendix D.3 specifies 1/L initialization for the visualization experiment.",
+              "score": 4
+            },
+            "data_and_preprocessing": {
+              "rationale": "data.py load_data preserves the protocol's feature order and applies per-channel training mean and population standard deviation. Windows constructs stride-one input and target windows with targets contained within each split and prior context available for validation and test, consistent with the forecasting formulation in Section 2 and the frozen controls. Timestamp validation is already supplied by Forge.",
+              "score": 4
+            },
+            "experimental_integrity": {
+              "rationale": "train.py selects all model checkpoints before constructing test windows, then exports standardized predictions in chronological stride-one order. predict.py reloads a compatible checkpoint and exports the same ordered predictions for trusted replay. The trusted evaluator supplies held-out MSE and MAE, so their absence from candidate source is not a departure.",
+              "score": 4
+            },
+            "training_and_selection": {
+              "rationale": "train.py uses the frozen Adam, learning rate, batch size, shuffle, epoch limit, patience, and constant schedule controls. It selects checkpoints by aggregate validation MSE with strict improvement and stops after five consecutive nonimprovements. Full training and checkpoint evidence are not required at this readiness stage.",
+              "score": 4
+            }
+          }
+        }
+      },
+      "first_validation": {
+        "approved": true,
+        "deterministic": true,
+        "feedback": [],
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "rationale": "In models.py, Forecast uses shared temporal maps without channel mixing, matching the direct multi-step formulation and weight sharing in Section 4. Its NLinear subtraction and restoration match Section 4; its DLinear trend and remainder branches match Section 4 and use the width 25 specified in Appendix B.2. The paper does not specify edge handling, so replicated endpoints are a reasonable stated assumption. All maps use bias=False: Section 4 writes the basic map as WX, but the paper does not conclusively settle whether its linear layers include learned biases, and Appendix B.2's simplified parameter counts alone do not resolve that ambiguity. The bias-free choice is therefore an assumption, not an established contradiction. Default random initialization is also a reasonable assumption for these experiments; Appendix D.3 specifies 1/L initialization for the visualization experiment.",
+              "score": 4
+            },
+            "data_and_preprocessing": {
+              "rationale": "data.py load_data preserves the protocol's feature order and applies per-channel training mean and population standard deviation. Windows constructs stride-one input and target windows with targets contained within each split and prior context available for validation and test, consistent with the forecasting formulation in Section 2 and the frozen controls. Timestamp validation is already supplied by Forge.",
+              "score": 4
+            },
+            "experimental_integrity": {
+              "rationale": "train.py selects all model checkpoints before constructing test windows, then exports standardized predictions in chronological stride-one order. predict.py reloads a compatible checkpoint and exports the same ordered predictions for trusted replay. The trusted evaluator supplies held-out MSE and MAE, so their absence from candidate source is not a departure.",
+              "score": 4
+            },
+            "training_and_selection": {
+              "rationale": "train.py uses the frozen Adam, learning rate, batch size, shuffle, epoch limit, patience, and constant schedule controls. It selects checkpoints by aggregate validation MSE with strict improvement and stops after five consecutive nonimprovements. Full training and checkpoint evidence are not required at this readiness stage.",
+              "score": 4
+            }
+          }
+        }
+      },
+      "repair_attempts": 0,
+      "status": "complete",
+      "validation_history": [
+        {
+          "approved": true,
+          "deterministic": true,
+          "feedback": [],
+          "semantic": {
+            "approved": true,
+            "feedback": [],
+            "rubric": {
+              "architecture": {
+                "rationale": "In models.py, Forecast uses shared temporal maps without channel mixing, matching the direct multi-step formulation and weight sharing in Section 4. Its NLinear subtraction and restoration match Section 4; its DLinear trend and remainder branches match Section 4 and use the width 25 specified in Appendix B.2. The paper does not specify edge handling, so replicated endpoints are a reasonable stated assumption. All maps use bias=False: Section 4 writes the basic map as WX, but the paper does not conclusively settle whether its linear layers include learned biases, and Appendix B.2's simplified parameter counts alone do not resolve that ambiguity. The bias-free choice is therefore an assumption, not an established contradiction. Default random initialization is also a reasonable assumption for these experiments; Appendix D.3 specifies 1/L initialization for the visualization experiment.",
+                "score": 4
+              },
+              "data_and_preprocessing": {
+                "rationale": "data.py load_data preserves the protocol's feature order and applies per-channel training mean and population standard deviation. Windows constructs stride-one input and target windows with targets contained within each split and prior context available for validation and test, consistent with the forecasting formulation in Section 2 and the frozen controls. Timestamp validation is already supplied by Forge.",
+                "score": 4
+              },
+              "experimental_integrity": {
+                "rationale": "train.py selects all model checkpoints before constructing test windows, then exports standardized predictions in chronological stride-one order. predict.py reloads a compatible checkpoint and exports the same ordered predictions for trusted replay. The trusted evaluator supplies held-out MSE and MAE, so their absence from candidate source is not a departure.",
+                "score": 4
+              },
+              "training_and_selection": {
+                "rationale": "train.py uses the frozen Adam, learning rate, batch size, shuffle, epoch limit, patience, and constant schedule controls. It selects checkpoints by aggregate validation MSE with strict improvement and stops after five consecutive nonimprovements. Full training and checkpoint evidence are not required at this readiness stage.",
+                "score": 4
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "status": "complete"
+}

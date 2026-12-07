@@ -1,0 +1,93 @@
+{
+  "policy": {
+    "name": "forge-executed-reference-v1",
+    "basis": "Workbook-inspired numerical reproduction; not an official implementation of a published benchmark",
+    "metrics": [
+      "mse",
+      "mae"
+    ],
+    "relative_tolerance": 0.05,
+    "reference": "freshly executed and replayed author implementation on the identical protocol and dataset",
+    "require_prediction_replay": true,
+    "require_all_models": true,
+    "source": {
+      "workbook": "Forge_candidate_papers_and_benchmarks.xlsx",
+      "sha256": "a4e6b1fbecc74edc8a4b01600811c1144f06b6fb1b4dfc11042afb5198bc01c9",
+      "sheet": "Related benchmarks",
+      "cells": [
+        "A10:K10",
+        "A4:K4",
+        "A2:K2",
+        "A9:K9"
+      ],
+      "inspiration": [
+        "AutoReproduce: execution rate and relative performance gap",
+        "RECLAIM: pin targets before execution and trace numbers to runs",
+        "Artisan: distinguish execution failure from numerical mismatch; copying requires review",
+        "AutoExperiment: a 5% comparison band (adopted here as an explicit Forge policy)"
+      ]
+    }
+  },
+  "published_reference": null,
+  "published_reference_used_for_pass_fail": false,
+  "execution_rate": 1.0,
+  "stages": {
+    "author": {
+      "status": "evaluated",
+      "training_review": "pass"
+    },
+    "generated": {
+      "status": "evaluated",
+      "training_review": "pass"
+    }
+  },
+  "models": [
+    {
+      "model": "OLS",
+      "metrics": {
+        "mse": {
+          "author": 0.5183193706012528,
+          "generated": 0.5505446397375396,
+          "difference": 0.03222526913628687,
+          "relative_gap": 0.06217261203050431,
+          "absolute_relative_gap": 0.06217261203050431,
+          "within_tolerance": false
+        },
+        "mae": {
+          "author": 0.513506422454156,
+          "generated": 0.5327682331762995,
+          "difference": 0.019261810722143502,
+          "relative_gap": 0.03751035990959417,
+          "absolute_relative_gap": 0.03751035990959417,
+          "within_tolerance": true
+        }
+      }
+    }
+  ],
+  "method_fidelity": "not automatically established",
+  "copying_assessment": "not automatically established; inspect source and action traces",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "run_count": 3,
+  "aggregation": "arithmetic_mean",
+  "outcome": "metric_mismatch",
+  "all_metrics_within_tolerance": false,
+  "reference_scope": "author repository implementation under shared experimental controls; paper fidelity is assessed separately",
+  "reference_paper_discrepancies": [
+    {
+      "choice": "OLS fitting method",
+      "description": "The paper describes unregularized scikit-learn LinearRegression, whereas the author's OLS implementation uses Ridge with a nonzero alpha; the selected author run uses alpha 0.00001. Both use SVD. The reference preserves the author computation.",
+      "paper_evidence": [
+        "paper.pdf page 19, Appendix E, Models: OLS and OLS+IN use scikit-learn LinearRegression with an SVD solver"
+      ],
+      "author_evidence": [
+        "/author-repo/model.py:35",
+        "/author-repo/model.py:49",
+        "/author-repo/run_main.sh:15"
+      ]
+    }
+  ]
+}

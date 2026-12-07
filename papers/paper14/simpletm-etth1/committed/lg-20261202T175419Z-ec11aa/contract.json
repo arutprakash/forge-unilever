@@ -1,0 +1,298 @@
+{
+  "mode": "controlled",
+  "adapter": "point_forecasting",
+  "protocol": {
+    "dataset": "SuppliedCSV",
+    "models": [
+      "SimpleTM"
+    ],
+    "lookback": 96,
+    "horizon": 96,
+    "features": [
+      "HUFL",
+      "HULL",
+      "MUFL",
+      "MULL",
+      "LUFL",
+      "LULL",
+      "OT"
+    ],
+    "split": {
+      "train_end": 10452,
+      "validation_end": 13936,
+      "test_end": 17420
+    },
+    "standardization": "per-channel training mean and population standard deviation",
+    "seed": 42,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "timestamp_column": "date",
+    "interval_seconds": 3600,
+    "training": {
+      "optimizer": "Adam",
+      "learning_rate": 0.01,
+      "batch_size": 256,
+      "max_epochs": 10,
+      "patience": 3,
+      "schedule": "constant",
+      "checkpoint_selection": "lowest validation MSE",
+      "training_shuffle": true,
+      "drop_last": false
+    },
+    "evaluation": {
+      "units": "standardized",
+      "metrics": [
+        "mse",
+        "mae"
+      ],
+      "stride": 1,
+      "all_test_windows": true,
+      "test_only_after_selection": true
+    }
+  },
+  "method_settings": {
+    "target_models": [
+      {
+        "model": "SimpleTM",
+        "target_id": "SimpleTM",
+        "selection_reason": "Primary contribution in specification.targets; paper abstract p. 1, contributions p. 2 and conclusion p. 10 identify SimpleTM as the proposed multivariate forecasting model."
+      }
+    ],
+    "paper_choices": {
+      "projection": {
+        "status": "explicit",
+        "value": "Per-channel linear projection from L to L-prime before SWT",
+        "evidence": [
+          "Paper p. 3: Section 3 construction; Figure 1 caption conflicts with this text, so retain the text ordering for the paper-only branch and record reference discrepancies."
+        ],
+        "support": {
+          "page": 3,
+          "quote": "A) Linear Projection. We first apply a linear projection g(\u00b7; \u03b8) : RL \u2192 RL\u2032\nto embed each channel"
+        }
+      },
+      "wavelet_decomposition": {
+        "status": "explicit",
+        "value": "Stationary wavelet decomposition avoids downsampling and preserves latent length",
+        "evidence": [
+          "Paper p. 4: Section 3 and equations on p. 4 give analysis filter learning and upsampling; the quotation directly establishes non-decimation."
+        ],
+        "support": {
+          "page": 4,
+          "quote": "This is achieved by avoiding downsampling at each decomposition level, thus maintaining\nthe up-scaled length/size L\u2032."
+        }
+      },
+      "attention_projection": {
+        "status": "explicit",
+        "value": "Per scale Q, K and V use shared L-prime by L-prime matrices applied along the temporal dimension",
+        "evidence": [
+          "Paper p. 5: Section 4 gives shared matrices and dimensions in preceding text."
+        ],
+        "support": {
+          "page": 5,
+          "quote": "Q(s) = U(s)WQ, K(s) = U(s)WK, V (s) = U(s)WV , for scale s \u2208 {0, 1, \u00b7\u00b7\u00b7 , S}. (4)"
+        }
+      },
+      "attention": {
+        "status": "explicit",
+        "value": "Geometric attention combines dot-product attention with a wedge-product term reduced after applying values, scaled by square root of channel count",
+        "evidence": [
+          "Paper p. 6: Section 4 equation (5) and its following text; the quote identifies the equation, while its layout and detailed expression are in the same equation."
+        ],
+        "support": {
+          "page": 6,
+          "quote": "GeoProdAttn(Q, K, V ) = softmax\n\u0012dot-prod(Q, K)\u221a\nC\n\u0013\nV + \u03b6\n\u0012\u0012wedge-prod(Q, K)\u221a\nC\n\u0013\nV\n\u0013\n(5)"
+        }
+      },
+      "reduction": {
+        "status": "explicit",
+        "value": "Bivector magnitude reduction",
+        "evidence": [
+          "Paper p. 9: Section 6.3 reports this experimental choice."
+        ],
+        "support": {
+          "page": 9,
+          "quote": "choosing the bivector\u2019s magnitude for the reduction function \u03b6(\u00b7)."
+        }
+      },
+      "reconstruction": {
+        "status": "explicit",
+        "value": "Learnable low- and high-pass synthesis, iterating from coarsest to finest scale",
+        "evidence": [
+          "Paper p. 6: Section 5 and equation (6) describe the synthesis filters and recurrence."
+        ],
+        "support": {
+          "page": 6,
+          "quote": "The reconstruction is performed iteratively, starting from the coarsest\nscale and progressing to the finest scale."
+        }
+      },
+      "refinement": {
+        "status": "explicit",
+        "value": "Feed-forward network followed by layer normalization and forecast output, trained end to end",
+        "evidence": [
+          "Paper p. 6: Section 5."
+        ],
+        "support": {
+          "page": 6,
+          "quote": "This\nreconstructed time-domain representation \u02c6X is then passed through a feed-forward network and\nlayer normalization for final refinement, which produces the forecast output to calculate the loss.\nWe perform end-to-end training."
+        }
+      },
+      "loss": {
+        "status": "explicit",
+        "value": "mean squared error",
+        "evidence": [
+          "Paper p. 18: Appendix A uses MSE outside PEMS; controlled supplied CSV is treated as non-PEMS."
+        ],
+        "support": {
+          "page": 18,
+          "quote": "and Mean Squared Error (MSE) as the loss function oth-\nerwise."
+        }
+      },
+      "dimensions": {
+        "status": "assumption",
+        "value": {
+          "channels": 7,
+          "lookback": 96,
+          "horizon": 96,
+          "layers": 1,
+          "latent_length": 32,
+          "levels": 3
+        },
+        "evidence": [
+          "Paper Appendix A pp. 17\u201318 reports these dimensions for small-channel horizon-96 experiments; supplied dataset identity is unknown, so adoption here is controlled."
+        ]
+      },
+      "wavelet_initialization": {
+        "status": "assumption",
+        "value": "Haar/db1 analysis and synthesis filters initialized with standard coefficients, repeated per channel and learned",
+        "evidence": [
+          "Paper Appendix A p. 17 lists db1 among suitable initializations; this dataset is unidentified, so choice is controlled. Haar coefficients can be specified locally without a wavelet package."
+        ]
+      },
+      "operational_attention": {
+        "status": "assumption",
+        "value": "For each query/key token pair form antisymmetric components q_i k_j - q_j k_i for i<j; sum each component across key tokens weighted by each value-channel, then take Euclidean norm over components. Dot softmax is over key tokens. No residual is added.",
+        "evidence": [
+          "Paper \u00a74 pp. 5\u20136 and p. 9 specify a wedge, value multiplication and magnitude but leave representation and softmax axis operationally ambiguous; this is a reproducible interpretation."
+        ]
+      },
+      "boundary_and_filter_convention": {
+        "status": "assumption",
+        "value": "Use circular signal extension with same-length output; cross-correlation follows the t+k equations, and synthesis uses the same convention without an additional scaling factor.",
+        "evidence": [
+          "Paper \u00a73 p. 4 and \u00a75 p. 6 provide infinite-index sums and a padding illustration but not finite boundaries, alignment, or synthesis scaling."
+        ]
+      },
+      "feed_forward": {
+        "status": "assumption",
+        "value": "Apply shared per-channel temporal linear 32 to 32, ReLU, linear 32 to 96, then layer normalization over the 96 forecast positions.",
+        "evidence": [
+          "Paper \u00a75 p. 6 specifies feed-forward refinement and layer normalization but does not specify widths, activation, output projection, or normalization axis."
+        ]
+      },
+      "bias": {
+        "status": "unspecified",
+        "value": null,
+        "evidence": [
+          "Paper \u00a7\u00a73\u20135 pp. 3\u20136 do not explicitly specify learned biases; use framework defaults in the paper-only branch and preserve the author defaults in the reference."
+        ]
+      },
+      "non_wavelet_initialization": {
+        "status": "unspecified",
+        "value": null,
+        "evidence": [
+          "Paper \u00a7\u00a73\u20135 pp. 3\u20136 does not specify non-wavelet parameter initialization; use framework defaults for the paper-only branch."
+        ]
+      },
+      "padding": {
+        "status": "unspecified",
+        "value": null,
+        "evidence": [
+          "Paper Figure 2 p. 4 says input is padded but does not specify mode or endpoints; controlled boundary_and_filter_convention records the choice."
+        ]
+      },
+      "normalization_details": {
+        "status": "unspecified",
+        "value": null,
+        "evidence": [
+          "Paper \u00a75 p. 6 specifies layer normalization but not its axis or epsilon; controlled feed_forward specifies axis and uses framework default epsilon."
+        ]
+      },
+      "wavelet_filter_learning": {
+        "status": "explicit",
+        "value": "Learnable per-channel analysis filters, dilated by inserting 2^s-1 zeros; final approximation and per-level details",
+        "evidence": [
+          "Paper p. 4 \u00a73 gives learnable filters, dilation and coefficient definitions."
+        ],
+        "support": {
+          "page": 4,
+          "quote": "Instead of\nkeeping filter coefficients fixed, we allow the coefficients h and g to adapt to the data, i.e., mak-\ning them learnable"
+        }
+      }
+    },
+    "training_preprocessing": "Training receives raw train+validation CSV rows, not standardized values. Candidate fits per-feature mean and population std on rows [0, train_end), replaces zero std by one, and standardizes its train/validation inputs and targets. The host does not supply a scaler or standardized training CSV.",
+    "branch_roles": "Paper choices apply to the paper-only branch. Author reference preserves actual repository computations and defaults under common controls; record paper/source discrepancies without rewriting its architecture. Host handles seed repetition, test-window coverage and metrics as in execution-contract.json.",
+    "training_details": "MSE on standardized targets; Adam framework defaults apart from protocol learning rate. Train stride-one windows with targets wholly within training; validation targets wholly within validation with history permitted from training. Select lowest validation MSE, stop after three consecutive non-improving epochs up to 10, save best checkpoint. These training and window choices are controlled assumptions, not established paper settings for this dataset."
+  },
+  "rubric": [
+    {
+      "id": 1,
+      "criterion": "Both branches use the SimpleTM target and common protocol dimensions, ordered features, chronological splits, Adam controls and validation-MSE checkpoint selection; candidate performs raw-input training preprocessing exactly as specified by execution-contract.json training_preprocessing.",
+      "evidence": [
+        "contract.json protocol and method_settings.target_models",
+        "execution-contract.json training_preprocessing and training",
+        "paper p. 18 Appendix A"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 2,
+      "criterion": "Paper-only branch applies the section 3 projection and learnable non-decimated multiscale wavelet decomposition, with controlled dimensions and documented finite-boundary and initialization assumptions; author branch preserves its actual architecture and documents discrepancies.",
+      "evidence": [
+        "paper pp. 3\u20134 \u00a73",
+        "contract.json method_settings.paper_choices"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 3,
+      "criterion": "Paper-only branch implements per-scale temporal Q/K/V projections and geometric dot-plus-wedge attention with magnitude reduction, using the documented operational assumptions; reference preserves its actual operations and records discrepancies.",
+      "evidence": [
+        "paper pp. 5\u20136 \u00a74, p. 9 \u00a76.3",
+        "contract.json method_settings.paper_choices"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 4,
+      "criterion": "Paper-only branch reconstructs coarse-to-fine with learnable synthesis filters, then applies feed-forward refinement and layer normalization, using documented assumptions for underspecified dimensions and boundaries; author branch retains its implementation.",
+      "evidence": [
+        "paper p. 6 \u00a75",
+        "contract.json method_settings.paper_choices"
+      ],
+      "max_score": 20
+    },
+    {
+      "id": 5,
+      "criterion": "Both candidates expose standardized point forecasts and seed-specific checkpoints under the shared interface; host owns replay, complete test-window coverage, per-seed element-weighted MSE/MAE and aggregation. Missing later-stage evidence is inconclusive.",
+      "evidence": [
+        "execution-contract.json inference, evaluation and aggregation",
+        "contract.json protocol.evaluation",
+        "paper p. 7 \u00a76.2"
+      ],
+      "max_score": 20
+    }
+  ],
+  "assumptions": [
+    "No proposed protocol is supplied; use the profile default raw-row endpoints as exclusive chronological boundaries. Full profile reports 17,420 rows, of which only rows before validation_end are available for development; no test observations are accessed.",
+    "SuppliedCSV is a controlled label only; no external dataset identity is inferred. Use horizon 96, one layer, 32 latent positions, three levels, batch 256 and ten epochs informed by paper Appendix A, not a claim that a particular published row applies.",
+    "Learning rate 0.01, constant schedule, patience 3, shuffle, seeds, standardized metrics and training-only scaler are controlled choices; Appendix A p. 18 assigns three-epoch early stopping to baselines, not explicitly SimpleTM. CPU execution differs from the paper A100.",
+    "Haar initialization is an accessible controlled choice rather than a dataset-specific published setting; standard coefficients must be stated in later implementation. Paper-only defaults and assumptions never require changing the author reference.",
+    "MSE and MAE are the only supported metrics here. The paper also reports RMSE and MAPE for PEMS (p. 8); these are unsupported by this adapter and outside this controlled task.",
+    "The author repository and actual CSV observations are not present in the planning inputs; later stages require the real requested source and host-provided data. No checkpoints, logs, test results or performance observations are expected at this stage."
+  ],
+  "unresolved": [],
+  "target_claim": "Paper pp. 1\u20132 and 10 claim lightweight SimpleTM combines stationary wavelet tokenization and geometric attention for competitive multivariate forecasting across benchmarks. This controlled reproduction assesses SimpleTM on the supplied seven-channel hourly CSV with the frozen protocol, not the paper's cross-dataset or comparative performance claims; no comparator or published score is asserted."
+}

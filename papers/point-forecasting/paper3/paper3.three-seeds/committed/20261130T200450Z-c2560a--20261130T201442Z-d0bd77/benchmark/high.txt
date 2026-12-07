@@ -1,0 +1,18 @@
+1. **OLS forecasting model: [20/20 points]**  
+   `Forecast.forward` applies a separate temporal weight matrix and bias to each channel. With the protocol’s lookback and horizon, each channel has an unconstrained 720-to-96 affine map, with no cross-channel inputs. `train.py` fits both the weights and intercept.
+
+2. **OLS_IN model and instance normalization: [20/20 points]**  
+   `Forecast.forward` computes the mean and population standard deviation across time for each window and channel. It implements the equivalent expression `(x − mean) @ weight + (std + 1e-8) * bias + mean`, restoring predictions to the dataset’s standardized scale. The fitted bias is scaled by the window’s standard deviation plus epsilon.
+
+3. **Closed-form least-squares fitting: [20/20 points]**  
+   `train.py` uses SciPy’s SVD-based `lstsq` with `lapack_driver='gelsd'` and no regularization. OLS appends a constant feature. OLS_IN uses `[X − mu, sigma + 1e-8]` and target `Y − mu`, without an extra intercept. Prediction uses the same epsilon convention, and centering preserves the equivalent model’s row-sum-one property.
+
+4. **Frozen hyperparameters and evaluation protocol: [14/20 points]**  
+   The implementation reads the feature list, dimensions, and boundaries from the supplied protocol. `load_data` uses training-only channel means and population standard deviations, and `train.py` and `predict.py` generate every eligible test window at stride 1. However, the code uses only `p['seed']`, so it does not run seeds 42, 43, and 44. It saves standardized forecasts but does not calculate or report test MSE or MAE. It also does not check the timestamp column or hourly sampling, so compliance with the interval cannot be verified from the code.
+
+5. **Training and selection setup: [19/20 points]**  
+   `train.py` fits using training windows only, computes validation MSE, saves each model’s sole closed-form fit, and then produces its test forecasts. Epochs, learning rate, shuffling, and early stopping are unnecessary for this exact fit; the SGD step is confined to the separate `--smoke` path. A small deduction reflects that test forecasts for the first model are produced before the second model’s validation and selection, so a stricter interpretation requiring selection of all models before any test access is not met.
+
+**Final score: [93/100 points]**
+
+Score explanation: The two channelwise models and their stable, unregularized least-squares fits closely match the requested formulations. Deductions reflect the missing multi-seed runs and test metrics, unverified hourly timestamps, and the ordering of test forecasting relative to selection of both models.

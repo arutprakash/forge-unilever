@@ -1,0 +1,125 @@
+{
+  "policy": {
+    "name": "forge-executed-reference-v1",
+    "basis": "Workbook-inspired numerical reproduction; not an official implementation of a published benchmark",
+    "metrics": [
+      "mse",
+      "mae"
+    ],
+    "relative_tolerance": 0.05,
+    "reference": "freshly executed and replayed author implementation on the identical protocol and dataset",
+    "require_prediction_replay": true,
+    "require_all_models": true,
+    "source": {
+      "workbook": "Forge_candidate_papers_and_benchmarks.xlsx",
+      "sha256": "a4e6b1fbecc74edc8a4b01600811c1144f06b6fb1b4dfc11042afb5198bc01c9",
+      "sheet": "Related benchmarks",
+      "cells": [
+        "A10:K10",
+        "A4:K4",
+        "A2:K2",
+        "A9:K9"
+      ],
+      "inspiration": [
+        "AutoReproduce: execution rate and relative performance gap",
+        "RECLAIM: pin targets before execution and trace numbers to runs",
+        "Artisan: distinguish execution failure from numerical mismatch; copying requires review",
+        "AutoExperiment: a 5% comparison band (adopted here as an explicit Forge policy)"
+      ]
+    }
+  },
+  "published_reference": null,
+  "published_reference_used_for_pass_fail": false,
+  "execution_rate": 1.0,
+  "stages": {
+    "author": {
+      "status": "evaluated",
+      "elapsed_seconds": 289.167210875,
+      "llm_usage": {
+        "turns": 1,
+        "tokens": {
+          "input_tokens": 269759,
+          "cached_input_tokens": 228224,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 4362,
+          "reasoning_output_tokens": 304
+        },
+        "models": [],
+        "usd": null,
+        "usd_note": "Subscription cost is not inferred from token counts."
+      }
+    },
+    "paper-only": {
+      "status": "evaluated",
+      "elapsed_seconds": 226.88824729200002,
+      "llm_usage": {
+        "turns": 1,
+        "tokens": {
+          "input_tokens": 195738,
+          "cached_input_tokens": 165248,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 3850,
+          "reasoning_output_tokens": 82
+        },
+        "models": [],
+        "usd": null,
+        "usd_note": "Subscription cost is not inferred from token counts."
+      }
+    }
+  },
+  "models": [
+    {
+      "model": "OLS",
+      "metrics": {
+        "mse": {
+          "author": 0.43202255689931923,
+          "generated": 0.4341019736216859,
+          "difference": 0.002079416722366667,
+          "relative_gap": 0.00481321331295964,
+          "absolute_relative_gap": 0.00481321331295964,
+          "within_tolerance": true
+        },
+        "mae": {
+          "author": 0.4448749118469394,
+          "generated": 0.4496981003922934,
+          "difference": 0.004823188545354018,
+          "relative_gap": 0.010841673506222466,
+          "absolute_relative_gap": 0.010841673506222466,
+          "within_tolerance": true
+        }
+      }
+    },
+    {
+      "model": "OLS_IN",
+      "metrics": {
+        "mse": {
+          "author": 0.4357197736745956,
+          "generated": 0.4456078394152636,
+          "difference": 0.009888065740668028,
+          "relative_gap": 0.02269363553845192,
+          "absolute_relative_gap": 0.02269363553845192,
+          "within_tolerance": true
+        },
+        "mae": {
+          "author": 0.4471208384104494,
+          "generated": 0.46180798213775853,
+          "difference": 0.014687143727309115,
+          "relative_gap": 0.03284826486621177,
+          "absolute_relative_gap": 0.03284826486621177,
+          "within_tolerance": true
+        }
+      }
+    }
+  ],
+  "method_fidelity": "not automatically established",
+  "copying_assessment": "not automatically established; inspect source and action traces",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "run_count": 3,
+  "aggregation": "arithmetic_mean",
+  "outcome": "numerical_match",
+  "all_metrics_within_tolerance": true
+}

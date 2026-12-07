@@ -1,0 +1,23 @@
+1. **Direct forecasts and Linear.** The model applies `nn.Linear(lookback, horizon)` along the time dimension, independently to each channel with shared weights. With the frozen protocol, this produces direct 336-to-96 forecasts for all seven channels, without cross-channel mixing. This matches paper p. 4 §4 and Fig. 2 and the explicit contract choice.
+
+Score: [20/20 points]
+
+2. **NLinear.** The code subtracts each channel’s final input value before the temporal layer and adds it back to every forecast step, matching paper p. 4 §4. The contract leaves gradient detachment unspecified, so the code’s default gradient behavior is not a deduction.
+
+Score: [20/20 points]
+
+3. **DLinear.** The code uses a 25-point moving average, computes the remainder as input minus trend, applies separate temporal layers, and sums their outputs. This matches paper p. 4 §4 and Appendix B.2. Its replicated-edge padding is the contract’s operational assumption; the paper does not specify padding, so there is no deduction.
+
+Score: [20/20 points]
+
+4. **Scaling and training.** The code calculates per-channel population mean and standard deviation from raw training rows only, replaces zero standard deviations with one, and uses the scaled data for both inputs and targets in training and validation. It also follows the controlled MSE, Adam, learning-rate, batching, early-stopping, and lowest-validation-MSE checkpoint choices. These match the execution contract; the precise scaling and training loss are controlled assumptions rather than fully established paper facts.
+
+Score: [20/20 points]
+
+5. **Seed, inference, and evaluation.** Training reads and applies the active protocol seed. Inference validates input shape and finiteness, produces direct forecasts, checks output finiteness, and leaves test windows and metrics to the host. Framework-default bias and initialization are consistent with the contract’s unspecified choices; paper Appendix D.3’s `1/L` initialization is for visualization and does not establish a general requirement. One point is deducted because deterministic replay and finite forecasts have not been demonstrated by an execution, and the code does not explicitly enable deterministic algorithms; the evidence supports the intended behavior but cannot verify it fully.
+
+Score: [19/20 points]
+
+**Total: 99/100 points**
+
+Score explanation: The implementation matches the specified model and controlled training choices; the deduction reflects uncertainty about replay determinism and finite outputs without execution evidence.

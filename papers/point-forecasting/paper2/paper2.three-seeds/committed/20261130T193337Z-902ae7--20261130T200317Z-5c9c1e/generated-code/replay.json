@@ -1,0 +1,1 @@
+{"files":["models.py","data.py","predict.py","FITS-best.pt"],"commands":[{"model":"FITS","argv":["python","predict.py","--checkpoint","FITS-best.pt","--dataset","/inputs/dataset.csv","--protocol","/inputs/protocol.json","--output","/replay-output/FITS.npy"]}]}

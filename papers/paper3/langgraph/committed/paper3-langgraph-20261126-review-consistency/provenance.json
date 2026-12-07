@@ -1,0 +1,184 @@
+{
+  "experiment": "paper3.langgraph",
+  "source_run": "papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency",
+  "source_manifest_status": "complete",
+  "source_verification": {
+    "verified_files": 897,
+    "seal_sha256": "c9699224f1107e388963a498be1faaf82f2de91dad5be06bea22827d5e1f39d9"
+  },
+  "final_report_run": "papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency",
+  "final_report_verification": {
+    "verified_files": 897,
+    "seal_sha256": "c9699224f1107e388963a498be1faaf82f2de91dad5be06bea22827d5e1f39d9"
+  },
+  "started_utc": "2026-11-26T14:16:17.546269+00:00",
+  "finished_utc": "2026-11-26T14:28:34.481341+00:00",
+  "author": {
+    "url": "https://github.com/sir-lab/linear-forecasting.git",
+    "ref": "HEAD"
+  },
+  "author_commit": "9abf0db2b73ff27ebdaf8b852d9eca0fed660b71",
+  "inputs": {
+    "dataset.csv": {
+      "bytes": 2589657,
+      "sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066"
+    },
+    "paper.pdf": {
+      "bytes": 969981,
+      "sha256": "46c4ec662bb221f87d44f0fb874f85c1f66f84c8daa830109dd221e7ce879f61"
+    },
+    "protocol.json": {
+      "bytes": 925,
+      "sha256": "c5035d6c66890bbbf65259810ec73cdc464de6f02bf5c33624ade164e3ea0eb6"
+    }
+  },
+  "images": {
+    "runtime": {
+      "tag": "forge-runtime:20db5c5ae344",
+      "id": "sha256:1f4c96ec7e7feb94ebd5af0b0c08ae5b1c2b866c6335646e055817c619ad22d6",
+      "repo_digests": [
+        "forge-runtime@sha256:1f4c96ec7e7feb94ebd5af0b0c08ae5b1c2b866c6335646e055817c619ad22d6"
+      ]
+    },
+    "controller": {
+      "tag": "forge-controller:20db5c5ae344",
+      "id": "sha256:90f998202caa7a96e38f784feb9fda45dd3c20642ba4259a902114a0126ade29",
+      "repo_digests": [
+        "forge-controller@sha256:90f998202caa7a96e38f784feb9fda45dd3c20642ba4259a902114a0126ade29"
+      ]
+    },
+    "proxy": {
+      "tag": "forge-proxy:20db5c5ae344",
+      "id": "sha256:4b53cd916c6169ab308ba93f7405f23437b621c6f52c8fc23d77e696af9601e0",
+      "repo_digests": [
+        "forge-proxy@sha256:4b53cd916c6169ab308ba93f7405f23437b621c6f52c8fc23d77e696af9601e0"
+      ]
+    }
+  },
+  "host_sources": {
+    "audit.py": "704e90974beae7c74a8e956e62f1bc0abfb83b75af3a28ecbb55d590c8a958b0",
+    "benchmark.py": "3ee8c352c935651a9d1de935eff72a21f77844182efb6546fbd8842a244d43ba",
+    "configuration.py": "a620bcb12ff4508f47b1fd80de093244e5ff8c70f37fec652cd669f9ce3bbe39",
+    "exporter.py": "be53a25b3a38a290b6cf8939919f2ea4f6840df299a237705a0a2e15cd1dd072",
+    "pipeline.py": "87761654f45fc3d77cffb24451af7812488ed9e8a8466135330a6062eb3fcdb5",
+    "suites.py": "063979c0a09e88b0ebaf7bed36b7a0fab2e12b13155087a154655af1844033e7"
+  },
+  "orchestration_sources": {
+    "README.md": {
+      "bytes": 13547,
+      "sha256": "2cff529bdcce824d22ef1cc42f8db07a3867022ee9ce9522efa4cd806ef22389"
+    },
+    "__init__.py": {
+      "bytes": 83,
+      "sha256": "1a5aa5d21ea61c943e62be9af955bae8701e8f27c21174611c75bc18f8585dd0"
+    },
+    "__main__.py": {
+      "bytes": 685,
+      "sha256": "0c3f381bdb1a380484793167caaa29c01afc2baef17d7a26619b849b385eadb5"
+    },
+    "docker_backend.py": {
+      "bytes": 21899,
+      "sha256": "546064af0dfdb12486d17e1a98d856a613ea9e87f6f4d637fbce8b52b3945eea"
+    },
+    "graphs.py": {
+      "bytes": 11985,
+      "sha256": "fca107619fef663a50de24a4c67e71e55289c574e389e4dfc039fbec6b53b58b"
+    },
+    "mock.py": {
+      "bytes": 3205,
+      "sha256": "ef83e2c2842d2db197b505f76b28c11ffca959d4a660b5c4fbf5cd84b76f88ee"
+    },
+    "reporting.py": {
+      "bytes": 3674,
+      "sha256": "b36b1e11130d96b914bcf1a374e1dd86bafdbc91c2dad25a47aecd209d4a2e84"
+    },
+    "runner.py": {
+      "bytes": 2963,
+      "sha256": "eff50aaa32d9f222e09d59c10978c448040626d1da53fcf7b537e1b28e8fece6"
+    },
+    "state.py": {
+      "bytes": 3399,
+      "sha256": "d4f929175cc134f793b3f033b9d1ab06f44512cded26db88850f6925b4cc11b9"
+    }
+  },
+  "copied_files": {
+    "generated-code/README.md": {
+      "source": "papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency/paper-only/generated-code/README.md",
+      "sha256": "2c2679f9d31b378ca69d3ab7bfc90a7b32d4c74d7d88a2da3142038be3768a9f"
+    },
+    "generated-code/common.py": {
+      "source": "papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency/paper-only/generated-code/common.py",
+      "sha256": "0380e56e1c75d188e0a52c167f146d80e0b39bf950655dd53cdeb2c942530895"
+    },
+    "generated-code/implementation.md": {
+      "source": "papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency/paper-only/generated-code/implementation.md",
+      "sha256": "18294eb43ea39973e85f5114d86ea26dbfab272ba42880b365d83bbb646240bc"
+    },
+    "generated-code/predict.py": {
+      "source": "papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency/paper-only/generated-code/predict.py",
+      "sha256": "e83a8c52910a26d6ae16926b3fdbb6d71428cd7d4c2b4d7641be52a1de9f0709"
+    },
+    "generated-code/replay.json": {
+      "source": "papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency/paper-only/generated-code/replay.json",
+      "sha256": "8a349ff3f01bb7125eeb1c82d81eae7aca41d08e13c219a2b48526f6baa0fda9"
+    },
+    "generated-code/train.py": {
+      "source": "papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency/paper-only/generated-code/train.py",
+      "sha256": "5da4f1eb1fb184e5b602f9ca842775a77d34c14212122dcfe4f9093b930ba472"
+    },
+    "generated-code/training-results.json": {
+      "source": "papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency/paper-only/generated-code/training-results.json",
+      "sha256": "ca101be514dc3c3a1c814f45cc493a4c9430d3429657bbde850957f4ee796164"
+    },
+    "generated-code/training.json": {
+      "source": "papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency/paper-only/generated-code/training.json",
+      "sha256": "ed2d3cf5c1dabee36c6bcf860b3a2145c7e2a76aa35eaf22a6ecefaa687732ce"
+    },
+    "protocol.json": {
+      "source": "papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency/inputs/protocol.json",
+      "sha256": "c5035d6c66890bbbf65259810ec73cdc464de6f02bf5c33624ade164e3ea0eb6"
+    },
+    "results/RESULTS.md": {
+      "source": "papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency/RESULTS.md",
+      "sha256": "a44133bef7f54ea615471a4fbc00ec8a0017028ecc1527e8f2c1c9a426cac98f"
+    },
+    "results/benchmark.json": {
+      "source": "papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency/benchmark.json",
+      "sha256": "e7e9c65516856a647530274761b7e2ff102f0c739ce2d86b8ead4f8c98a583f5"
+    },
+    "results/comparison.json": {
+      "source": "papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency/comparison.json",
+      "sha256": "6caf436d201a00cb1eea4aea02f68ec5ac3994d3f5776053bd4b1bafbba27bdc"
+    },
+    "results/benchmark-policy.json": {
+      "source": "papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency/benchmark-policy.json",
+      "sha256": "a39a77f492a6b7374e5d0961f7a64a63a23e20ea9d42c9a115adb1b304680e5e"
+    },
+    "results/author-metrics.json": {
+      "source": "papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency/author/run/results/metrics.json",
+      "sha256": "beeacf68717059f757e0c9f66bcc9a79daff784e4f9e9b5a21a3d0d3e13d4bf3"
+    },
+    "results/generated-metrics.json": {
+      "source": "papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency/paper-only/results/metrics.json",
+      "sha256": "e0cfb7c3a1f624244658fac5757874522b8c48322381b6de2f7dcfa116454682"
+    },
+    "results/GRAPH-RESULTS.md": {
+      "source": "papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency/GRAPH-RESULTS.md",
+      "sha256": "eac60fa39aae79bedf739b0c7cceb7e7c344624d72ce2b50674ce867905871ac"
+    },
+    "results/graph-report.json": {
+      "source": "papers/paper3/langgraph/runs/paper3-langgraph-20261126-review-consistency/graph-report.json",
+      "sha256": "9345e97d4f116c25b99497e6c76208d0ad3a84f563078944154069885425352e"
+    }
+  },
+  "exclusions": [
+    "author checkout",
+    "checkpoints",
+    "prediction arrays",
+    "dataset",
+    "paper PDF",
+    "raw transcripts",
+    "credentials"
+  ],
+  "note": "Curated text subset; source archives remain local. Source seal references are not full archives."
+}

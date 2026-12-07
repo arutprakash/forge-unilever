@@ -17,6 +17,12 @@ def main():
         text = text.split('[mcp_servers.offline]')[0]
     else:
         text = text.replace('/opt/pipeline/bridge.py', '/engine/tool_bridge.py')
+        # Codex filters the environment inherited by MCP subprocesses. Pass the
+        # frozen tool budget explicitly rather than relying on that inheritance.
+        limit = int(os.environ['FORGE_MAX_TOOL_CALLS'])
+        text = text.replace('args = ["/engine/tool_bridge.py"]',
+                            'args = ["/engine/tool_bridge.py"]\n'
+                            + f'env = {{ FORGE_MAX_TOOL_CALLS = "{limit}" }}')
     Path('/tmp/codex/config.toml').write_text(text)
     command = ['codex', 'exec', '--ephemeral', '--skip-git-repo-check', '--ignore-rules',
                '--strict-config', '--color', 'never', '--json', '-C', '/tmp/session']

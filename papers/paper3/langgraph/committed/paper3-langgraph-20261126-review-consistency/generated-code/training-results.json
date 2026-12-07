@@ -1,0 +1,21 @@
+{
+  "final_loss": 0.37353161580603805,
+  "models": {
+    "OLS": {
+      "validation_mse": 0.6718521198538411,
+      "selected_epoch": null,
+      "test_mse": 0.37343621143085465,
+      "test_mae": 0.399281839157715,
+      "duration_seconds": 9.67746629599992,
+      "rank": 721
+    },
+    "OLS_IN": {
+      "validation_mse": 0.6873032617127827,
+      "selected_epoch": null,
+      "test_mse": 0.37353161580603805,
+      "test_mae": 0.3995846814538091,
+      "duration_seconds": 9.616086171000006,
+      "rank": 721
+    }
+  }
+}

@@ -2,9 +2,12 @@
 
 This implementation is separate from `reproduction/pipeline.py`. Select it with
 `--engine langgraph`; omit the flag or use `--engine legacy` for existing behavior.
-Implementation is **written but unvalidated**: no agents, training, inference,
-benchmark campaigns, test suites or dependency installation were run while adding
-it, as requested. First runtime validation is still required.
+The engine has host regression coverage and a Paper 1 CPU validation with three
+shared seeds, full fresh replay, result review, and alignment scoring. It remains
+experimental; this is not validation of every paper in the catalog. Unsupported
+task adapters and missing assets are still reported explicitly. See
+[FIX-002](../../FIXES.md#fix-002--new-engine-review-scope-seed-execution-and-training-evidence)
+for causes, changes, tests and the numerical/review archive references.
 
 ## Setup — perform when ready
 
@@ -27,6 +30,17 @@ bounded major-version ranges; actual installed package versions are retained in
 run provenance. Use a frozen environment/lockfile for a benchmark campaign.
 
 ## Same inputs; switch the engine
+
+Planning first identifies the paper's primary contribution and comparison
+methods, including whether each estimator is closed-form or iterative. Each
+selected model must map to that paper-grounded catalog. Default plans must
+include a primary target; an explicitly supplied protocol may request comparison
+models. Host checks reject missing mappings and changed fitting algorithms
+before implementation, and protocol review independently checks the paper's
+central target. Schema guidance contains no preset model or optimizer default.
+OLS and Ridge use the existing solver-evidence path rather than simulated epochs.
+These checks reduce target-selection failures; they do not establish scientific
+correctness for every paper. See [FIX-004](../../FIXES.md#fix-004--validate-the-selected-research-target-before-implementation).
 
 Existing workflow:
 
@@ -133,6 +147,13 @@ output shape is `[horizon,features]` in standardized units. Logs go to stderr.
 Inference runs from a read-only checkpoint/source snapshot with no `/inputs`.
 This interface differs from the legacy batch-prediction interface.
 
+For OLS/Ridge fits, `training-evidence.json` records the active seed, checkpoint,
+validation MSE and a nonempty description of the actual solver. The description
+may include the library, algorithm and regularization; it need not equal the
+protocol optimizer label. The matching solver stdout record must agree with the
+evidence and actual window counts. Source review checks fitting-method fidelity.
+See [FIX-005](../../FIXES.md#fix-005--treat-solver-provenance-as-a-description-not-an-optimizer-enum).
+
 ## Persistence, outputs and recovery
 
 New attempts default to `lg-<timestamp>-<id>` within the same experiment's `runs/`.
@@ -223,3 +244,96 @@ fine-tune model weights. No official held-out campaign is launched automatically
 | `alignment.py` | Pinned upstream evaluator integration with frozen criteria |
 | `runner.py` | SQLite persistence, immutable results, exports and recovery |
 | `prompts/`, `releases/` | Versioned role instructions and baseline checks |
+
+## Reliability and repeated-seed execution
+
+The host now trains every model once for each of the three shared protocol seeds
+in isolated workspaces. Training reads the active `protocol.seed`; candidate code
+must not loop over `protocol.seeds`. Every training-evidence model entry records
+its seed. Closed-form OLS/Ridge solvers record solver/validation evidence instead
+of artificial optimizer epochs. Each seed has its own checkpoint snapshot and two
+fresh streaming inference passes. Results are the arithmetic means of independently
+recomputed per-seed MSE/MAE; no prediction ensembling or partial-seed averages.
+Per-seed training lives under `branches/<branch>/training-N/seed-S/`; trusted
+metrics live under `results/<branch>/seed-S/metrics.json`, with the combined record
+at `results/<branch>/metrics.json`.
+
+Contracts classify architecture details in `method_settings.paper_choices` as
+explicit, assumption, unspecified or not_applicable, with evidence. Unspecified
+choices cannot impose values. Parameter-count shorthand is not proof that biases
+are absent. For unspecified details the author branch preserves author defaults
+and independent code documents framework defaults; differences remain visible to
+alignment review. Directly evidenced paper requirements still apply.
+
+Review requests identify their stage. Protocol review does not demand nonexistent
+source/checkpoints; implementation review does not demand full training results.
+Reviewers receive the host execution contract and read-only evaluator source,
+without test data, so host metrics/seed orchestration are not incorrectly demanded
+from candidate implementations. Unknowns and findings survive in failure reports;
+inconclusive and unsupported outcomes remain distinct. Alignment reports include
+judge explanations and detailed reasoning links.
+
+Regression tests exercise both branches, all seeds, fresh replay, real trusted
+metric computation, stage-specific evidence, evidence classifications and failure
+reasons with synthetic data and mocked Docker transport. These checks do not
+establish successful reproduction for every paper or provide missing task adapters.
+
+### Recheck a result-review-only stop
+
+For a sealed `inconclusive` run whose author/generated branches were accepted and
+whose full numerical evaluation completed, re-review the existing evidence with:
+
+```bash
+.venv-langgraph/bin/python forge.py recheck --engine langgraph --run-dir PATH_TO_RUN
+```
+
+This creates a new run archive referencing the verified original seal. It
+recomputes the comparison from recorded per-seed metrics, supplies result-review
+provenance and prior attestations, and can finish alignment/export. It does not
+retrain, rerun inference, read protected observations or send post-test findings
+to implementation agents. Source/training failures cannot use this command.
+The original archive remains unchanged. Result review concerns numerical records
+and provenance; architectural judgments remain in their earlier reviews and
+final alignment, rather than being reopened as a numerical-record gate.
+
+Runtime images are pinned to recorded IDs. Resuming requires those exact images;
+a mutable tag being rebuilt by another run cannot silently swap the environment.
+A separate result-only recheck records its review images independently while
+retaining the original training/inference image IDs in provenance. Preflight also
+checks SQLite checkpoint support, rather than checking only LangGraph and NumPy.
+
+Alignment scoring keeps the four-category `/25` code rubric separate from the
+five-criterion `/20` paper/mixed rubric. Invalid score formats receive bounded
+text-only retries; valid partial scores and attempted responses are retained if
+an assessment still fails. No score rescaling or post-test model feedback occurs.
+
+## Author-reference and paper-only fidelity
+
+A shared numerical protocol does not require author code and paper text to be
+identical. The author branch preserves the actual requested repository model
+under shared dataset, dimensions, training controls, selection and seeds. The
+independent branch implements the paper, with no author-specific feedback.
+
+`paper_choices` describe the paper-only method. Each explicit choice now requires
+`support: {"page": 5, "quote": "literal supporting text"}` using one-based PDF
+pages. Trusted runtime extraction checks the quotation against the input PDF;
+semantic review checks that it supports the claimed operation. Conceptual claims
+must not be promoted to precise tensor/index rules without evidence.
+
+A faithful reference can pass while reporting `paper_discrepancies` with both
+paper and original-source evidence. This does not certify paper fidelity or
+excuse changes to the original author model. Blocking findings still cover
+changed reference computations, shared-control violations, wrong models and
+missing required assets. Paper-only deviations remain subject to paper review.
+The host reserves nonblocking discrepancy records to author-reference reviews
+and final result summaries;
+paper-only and protocol reviewers must report violations as blocking findings.
+Training reviewers receive source-approval receipts linking the reviewed source
+inventory to the locked source executed for every seed. The original repository
+and adaptation record are supplied only to author-reference reviewers.
+
+Differences are retained in numerical comparison metadata, verified records,
+human-readable results and final code/mixed alignment assessment. Reference
+findings never enter independent implementation inputs. A numerical mismatch is
+a valid experimental outcome, not an execution failure. Older sealed archives
+keep their original evidence schema and judgments.

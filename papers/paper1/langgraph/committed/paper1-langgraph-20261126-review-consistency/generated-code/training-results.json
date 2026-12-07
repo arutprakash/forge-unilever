@@ -1,0 +1,20 @@
+{
+  "final_loss": 0.33895122319485327,
+  "models": {
+    "Linear": {
+      "best_epoch": 16,
+      "validation_mse": 0.6456465027215512,
+      "training_seconds": 8.65544554600001
+    },
+    "NLinear": {
+      "best_epoch": 4,
+      "validation_mse": 0.6765838409108138,
+      "training_seconds": 3.7872521690000553
+    },
+    "DLinear": {
+      "best_epoch": 7,
+      "validation_mse": 0.644130087473601,
+      "training_seconds": 12.86900846399999
+    }
+  }
+}

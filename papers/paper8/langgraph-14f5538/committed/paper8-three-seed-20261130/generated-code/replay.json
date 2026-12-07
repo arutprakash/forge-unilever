@@ -1,0 +1,1 @@
+{"files":["predict.py","models.py","data.py","best-PatchTST.pt"],"commands":[{"model":"PatchTST","argv":["python","predict.py","--checkpoint","best-PatchTST.pt","--dataset","/inputs/dataset.csv","--protocol","/inputs/protocol.json","--output","/replay-output/PatchTST.npy"]}]}

@@ -1,0 +1,1 @@
+Run `python train.py` from /workspace to conduct validation-based search, save FITS-best.pt and training.log, and generate output/FITS.npy and training-results.json. Run `python train.py --smoke` for the training-batch smoke test. Replay inference after training using the command in replay.json. Python, NumPy, pandas and CPU PyTorch are required.

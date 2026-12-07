@@ -85,14 +85,24 @@ class Services:
         if not auth.get('tokens') or auth.get('auth_mode') not in (None, 'chatgpt'):
             raise RuntimeError('This engine uses the authorized ChatGPT login, not an API key')
         del auth
-        configure_images(self.config)
-        if any(self.docker.run(['docker','image','inspect',tag], check=False).returncode for tag in IMAGES.values()):
-            build(self.config, self.docker)
-        images = {key:json.loads(self.docker.run(['docker','image','inspect',tag]).stdout)[0]['Id'] for key,tag in IMAGES.items()}
         image_record=self.root/'images.json'
-        if image_record.exists() and read_json(image_record)!=images:
-            raise ValueError('Runtime image identities changed; resume refused')
-        save(image_record, images)
+        if image_record.exists():
+            images=read_json(image_record)
+            if set(images)!=set(IMAGES):raise ValueError('Invalid recorded image inventory')
+            for key,image_id in images.items():
+                result=self.docker.run(['docker','image','inspect',image_id],check=False)
+                if result.returncode or json.loads(result.stdout)[0]['Id']!=image_id:
+                    raise ValueError('Recorded runtime image unavailable; restore the original image before resuming')
+        else:
+            configure_images(self.config)
+            if any(self.docker.run(['docker','image','inspect',tag],check=False).returncode for tag in IMAGES.values()):
+                build(self.config,self.docker)
+            images={key:json.loads(self.docker.run(['docker','image','inspect',tag]).stdout)[0]['Id']
+                    for key,tag in IMAGES.items()}
+            save(image_record,images)
+        # Tags are mutable and can be rebuilt by another run. Launch by immutable
+        # recorded ID for this service's entire lifetime, including resume.
+        IMAGES.update(images)
         self.login = 'forge-lg-login-'+uuid.uuid4().hex[:12]
         d = self.docker
         d.run(['docker','volume','create',self.login])
@@ -201,6 +211,29 @@ class Services:
             d.run(['docker','network','rm',net],check=False)
             d.run(['docker','volume','rm',ipc],check=False)
 
+    def paper_pages(self):
+        """Extract evidence with trusted runtime code, not candidate/agent text."""
+        source=self.root/'inputs/paper.pdf';target=self.root/'paper-evidence.json'
+        if target.exists():
+            record=read_json(target)
+            if record['pdf_sha256']!=sha256(source):raise ValueError('Paper evidence input changed')
+            return record['pages']
+        self.ensure()
+        code=('import json; from pypdf import PdfReader; '
+              'print(json.dumps([page.extract_text() or "" for page in PdfReader("/inputs/paper.pdf").pages]))')
+        name='forge-lg-paper-'+uuid.uuid4().hex[:10]
+        try:
+            result=self.docker.run(hardened(name)+['--rm']+mount(self.root/'inputs','/inputs',True)+
+                                   [IMAGES['runtime'],'python','-c',code],timeout=120)
+        finally:
+            self.docker.run(['docker','rm','-f',name],check=False)
+        if len(result.stdout.encode())>1_500_000:raise ValueError('Paper text exceeds evidence budget')
+        pages=json.loads(result.stdout)
+        if not isinstance(pages,list) or not all(isinstance(page,str) for page in pages):
+            raise ValueError('Invalid extracted paper evidence')
+        save(target,{'pdf_sha256':sha256(source),'pages':pages})
+        return pages
+
     def fetch(self):
         self.ensure()
         repo = self.root/'reference-repo'
@@ -228,9 +261,9 @@ class Services:
         save(marker,{'commit':commit,'inventory':inventory(repo)})
         return repo,commit
 
-    def train(self, branch, locked, blueprint, inputs, attempt):
+    def train(self, branch, locked, blueprint, inputs, attempt, seed):
         self.ensure()
-        folder = self.root/'branches'/branch/f'training-{attempt}'
+        folder = self.root/'branches'/branch/f'training-{attempt}'/f'seed-{seed}'
         marker = folder/'complete.json'
         signature = identity({'source':inventory(locked),'blueprint':blueprint,'inputs':inventory(inputs)})
         if marker.exists():
@@ -241,13 +274,14 @@ class Services:
         if folder.exists():
             folder.rename(folder.with_name(folder.name+'-interrupted-'+uuid.uuid4().hex[:6]))
         folder.mkdir(parents=True)
+        save(folder/'active-protocol.json', read_json(inputs/'protocol.json'))
         workspace = folder/'workspace'
         snapshot(locked,workspace,blueprint['source_files'])
         original = inventory(workspace)
         d = Docker(folder/'audit')
         for index,row in enumerate(blueprint['train_commands']):
             name='forge-lg-train-'+uuid.uuid4().hex[:10]
-            cmd = hardened(name)+['--rm']+mount(workspace,'/workspace')+mount(inputs,'/inputs',True)
+            cmd = hardened(name)+['--rm', '-e', f'PYTHONHASHSEED={seed}']+mount(workspace,'/workspace')+mount(inputs,'/inputs',True)
             try:
                 d.run(cmd+[IMAGES['runtime']]+row['argv'],log=folder/f'{index}-training.log',timeout=self.budgets['training_seconds'])
             finally:

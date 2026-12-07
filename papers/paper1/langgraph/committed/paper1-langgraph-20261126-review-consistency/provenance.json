@@ -1,0 +1,188 @@
+{
+  "experiment": "paper1.langgraph",
+  "source_run": "papers/paper1/langgraph/runs/paper1-langgraph-20261126-review-consistency",
+  "source_manifest_status": "complete",
+  "source_verification": {
+    "verified_files": 778,
+    "seal_sha256": "21cf0da4b223e3672bfc59dc51830917f3da5a7fafd5bbe10d9d39452cfb64fc"
+  },
+  "final_report_run": "papers/paper1/langgraph/runs/paper1-langgraph-20261126-review-consistency",
+  "final_report_verification": {
+    "verified_files": 778,
+    "seal_sha256": "21cf0da4b223e3672bfc59dc51830917f3da5a7fafd5bbe10d9d39452cfb64fc"
+  },
+  "started_utc": "2026-11-26T14:09:17.306605+00:00",
+  "finished_utc": "2026-11-26T14:15:51.929787+00:00",
+  "author": {
+    "url": "https://github.com/cure-lab/LTSF-Linear.git",
+    "ref": "HEAD"
+  },
+  "author_commit": "0c113668a3b88c4c4ee586b8c5ec3e539c4de5a6",
+  "inputs": {
+    "dataset.csv": {
+      "bytes": 2589657,
+      "sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066"
+    },
+    "paper.pdf": {
+      "bytes": 1584902,
+      "sha256": "97abddd1821cc72942c8d7ddde7e99466bb91f1bddc37c2b54e0e97be7b5be1b"
+    },
+    "protocol.json": {
+      "bytes": 930,
+      "sha256": "5f7686fdf239bed7936d44e3fbb7ba7de1540f2be6d34ba96b3ac78ce9e95ac3"
+    }
+  },
+  "images": {
+    "runtime": {
+      "tag": "forge-runtime:20db5c5ae344",
+      "id": "sha256:1f4c96ec7e7feb94ebd5af0b0c08ae5b1c2b866c6335646e055817c619ad22d6",
+      "repo_digests": [
+        "forge-runtime@sha256:1f4c96ec7e7feb94ebd5af0b0c08ae5b1c2b866c6335646e055817c619ad22d6"
+      ]
+    },
+    "controller": {
+      "tag": "forge-controller:20db5c5ae344",
+      "id": "sha256:90f998202caa7a96e38f784feb9fda45dd3c20642ba4259a902114a0126ade29",
+      "repo_digests": [
+        "forge-controller@sha256:90f998202caa7a96e38f784feb9fda45dd3c20642ba4259a902114a0126ade29"
+      ]
+    },
+    "proxy": {
+      "tag": "forge-proxy:20db5c5ae344",
+      "id": "sha256:4b53cd916c6169ab308ba93f7405f23437b621c6f52c8fc23d77e696af9601e0",
+      "repo_digests": [
+        "forge-proxy@sha256:4b53cd916c6169ab308ba93f7405f23437b621c6f52c8fc23d77e696af9601e0"
+      ]
+    }
+  },
+  "host_sources": {
+    "audit.py": "704e90974beae7c74a8e956e62f1bc0abfb83b75af3a28ecbb55d590c8a958b0",
+    "benchmark.py": "3ee8c352c935651a9d1de935eff72a21f77844182efb6546fbd8842a244d43ba",
+    "configuration.py": "a620bcb12ff4508f47b1fd80de093244e5ff8c70f37fec652cd669f9ce3bbe39",
+    "exporter.py": "be53a25b3a38a290b6cf8939919f2ea4f6840df299a237705a0a2e15cd1dd072",
+    "pipeline.py": "87761654f45fc3d77cffb24451af7812488ed9e8a8466135330a6062eb3fcdb5",
+    "suites.py": "063979c0a09e88b0ebaf7bed36b7a0fab2e12b13155087a154655af1844033e7"
+  },
+  "orchestration_sources": {
+    "README.md": {
+      "bytes": 13547,
+      "sha256": "2cff529bdcce824d22ef1cc42f8db07a3867022ee9ce9522efa4cd806ef22389"
+    },
+    "__init__.py": {
+      "bytes": 83,
+      "sha256": "1a5aa5d21ea61c943e62be9af955bae8701e8f27c21174611c75bc18f8585dd0"
+    },
+    "__main__.py": {
+      "bytes": 685,
+      "sha256": "0c3f381bdb1a380484793167caaa29c01afc2baef17d7a26619b849b385eadb5"
+    },
+    "docker_backend.py": {
+      "bytes": 21899,
+      "sha256": "546064af0dfdb12486d17e1a98d856a613ea9e87f6f4d637fbce8b52b3945eea"
+    },
+    "graphs.py": {
+      "bytes": 11985,
+      "sha256": "fca107619fef663a50de24a4c67e71e55289c574e389e4dfc039fbec6b53b58b"
+    },
+    "mock.py": {
+      "bytes": 3205,
+      "sha256": "ef83e2c2842d2db197b505f76b28c11ffca959d4a660b5c4fbf5cd84b76f88ee"
+    },
+    "reporting.py": {
+      "bytes": 3674,
+      "sha256": "b36b1e11130d96b914bcf1a374e1dd86bafdbc91c2dad25a47aecd209d4a2e84"
+    },
+    "runner.py": {
+      "bytes": 2963,
+      "sha256": "eff50aaa32d9f222e09d59c10978c448040626d1da53fcf7b537e1b28e8fece6"
+    },
+    "state.py": {
+      "bytes": 3399,
+      "sha256": "d4f929175cc134f793b3f033b9d1ab06f44512cded26db88850f6925b4cc11b9"
+    }
+  },
+  "copied_files": {
+    "generated-code/README.md": {
+      "source": "papers/paper1/langgraph/runs/paper1-langgraph-20261126-review-consistency/paper-only/generated-code/README.md",
+      "sha256": "29b18e36a81926d4a3ced0d0f29592fcf019875d5310dc5ccce80f9947ce4a01"
+    },
+    "generated-code/data.py": {
+      "source": "papers/paper1/langgraph/runs/paper1-langgraph-20261126-review-consistency/paper-only/generated-code/data.py",
+      "sha256": "9dca38b34d1c89aac28da9c44d29e2801a090d7bbe70c22aa7f18e9bb312aa67"
+    },
+    "generated-code/implementation.md": {
+      "source": "papers/paper1/langgraph/runs/paper1-langgraph-20261126-review-consistency/paper-only/generated-code/implementation.md",
+      "sha256": "6a2445c8f800a7ae1c04f3cfbf2e95103c49d20fc486c0cb473e78dd6d2dce55"
+    },
+    "generated-code/models.py": {
+      "source": "papers/paper1/langgraph/runs/paper1-langgraph-20261126-review-consistency/paper-only/generated-code/models.py",
+      "sha256": "7c499cab575df74edbac64be45f16905d46c6cc71a6620d567efac753d26a972"
+    },
+    "generated-code/predict.py": {
+      "source": "papers/paper1/langgraph/runs/paper1-langgraph-20261126-review-consistency/paper-only/generated-code/predict.py",
+      "sha256": "208f0ef4e8ecd0b37df1f52ff22a5b3e7bd521ab357992127cbbfb45b857539c"
+    },
+    "generated-code/replay.json": {
+      "source": "papers/paper1/langgraph/runs/paper1-langgraph-20261126-review-consistency/paper-only/generated-code/replay.json",
+      "sha256": "3c4cd71dc439d037e88aca2ab80a128c9077b5d1a5632a235714512ad2300575"
+    },
+    "generated-code/train.py": {
+      "source": "papers/paper1/langgraph/runs/paper1-langgraph-20261126-review-consistency/paper-only/generated-code/train.py",
+      "sha256": "5ec0dc7ede7b4ffef39e2c37dfd3da6e5c70a8277640e9c24f6571d839efe9e1"
+    },
+    "generated-code/training-results.json": {
+      "source": "papers/paper1/langgraph/runs/paper1-langgraph-20261126-review-consistency/paper-only/generated-code/training-results.json",
+      "sha256": "8aa050504574f3f1543f37401be283262d635463d7f7b14946e8e2a13e2b2455"
+    },
+    "generated-code/training.json": {
+      "source": "papers/paper1/langgraph/runs/paper1-langgraph-20261126-review-consistency/paper-only/generated-code/training.json",
+      "sha256": "ed2d3cf5c1dabee36c6bcf860b3a2145c7e2a76aa35eaf22a6ecefaa687732ce"
+    },
+    "protocol.json": {
+      "source": "papers/paper1/langgraph/runs/paper1-langgraph-20261126-review-consistency/inputs/protocol.json",
+      "sha256": "5f7686fdf239bed7936d44e3fbb7ba7de1540f2be6d34ba96b3ac78ce9e95ac3"
+    },
+    "results/RESULTS.md": {
+      "source": "papers/paper1/langgraph/runs/paper1-langgraph-20261126-review-consistency/RESULTS.md",
+      "sha256": "aee5e30f57906896f834363e2eb8ee61fc25ded5499d4502fc27e60c49d07e6c"
+    },
+    "results/benchmark.json": {
+      "source": "papers/paper1/langgraph/runs/paper1-langgraph-20261126-review-consistency/benchmark.json",
+      "sha256": "27328b7c870488fcb2805e65b67b52f9a5c05603f22d976e99ddb1c03ef1e84d"
+    },
+    "results/comparison.json": {
+      "source": "papers/paper1/langgraph/runs/paper1-langgraph-20261126-review-consistency/comparison.json",
+      "sha256": "44d4d32bcd285529a690f442dc6bd23a342ae0308dea731dbe52f18c781e9dd5"
+    },
+    "results/benchmark-policy.json": {
+      "source": "papers/paper1/langgraph/runs/paper1-langgraph-20261126-review-consistency/benchmark-policy.json",
+      "sha256": "a39a77f492a6b7374e5d0961f7a64a63a23e20ea9d42c9a115adb1b304680e5e"
+    },
+    "results/author-metrics.json": {
+      "source": "papers/paper1/langgraph/runs/paper1-langgraph-20261126-review-consistency/author/run/results/metrics.json",
+      "sha256": "f54f0578b60fef7b563d825bfcc7429ea654d288debe19566990d52cc04fe96a"
+    },
+    "results/generated-metrics.json": {
+      "source": "papers/paper1/langgraph/runs/paper1-langgraph-20261126-review-consistency/paper-only/results/metrics.json",
+      "sha256": "95fce6df3f43147d6aa348f5deaff8279b085ea11df71570d3b9c64c1196d62f"
+    },
+    "results/GRAPH-RESULTS.md": {
+      "source": "papers/paper1/langgraph/runs/paper1-langgraph-20261126-review-consistency/GRAPH-RESULTS.md",
+      "sha256": "0a4ca4d01fa9b140aff9f1bedfa56197ea8c87dddcdeace62dcfe07699996b81"
+    },
+    "results/graph-report.json": {
+      "source": "papers/paper1/langgraph/runs/paper1-langgraph-20261126-review-consistency/graph-report.json",
+      "sha256": "412abe8d043b05285f72677600fde813149c34c53494b24d024cb4c69088654d"
+    }
+  },
+  "exclusions": [
+    "author checkout",
+    "checkpoints",
+    "prediction arrays",
+    "dataset",
+    "paper PDF",
+    "raw transcripts",
+    "credentials"
+  ],
+  "note": "Curated text subset; source archives remain local. Source seal references are not full archives."
+}

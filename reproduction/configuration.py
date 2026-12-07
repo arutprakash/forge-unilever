@@ -15,7 +15,7 @@ def validate_protocol(protocol):
     # Do not pass arbitrary agent-produced metadata, URLs, code, or instructions
     # to subsequent sessions. Only these typed experimental controls survive.
     allowed = {'dataset', 'models', 'lookback', 'horizon', 'features', 'split',
-               'standardization', 'seed', 'training', 'evaluation', 'timestamp_column', 'interval_seconds'}
+               'standardization', 'seed', 'seeds', 'training', 'evaluation', 'timestamp_column', 'interval_seconds'}
     if set(protocol) - allowed:
         raise ValueError('Unknown fields in neutral protocol')
     p = copy.deepcopy(protocol)
@@ -32,6 +32,12 @@ def validate_protocol(protocol):
     for key in ('lookback', 'horizon', 'seed'):
         if type(p[key]) is not int or p[key] < (0 if key == 'seed' else 1):
             raise ValueError(f'Invalid {key}')
+    p.setdefault('seeds', list(range(p['seed'], p['seed'] + 3)))
+    seeds = p['seeds']
+    if (not isinstance(seeds, list) or len(seeds) != 3 or
+            not all(type(seed) is int and 0 <= seed < 2**32 for seed in seeds) or
+            len(set(seeds)) != 3 or p['seed'] != seeds[0]):
+        raise ValueError('seeds must contain three distinct uint32 integers, starting with seed')
     p.setdefault('timestamp_column', 'date')
     p.setdefault('interval_seconds', 3600)
     if not SAFE.fullmatch(p['timestamp_column']) or type(p['interval_seconds']) is not int or p['interval_seconds'] <= 0:

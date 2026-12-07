@@ -1,0 +1,44 @@
+{
+  "summary": "The recorded outcome is a numerical match, with all metrics within the stated tolerance. This comparison uses a freshly executed author implementation rather than a published reference. Alignment failed, and numerical agreement does not automatically establish method fidelity or rule out copying. Verifier judgments are advisory, and training epoch records are declarations checked against launch logs rather than optimizer instrumentation.",
+  "claims": [
+    {
+      "path": "comparison.outcome",
+      "value": "numerical_match"
+    },
+    {
+      "path": "comparison.all_metrics_within_tolerance",
+      "value": true
+    },
+    {
+      "path": "comparison.policy.reference",
+      "value": "freshly executed and replayed author implementation on the identical protocol and dataset"
+    },
+    {
+      "path": "comparison.published_reference_used_for_pass_fail",
+      "value": false
+    },
+    {
+      "path": "alignment.status",
+      "value": "failed"
+    },
+    {
+      "path": "alignment.error",
+      "value": "Ambiguous/missing low score: Overall Structure"
+    },
+    {
+      "path": "comparison.method_fidelity",
+      "value": "not automatically established"
+    },
+    {
+      "path": "comparison.copying_assessment",
+      "value": "not automatically established; inspect source and action traces"
+    },
+    {
+      "path": "limitations",
+      "value": [
+        "Verifier judgments are advisory evidence, not correctness proofs.",
+        "Training epoch records are untrusted declarations checked against launch logs, not optimizer instrumentation."
+      ]
+    }
+  ]
+}

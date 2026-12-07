@@ -1,0 +1,38 @@
+{
+  "execution_rate": 1.0,
+  "metric_gaps": [
+    {
+      "model": "Linear",
+      "metric": "mse",
+      "gap": 0.0004422335743727375
+    },
+    {
+      "model": "Linear",
+      "metric": "mae",
+      "gap": 0.0013875253640778856
+    },
+    {
+      "model": "NLinear",
+      "metric": "mse",
+      "gap": 0.00041037696949834955
+    },
+    {
+      "model": "NLinear",
+      "metric": "mae",
+      "gap": 0.00029762178522842273
+    },
+    {
+      "model": "DLinear",
+      "metric": "mse",
+      "gap": 0.0002946043874280264
+    },
+    {
+      "model": "DLinear",
+      "metric": "mae",
+      "gap": 0.001894649961734624
+    }
+  ],
+  "mean_gap_across_model_metrics": 0.0007878353403900076,
+  "formula": "abs(reference-candidate)/max(reference,candidate); zero/zero=0",
+  "scope": "custom FITS/task metrics; not the 13-task official aggregate"
+}

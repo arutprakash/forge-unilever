@@ -1,0 +1,15 @@
+{
+  "kind": "final_review_continuation",
+  "source_run": "/Users/adelaiderow/forge-unilever/papers/paper2/langgraph/runs/paper2-langgraph-20261126-selection-review",
+  "source_verification": {
+    "verified_files": 2123,
+    "seal_sha256": "90c443c037557c34878f37d8a4b19c74fa2ff4e00e8162ea908892b0c6f13c08"
+  },
+  "inherited_stages": [
+    "planning",
+    "reference",
+    "reproduction",
+    "evaluation"
+  ],
+  "reason": "Final reviewer service failed because selected model was at capacity; no retraining."
+}

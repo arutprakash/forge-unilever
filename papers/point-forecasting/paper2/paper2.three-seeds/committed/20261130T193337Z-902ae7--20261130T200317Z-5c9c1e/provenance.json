@@ -1,0 +1,218 @@
+{
+  "run_id": "20261130T193337Z-902ae7",
+  "experiment": "paper2.three-seeds",
+  "started_utc": "2026-11-30T19:33:37.545658+00:00",
+  "finished_utc": "2026-11-30T20:03:17.141026+00:00",
+  "stages": {
+    "author": {
+      "status": "evaluated",
+      "elapsed_seconds": 866.863788417,
+      "llm_usage": {
+        "turns": 1,
+        "tokens": {
+          "input_tokens": 303433,
+          "cached_input_tokens": 275712,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 5426,
+          "reasoning_output_tokens": 223
+        },
+        "models": [],
+        "usd": null,
+        "usd_note": "Subscription cost is not inferred from token counts."
+      }
+    },
+    "paper-only": {
+      "status": "evaluated",
+      "elapsed_seconds": 846.2132179160001,
+      "llm_usage": {
+        "turns": 1,
+        "tokens": {
+          "input_tokens": 185907,
+          "cached_input_tokens": 158720,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 4573,
+          "reasoning_output_tokens": 192
+        },
+        "models": [],
+        "usd": null,
+        "usd_note": "Subscription cost is not inferred from token counts."
+      }
+    }
+  },
+  "source_seal": {
+    "verified_files": 1986,
+    "seal_sha256": "9b589d5e96c96ec6c5df2b95e99ac85bd5840cbeb5ea5fe33ca4d417b647c548"
+  },
+  "evaluation_id": "20261130T200317Z-5c9c1e",
+  "evaluation_seal": {
+    "verified_files": 171,
+    "seal_sha256": "8c181b1a397061c03652605e3e0f897635181680637d23377472cb4c20730c6f"
+  },
+  "author": {
+    "url": "https://github.com/VEWOXIC/FITS.git",
+    "ref": "HEAD"
+  },
+  "author_commit": "d040bb015b6299da26d879b90dd19c80fb72c160",
+  "inputs": {
+    "dataset.csv": {
+      "bytes": 2589657,
+      "sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066"
+    },
+    "paper.pdf": {
+      "bytes": 2003553,
+      "sha256": "92ccf9c1b94ea80be7fd474ad86f3b1b6536d04dcf258e5f85b80a2785d42c6c"
+    },
+    "protocol.json": {
+      "bytes": 948,
+      "sha256": "3a1aa6467e714120477ee7e2bcb37d626263326cc30a8194a98ba92be7cbaca3"
+    }
+  },
+  "images": {
+    "runtime": {
+      "tag": "forge-runtime:20db5c5ae344",
+      "id": "sha256:e49ff16a47559ee64ae4ae849287cc7b36dca543401a2473f55ad9c2897debff",
+      "repo_digests": [
+        "forge-runtime@sha256:e49ff16a47559ee64ae4ae849287cc7b36dca543401a2473f55ad9c2897debff"
+      ]
+    },
+    "controller": {
+      "tag": "forge-controller:20db5c5ae344",
+      "id": "sha256:423bf347f3a11fe52330482b8103fb8d9d95ab1d264bd6e10ea2fd11602bf1d1",
+      "repo_digests": [
+        "forge-controller@sha256:423bf347f3a11fe52330482b8103fb8d9d95ab1d264bd6e10ea2fd11602bf1d1"
+      ]
+    },
+    "proxy": {
+      "tag": "forge-proxy:20db5c5ae344",
+      "id": "sha256:93df5adae724ebfc8c94048e8f2d494f9bc0e5a6e7f873784c9d750afc26bd26",
+      "repo_digests": [
+        "forge-proxy@sha256:93df5adae724ebfc8c94048e8f2d494f9bc0e5a6e7f873784c9d750afc26bd26"
+      ]
+    }
+  },
+  "pipeline_sources": {
+    "audit.py": "704e90974beae7c74a8e956e62f1bc0abfb83b75af3a28ecbb55d590c8a958b0",
+    "benchmark.py": "3214b4faf44a1b20bb68578d9545226f75e93be475c21271393bfdee6fb6b8e4",
+    "configuration.py": "3f51734232883761456fec4c139b3a070bcbafd5d7af277a14e0bc49fd838562",
+    "exporter.py": "1b369a2fcdeac823290a581284ca41ae9a8cf34ec09fd4035c58d002d7eacb39",
+    "pipeline.py": "5786ea0874b01326af7e61e23d96f504ea07fe0f24843b24b430aca47afd95e0",
+    "suites.py": "063979c0a09e88b0ebaf7bed36b7a0fab2e12b13155087a154655af1844033e7"
+  },
+  "copied_files": {
+    "generated-code/README.md": {
+      "source": "paper-only/generated-code/README.md",
+      "origin": "run",
+      "sha256": "dfcd0aa7f9c2975c5f8790fb03e2ab1609d52d0c1abe4fc3e7c6f6e37246d093"
+    },
+    "generated-code/data.py": {
+      "source": "paper-only/generated-code/data.py",
+      "origin": "run",
+      "sha256": "c522d94abfc4094f270467757f2c3132984bcb343768d3a3ed6e79818659c11d"
+    },
+    "generated-code/implementation.md": {
+      "source": "paper-only/generated-code/implementation.md",
+      "origin": "run",
+      "sha256": "96614afd95d385b1d14f38609fe57c75698855e22ee80f15266b02ef1e2b368f"
+    },
+    "generated-code/models.py": {
+      "source": "paper-only/generated-code/models.py",
+      "origin": "run",
+      "sha256": "f42c42e05038db5d853ba9b2db0af1ebaff7bed7adb68a6c420fc210831b0c57"
+    },
+    "generated-code/predict.py": {
+      "source": "paper-only/generated-code/predict.py",
+      "origin": "run",
+      "sha256": "875d4618ea51480b8e6f6fdb1b09acb8141b8899c875a7096c7cc5f76fc93049"
+    },
+    "generated-code/replay.json": {
+      "source": "paper-only/generated-code/replay.json",
+      "origin": "run",
+      "sha256": "0c543b214219e161dac701bfa48d9c4cef3cd5b0727f2e7111d1547e06b30f0a"
+    },
+    "generated-code/train.py": {
+      "source": "paper-only/generated-code/train.py",
+      "origin": "run",
+      "sha256": "b2d3ece9c931a25cbb3c9142da7a2e290e1d8a985dc20a52a507c558ab140c02"
+    },
+    "protocol.json": {
+      "source": "inputs/protocol.json",
+      "origin": "run",
+      "sha256": "3a1aa6467e714120477ee7e2bcb37d626263326cc30a8194a98ba92be7cbaca3"
+    },
+    "results/RESULTS.md": {
+      "source": "RESULTS.md",
+      "origin": "run",
+      "sha256": "4a8d428e55fc41346bc97aed50dcdc39de74c1e6159243613513d487b4ee4d76"
+    },
+    "results/benchmark.json": {
+      "source": "benchmark.json",
+      "origin": "run",
+      "sha256": "73c9bcc56c45fd6ced5e60c5e7e47c0ef076b13243af480cff2a9e1db0c18147"
+    },
+    "results/comparison.json": {
+      "source": "comparison.json",
+      "origin": "run",
+      "sha256": "c6b65ef82b41d19eb0bb0f1404056cb9ca9667f712cbf2d9f7c522b5eb4de968"
+    },
+    "results/benchmark-policy.json": {
+      "source": "benchmark-policy.json",
+      "origin": "run",
+      "sha256": "a39a77f492a6b7374e5d0961f7a64a63a23e20ea9d42c9a115adb1b304680e5e"
+    },
+    "results/author-metrics.json": {
+      "source": "author/run/results/metrics.json",
+      "origin": "run",
+      "sha256": "e8f2b17842d1c57c823a76d83db4fd4f0e63e7975006344f9f9c0d5f31109f9e"
+    },
+    "results/generated-metrics.json": {
+      "source": "paper-only/results/metrics.json",
+      "origin": "run",
+      "sha256": "b1777f3f247fc11dc228d0101b8629a9f3565b654cb29f181596a6e1c016812a"
+    },
+    "benchmark/RESULTS.md": {
+      "source": "RESULTS.md",
+      "origin": "evaluation",
+      "sha256": "f7d2eb8a546ad73975d3dcbf698f99b18a5763c8fb957480eee7939e26371f05"
+    },
+    "benchmark/suite-results.json": {
+      "source": "suite-results.json",
+      "origin": "evaluation",
+      "sha256": "17c581d2dea5584cb22dddb200c3c9c48edb8b37b4d3058d689c4d66f5d77523"
+    },
+    "benchmark/execution.json": {
+      "source": "execution.json",
+      "origin": "evaluation",
+      "sha256": "62aa1ad5a2c148b165969d35eae7690f97e363486d0da55971db45d4d124ed4d"
+    },
+    "benchmark/points.txt": {
+      "source": "points.txt",
+      "origin": "evaluation",
+      "sha256": "1ba49330f918d6a6f628828e7c16ddc456a7eac2947feaa2313f5ce56ca1c80a"
+    },
+    "benchmark/high.txt": {
+      "source": "high.txt",
+      "origin": "evaluation",
+      "sha256": "fc7db336f04a481d4e8283bd01708a7ec209429abc1896836cbbc29a83b1609a"
+    },
+    "benchmark/low.txt": {
+      "source": "low.txt",
+      "origin": "evaluation",
+      "sha256": "74237f8f38dfe8c8ce8eacc46ede9b634ba09ba299aa5a6b29be499bfa54cc10"
+    },
+    "benchmark/mixed.txt": {
+      "source": "mixed.txt",
+      "origin": "evaluation",
+      "sha256": "0a26b751bca5ebe15c76ae34817004dce91a3a5a0a53e14c922398e1504eda87"
+    }
+  },
+  "exclusions": [
+    "author checkout",
+    "checkpoints",
+    "prediction arrays",
+    "dataset",
+    "paper PDF",
+    "raw transcripts",
+    "credentials"
+  ],
+  "note": "Curated subset; original full run/evaluation seals are references, not included full archives."
+}

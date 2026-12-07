@@ -1,0 +1,218 @@
+{
+  "run_id": "20261130T192655Z-9e492a-hash-recovery",
+  "experiment": "paper1.three-seeds",
+  "started_utc": "2026-11-30T19:26:55.527643+00:00",
+  "finished_utc": "2026-11-30T19:35:14.102928+00:00",
+  "stages": {
+    "author": {
+      "status": "evaluated",
+      "recovered_evaluation": true,
+      "llm_usage": {
+        "turns": 1,
+        "tokens": {
+          "input_tokens": 289316,
+          "cached_input_tokens": 255232,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 4803,
+          "reasoning_output_tokens": 184
+        },
+        "models": [],
+        "usd": null,
+        "usd_note": "Subscription cost is not inferred from token counts."
+      }
+    },
+    "paper-only": {
+      "status": "evaluated",
+      "recovered_evaluation": true,
+      "llm_usage": {
+        "turns": 1,
+        "tokens": {
+          "input_tokens": 175399,
+          "cached_input_tokens": 148480,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 4161,
+          "reasoning_output_tokens": 146
+        },
+        "models": [],
+        "usd": null,
+        "usd_note": "Subscription cost is not inferred from token counts."
+      }
+    }
+  },
+  "source_seal": {
+    "verified_files": 769,
+    "seal_sha256": "fb489eceb76eea6c547adcd394e41d5185e325aca62b973948774b5fd5ea1459"
+  },
+  "evaluation_id": "20261130T201634Z-0bf687",
+  "evaluation_seal": {
+    "verified_files": 171,
+    "seal_sha256": "c239c6dbbfcfb5ea2ea610f73437a468dcd576671fbada68fda81fae61935a8e"
+  },
+  "author": {
+    "url": "https://github.com/cure-lab/LTSF-Linear.git",
+    "ref": "HEAD"
+  },
+  "author_commit": "0c113668a3b88c4c4ee586b8c5ec3e539c4de5a6",
+  "inputs": {
+    "dataset.csv": {
+      "bytes": 2589657,
+      "sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066"
+    },
+    "paper.pdf": {
+      "bytes": 1584902,
+      "sha256": "97abddd1821cc72942c8d7ddde7e99466bb91f1bddc37c2b54e0e97be7b5be1b"
+    },
+    "protocol.json": {
+      "bytes": 971,
+      "sha256": "5e308ca66144ff95345daedd0a455190530c04207eb15e17de7234d28da3bce8"
+    }
+  },
+  "images": {
+    "runtime": {
+      "tag": "forge-runtime:20db5c5ae344",
+      "id": "sha256:e49ff16a47559ee64ae4ae849287cc7b36dca543401a2473f55ad9c2897debff",
+      "repo_digests": [
+        "forge-runtime@sha256:e49ff16a47559ee64ae4ae849287cc7b36dca543401a2473f55ad9c2897debff"
+      ]
+    },
+    "controller": {
+      "tag": "forge-controller:20db5c5ae344",
+      "id": "sha256:423bf347f3a11fe52330482b8103fb8d9d95ab1d264bd6e10ea2fd11602bf1d1",
+      "repo_digests": [
+        "forge-controller@sha256:423bf347f3a11fe52330482b8103fb8d9d95ab1d264bd6e10ea2fd11602bf1d1"
+      ]
+    },
+    "proxy": {
+      "tag": "forge-proxy:20db5c5ae344",
+      "id": "sha256:93df5adae724ebfc8c94048e8f2d494f9bc0e5a6e7f873784c9d750afc26bd26",
+      "repo_digests": [
+        "forge-proxy@sha256:93df5adae724ebfc8c94048e8f2d494f9bc0e5a6e7f873784c9d750afc26bd26"
+      ]
+    }
+  },
+  "pipeline_sources": {
+    "audit.py": "704e90974beae7c74a8e956e62f1bc0abfb83b75af3a28ecbb55d590c8a958b0",
+    "benchmark.py": "3214b4faf44a1b20bb68578d9545226f75e93be475c21271393bfdee6fb6b8e4",
+    "configuration.py": "3f51734232883761456fec4c139b3a070bcbafd5d7af277a14e0bc49fd838562",
+    "exporter.py": "1b369a2fcdeac823290a581284ca41ae9a8cf34ec09fd4035c58d002d7eacb39",
+    "pipeline.py": "7f68b231071ede9b3095a10258116cf7797c57c90602f53f4dee572de5b5d928",
+    "suites.py": "063979c0a09e88b0ebaf7bed36b7a0fab2e12b13155087a154655af1844033e7"
+  },
+  "copied_files": {
+    "generated-code/README.md": {
+      "source": "paper-only/generated-code/README.md",
+      "origin": "run",
+      "sha256": "2d7c4d005793f5f39790d1fd3dab4a934973f8e6479eb6dd0be602f574fed453"
+    },
+    "generated-code/data.py": {
+      "source": "paper-only/generated-code/data.py",
+      "origin": "run",
+      "sha256": "19ac11cf6315908e4f0472f18351ae46da377dd68172e930b5e9caea2a4df083"
+    },
+    "generated-code/implementation.md": {
+      "source": "paper-only/generated-code/implementation.md",
+      "origin": "run",
+      "sha256": "a6b78493e87b4d25a201cd1fa431213a60611f86c548949522884a521340730e"
+    },
+    "generated-code/models.py": {
+      "source": "paper-only/generated-code/models.py",
+      "origin": "run",
+      "sha256": "dd85961ccd35faf616f30aed6a3e9c208c8c30401154e025e49a27a6a2493b66"
+    },
+    "generated-code/predict.py": {
+      "source": "paper-only/generated-code/predict.py",
+      "origin": "run",
+      "sha256": "29055ff7eeb831a8fd3e7b53296ce8b32be6fc6f289488c51a1a4b5badd520b3"
+    },
+    "generated-code/replay.json": {
+      "source": "paper-only/generated-code/replay.json",
+      "origin": "run",
+      "sha256": "880230052a3f56708f1368ba64aa33bcc4e2f2babddd88bffd084368b3ab2cb9"
+    },
+    "generated-code/train.py": {
+      "source": "paper-only/generated-code/train.py",
+      "origin": "run",
+      "sha256": "08ade11e12cf34f8d96e254d0ff9fb6a72d125d461484f5a8dec9cd86a3d87dc"
+    },
+    "protocol.json": {
+      "source": "inputs/protocol.json",
+      "origin": "run",
+      "sha256": "5e308ca66144ff95345daedd0a455190530c04207eb15e17de7234d28da3bce8"
+    },
+    "results/RESULTS.md": {
+      "source": "RESULTS.md",
+      "origin": "run",
+      "sha256": "47a22f3a0686a836b06936a5f5d685265b827549b1bf63806c306ea0dd5ce0b4"
+    },
+    "results/benchmark.json": {
+      "source": "benchmark.json",
+      "origin": "run",
+      "sha256": "d5660f0bd61b81a1813b6a4126616052f84ef182e3720ea0313808d00594447f"
+    },
+    "results/comparison.json": {
+      "source": "comparison.json",
+      "origin": "run",
+      "sha256": "5967eb6dc987eafee1e6ae94b526a017bb51ea47e458bfea53a2b54fc650a525"
+    },
+    "results/benchmark-policy.json": {
+      "source": "benchmark-policy.json",
+      "origin": "run",
+      "sha256": "a39a77f492a6b7374e5d0961f7a64a63a23e20ea9d42c9a115adb1b304680e5e"
+    },
+    "results/author-metrics.json": {
+      "source": "author/run/results/metrics.json",
+      "origin": "run",
+      "sha256": "63ecacc392db9785c450052bc0793e040b4c6ec8c4fddbe55b061dbe4312e304"
+    },
+    "results/generated-metrics.json": {
+      "source": "paper-only/results/metrics.json",
+      "origin": "run",
+      "sha256": "9736bc1cd87a163cd1664fcb5d8af12d9c9a1e6ee7213f9c69b10c3491092113"
+    },
+    "benchmark/RESULTS.md": {
+      "source": "RESULTS.md",
+      "origin": "evaluation",
+      "sha256": "c28e3cfd931c3ed9de96643e6a27e4935c52c60e02ebd44ff5b3adf9d3bc904b"
+    },
+    "benchmark/suite-results.json": {
+      "source": "suite-results.json",
+      "origin": "evaluation",
+      "sha256": "c1ad0cda1313d89f25105862508646e897f8d820e33a4cd6bf7aed5e70aa3a90"
+    },
+    "benchmark/execution.json": {
+      "source": "execution.json",
+      "origin": "evaluation",
+      "sha256": "dce31837aefdc86ddeed65f05c6f0acfe19d3d3c11b61ffe703cd7d15fdb2127"
+    },
+    "benchmark/points.txt": {
+      "source": "points.txt",
+      "origin": "evaluation",
+      "sha256": "bbd9bb9bbecbb825d897ad9ce3f124f1478a30b32dbd28dbb76eac6c47b39adc"
+    },
+    "benchmark/high.txt": {
+      "source": "high.txt",
+      "origin": "evaluation",
+      "sha256": "78edcf1cdc23f14305ede2c2b764364b6ce6e8c0e2f8d5c8eabf43ccee9caae6"
+    },
+    "benchmark/low.txt": {
+      "source": "low.txt",
+      "origin": "evaluation",
+      "sha256": "5fdd917d570a3979baa04c0a713e75e094216637935a98cc660bef866337cfd6"
+    },
+    "benchmark/mixed.txt": {
+      "source": "mixed.txt",
+      "origin": "evaluation",
+      "sha256": "6db147aece1fa2edc18c224715427f358d760a5f6d7c2c9188d1e72901a2187a"
+    }
+  },
+  "exclusions": [
+    "author checkout",
+    "checkpoints",
+    "prediction arrays",
+    "dataset",
+    "paper PDF",
+    "raw transcripts",
+    "credentials"
+  ],
+  "note": "Curated subset; original full run/evaluation seals are references, not included full archives."
+}

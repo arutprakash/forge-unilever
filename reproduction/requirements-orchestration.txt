@@ -1,0 +1,2 @@
+# Optional host orchestration. Python >=3.10; nothing added to worker images.
+langgraph==1.2.24

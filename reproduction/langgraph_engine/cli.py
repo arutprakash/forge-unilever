@@ -12,7 +12,7 @@ from .runner import DEFAULT_BUDGETS
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description='Separate LangGraph reproduction engine; legacy remains the default.')
-    parser.add_argument('command',nargs='?',default='run',choices=['run','plan','preflight','build','verify','export','benchmark','improve'])
+    parser.add_argument('command',nargs='?',default='run',choices=['run','plan','preflight','build','verify','export','benchmark','recheck','improve'])
     parser.add_argument('--paper',type=Path);parser.add_argument('--dataset',type=Path)
     parser.add_argument('--author-repo');parser.add_argument('--author-ref',default='HEAD')
     parser.add_argument('--protocol',type=Path);parser.add_argument('--config',type=Path)
@@ -35,6 +35,10 @@ def main(argv=None):
         if not args.run_dir:parser.error('export requires --run-dir')
         from .runner import export
         print(export(args.run_dir));return 0
+    if args.command=='recheck':
+        if not args.run_dir:parser.error('recheck requires --run-dir')
+        from .runner import recheck
+        recheck(args.run_dir,args.model,args.no_export);return 0
     if args.command=='benchmark':
         if not args.run_dir:parser.error('benchmark requires --run-dir')
         from .runner import benchmark
@@ -49,7 +53,14 @@ def main(argv=None):
         value=preflight()
         value['langgraph_installed']=importlib.util.find_spec('langgraph') is not None
         value['numpy_installed']=importlib.util.find_spec('numpy') is not None
-        value['ready']=value['ready'] and value['langgraph_installed'] and value['numpy_installed']
+        try:
+            from .runner import dependency_check
+            dependency_check()
+            value['sqlite_checkpoint_ready']=True
+        except RuntimeError as exc:
+            value['sqlite_checkpoint_ready']=False
+            value['dependency_error']=str(exc)
+        value['ready']=value['ready'] and value['langgraph_installed'] and value['numpy_installed'] and value['sqlite_checkpoint_ready']
         print(json.dumps(value,indent=2));return 0 if value['ready'] else 1
     if args.config:
         if any((args.paper,args.dataset,args.author_repo,args.protocol)):parser.error('Use --config or the three input flags')
@@ -65,7 +76,7 @@ def main(argv=None):
                       'improvement: development failure analysis/generalization/change verification/paired validation/release'],
             'planning_only':True,'explicit_model_recommended':True,
             'checkpoint_store':'SQLite outside sealed run; explicit branch-local contexts',
-            'implementation_status':'written, not runtime-validated; no tests or training performed during implementation'},indent=2));return 0
+            'implementation_status':'experimental; host regression tests and Paper 1 runtime validation documented in README'},indent=2));return 0
     if args.command=='build':
         from pipeline import build
         build(config);return 0

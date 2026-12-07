@@ -35,6 +35,40 @@ def relative_gap(candidate, reference):
     return (candidate - reference) / abs(reference)
 
 
+def average_runs(runs, seeds, protocol_sha256):
+    """Average metrics, never predictions; reject missing or incompatible repetitions."""
+    if (len(seeds) != 3 or len(set(seeds)) != 3 or
+            [run['seed'] for run in runs] != seeds):
+        raise ValueError('Expected all three seeds exactly once, in protocol order')
+    first = runs[0]['metrics']
+    models = [row['model'] for row in first['results']]
+    if not models or len(set(models)) != len(models):
+        raise ValueError('Invalid seed-run model coverage')
+    for run in runs:
+        metrics = run['metrics']
+        if not metrics.get('replay_verified'):
+            raise ValueError('Every seed requires independent inference replay')
+        for field in ('dataset_sha256', 'prediction_shape', 'test_target_start_rows', 'mean', 'scale', 'units'):
+            if metrics.get(field) != first.get(field):
+                raise ValueError('Seed runs have different ' + field)
+        if [row['model'] for row in metrics['results']] != models:
+            raise ValueError('Seed runs have different model coverage')
+        for row in metrics['results']:
+            for metric in ('mse', 'mae'):
+                value = row[metric]
+                if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+                    raise ValueError('Invalid seed-run metric')
+    result = {key: value for key, value in first.items() if key != 'results'}
+    result.update(protocol_sha256=protocol_sha256, aggregation='arithmetic_mean',
+                  seeds=list(seeds), run_count=3, per_seed=runs, results=[])
+    for index, model in enumerate(models):
+        row = {'model': model}
+        for metric in ('mse', 'mae'):
+            row[metric] = math.fsum(run['metrics']['results'][index][metric] / 3 for run in runs)
+        result['results'].append(row)
+    return result
+
+
 def score(author, generated, policy, stages, reference=None):
     tolerance = policy['relative_tolerance']
     if not 0 <= tolerance <= 1:
@@ -49,6 +83,20 @@ def score(author, generated, policy, stages, reference=None):
         return report
     if policy['require_prediction_replay'] and not (author.get('replay_verified') and generated.get('replay_verified')):
         raise ValueError('Benchmark requires independent inference replay for both stages')
+    if author.get('seeds') is not None or generated.get('seeds') is not None:
+        if (author.get('seeds') != generated.get('seeds') or
+                author.get('run_count') != 3 or generated.get('run_count') != 3 or
+                author.get('aggregation') != 'arithmetic_mean' or
+                generated.get('aggregation') != 'arithmetic_mean'):
+            raise ValueError('Comparison requires the same three seeds and aggregation')
+        for metrics in (author, generated):
+            checked = average_runs(metrics['per_seed'], metrics['seeds'], metrics['protocol_sha256'])
+            if checked['results'] != metrics['results']:
+                raise ValueError('Aggregate metrics differ from per-seed results')
+        for a_run, g_run in zip(author['per_seed'], generated['per_seed']):
+            if a_run['metrics']['protocol_sha256'] != g_run['metrics']['protocol_sha256']:
+                raise ValueError('Comparison refused: different seed-run protocol')
+        report.update(seeds=author['seeds'], run_count=3, aggregation='arithmetic_mean')
     for field in ('protocol_sha256', 'dataset_sha256', 'prediction_shape'):
         if author[field] != generated[field]:
             raise ValueError(f'Comparison refused: different {field}')

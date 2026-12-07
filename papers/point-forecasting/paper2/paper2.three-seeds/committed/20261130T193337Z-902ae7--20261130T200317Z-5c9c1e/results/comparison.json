@@ -1,0 +1,26 @@
+{
+  "models": [
+    {
+      "model": "FITS",
+      "metrics": {
+        "mse": {
+          "author": 0.43299253837905327,
+          "generated": 0.43407524800936603,
+          "difference": 0.0010827096303127615,
+          "relative_gap": 0.00250052722470919,
+          "absolute_relative_gap": 0.00250052722470919,
+          "within_tolerance": true
+        },
+        "mae": {
+          "author": 0.4460897829308935,
+          "generated": 0.4472862454087887,
+          "difference": 0.0011964624778951771,
+          "relative_gap": 0.0026821113678824793,
+          "absolute_relative_gap": 0.0026821113678824793,
+          "within_tolerance": true
+        }
+      }
+    }
+  ],
+  "outcome": "numerical_match"
+}

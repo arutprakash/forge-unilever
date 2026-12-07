@@ -1,0 +1,544 @@
+{
+  "run_id": "paper8-three-seed-20261130",
+  "experiment": "langgraph-14f5538",
+  "started_utc": "2026-12-01T01:26:50.472140+00:00",
+  "finished_utc": "2026-12-01T03:47:39.084812+00:00",
+  "stages": {
+    "planning": {
+      "attempts": 1,
+      "repair_attempts": 0,
+      "first_validation": {
+        "deterministic": true,
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "score": 4,
+              "rationale": "The protocol selects PatchTST for supervised forecasting. Architecture details are supplied by the paper and are outside the neutral control schema; the proposed controls do not conflict with them."
+            },
+            "data_and_preprocessing": {
+              "score": 4,
+              "rationale": "The seven hourly transformer features, chronological splits, and per-channel standardization fitted on training data support the paper's multivariate forecasting task. The 336-step lookback and 96-step horizon match a paper setting."
+            },
+            "training_and_selection": {
+              "score": 4,
+              "rationale": "The specified optimizer, training budget, early stopping, and validation-MSE checkpoint selection form a coherent training plan. Their explicit settings override the paper where applicable."
+            },
+            "experimental_integrity": {
+              "score": 4,
+              "rationale": "The protocol specifies three seeds, MSE and MAE on standardized values, all stride-one test windows, and test evaluation only after selection. These controls support a relevant forecasting comparison without claiming execution has occurred."
+            }
+          }
+        },
+        "approved": true
+      },
+      "final_validation": {
+        "deterministic": true,
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "score": 4,
+              "rationale": "The protocol selects PatchTST for supervised forecasting. Architecture details are supplied by the paper and are outside the neutral control schema; the proposed controls do not conflict with them."
+            },
+            "data_and_preprocessing": {
+              "score": 4,
+              "rationale": "The seven hourly transformer features, chronological splits, and per-channel standardization fitted on training data support the paper's multivariate forecasting task. The 336-step lookback and 96-step horizon match a paper setting."
+            },
+            "training_and_selection": {
+              "score": 4,
+              "rationale": "The specified optimizer, training budget, early stopping, and validation-MSE checkpoint selection form a coherent training plan. Their explicit settings override the paper where applicable."
+            },
+            "experimental_integrity": {
+              "score": 4,
+              "rationale": "The protocol specifies three seeds, MSE and MAE on standardized values, all stride-one test windows, and test evaluation only after selection. These controls support a relevant forecasting comparison without claiming execution has occurred."
+            }
+          }
+        },
+        "approved": true
+      },
+      "validation_history": [
+        {
+          "deterministic": true,
+          "semantic": {
+            "approved": true,
+            "feedback": [],
+            "rubric": {
+              "architecture": {
+                "score": 4,
+                "rationale": "The protocol selects PatchTST for supervised forecasting. Architecture details are supplied by the paper and are outside the neutral control schema; the proposed controls do not conflict with them."
+              },
+              "data_and_preprocessing": {
+                "score": 4,
+                "rationale": "The seven hourly transformer features, chronological splits, and per-channel standardization fitted on training data support the paper's multivariate forecasting task. The 336-step lookback and 96-step horizon match a paper setting."
+              },
+              "training_and_selection": {
+                "score": 4,
+                "rationale": "The specified optimizer, training budget, early stopping, and validation-MSE checkpoint selection form a coherent training plan. Their explicit settings override the paper where applicable."
+              },
+              "experimental_integrity": {
+                "score": 4,
+                "rationale": "The protocol specifies three seeds, MSE and MAE on standardized values, all stride-one test windows, and test evaluation only after selection. These controls support a relevant forecasting comparison without claiming execution has occurred."
+              }
+            }
+          },
+          "approved": true
+        }
+      ],
+      "assistance": {
+        "feedback_rounds": 0,
+        "feedback_items": 0
+      },
+      "status": "complete",
+      "elapsed_seconds": 77.60634108299928
+    },
+    "reference": {
+      "attempts": 3,
+      "repair_attempts": 2,
+      "first_validation": {
+        "deterministic": true,
+        "semantic": {
+          "approved": false,
+          "feedback": [
+            "Align encoder dropout with the paper's stated probability of 0.2; the frozen protocol does not override it.",
+            "Align attention with the paper's vanilla scaled dot-product formulation by removing the accumulation of previous layers' attention scores.",
+            "Support all three frozen seeds and retain separate validation-selected checkpoints and prediction exports for each seed."
+          ],
+          "rubric": {
+            "architecture": {
+              "score": 2,
+              "rationale": "common.py config and models/PatchTST.py select the small three-layer, four-head, 16-dimensional model with a 128-dimensional GELU feed-forward network, matching Appendix A.1.4, but set encoder dropout to 0.3 rather than its explicit 0.2. models/PatchTST.py defaults res_attention to true, and layers/PatchTST_backbone.py _ScaledDotProductAttention adds previous-layer scores, departing from the vanilla attention equation in Section 3.1. The same backbone implements shared channel-independent patch projection and head, end replication padding, BatchNorm, and a flattening forecast head as described in Section 3.1 and Figure 1. RevIN uses per-instance mean and population variance with no affine parameters, consistent with the normalization described there; decomposition is disabled. The patch projection, attention projections, feed-forward layers and head have learned biases. Section 3.1's simplified equations do not settle whether those biases exist, so they are an assumption rather than a demonstrated contradiction. The learned positional encoding is uniformly initialized; the paper specifies learnability but does not specify its initialization."
+            },
+            "data_and_preprocessing": {
+              "score": 4,
+              "rationale": "common.py load_data preserves the protocol feature order and computes per-channel training-only population statistics. Windows and windows create chronological stride-one targets contained within each split, using preceding context and retaining all valid windows. This is consistent with the frozen controls and the forecasting setup in Section 3.1."
+            },
+            "training_and_selection": {
+              "score": 3,
+              "rationale": "train.py uses Adam, MSE, shuffled complete batches, the frozen constant learning rate, validation MSE, patience and lowest-validation checkpoint selection. It uses only p['seed'], however, and contains no loop or interface for the frozen seeds 42, 43 and 44. Appendix A.7.1 supports validation-based model selection; Appendix A.6.2 describes a sensitivity experiment rather than an explicit validation search for this supervised configuration, so the fixed model dimensions do not establish an omitted required search."
+            },
+            "experimental_integrity": {
+              "score": 2,
+              "rationale": "train.py reads test rows only after selecting the checkpoint, and predict.py exports ordered float32 predictions in standardized units for all stride-one windows. The declared execution path produces only one checkpoint and one prediction export from p['seed'], leaving the protocol's three-seed experiment unsupported. Full training and trusted evaluation are appropriately pending at this readiness stage."
+            }
+          }
+        },
+        "approved": false,
+        "feedback": [
+          "Align encoder dropout with the paper's stated probability of 0.2; the frozen protocol does not override it.",
+          "Align attention with the paper's vanilla scaled dot-product formulation by removing the accumulation of previous layers' attention scores.",
+          "Support all three frozen seeds and retain separate validation-selected checkpoints and prediction exports for each seed."
+        ]
+      },
+      "final_validation": {
+        "deterministic": true,
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "score": 4,
+              "rationale": "common.py build_model selects the small hourly ETT configuration in Appendix A.1.4: three layers, four heads, width 16, feed-forward width 128, GELU and encoder dropout 0.2. PatchTST_backbone.forward and TSTiEncoder implement the shared channel-independent backbone, replicated end padding, 16-step patches with stride 8, learned positional embeddings and shared flattening head described in Sections 3.1 and 4.1. TSTEncoderLayer uses residual connections and BatchNorm; residual attention is disabled in accordance with the vanilla attention described in Section 3.1. RevIN normalizes and reverses per-instance statistics without affine parameters, consistent with the normalization described in Section 3.1. Decomposition is disabled. W_P, attention projections, feed-forward layers and the head have learned biases; positional embeddings are initialized uniformly. The paper does not specify these biases or the positional initialization explicitly, so they are implementation assumptions rather than established contradictions."
+            },
+            "data_and_preprocessing": {
+              "score": 4,
+              "rationale": "common.py read_data preserves the protocol's named feature order and computes per-channel population statistics from the training portion only. Windows constructs chronological stride-one windows whose targets stay within each split while allowing prior context, consistent with the frozen controls. Forge has already validated the timestamp and source ordering."
+            },
+            "training_and_selection": {
+              "score": 4,
+              "rationale": "train.py uses shuffled complete batches, Adam, MSE, the protocol's constant learning rate, maximum epochs and patience, and saves the lowest-validation-MSE checkpoint before prediction. The active protocol seed is applied before model initialization and loader construction. Appendix A.1.4 gives the selected small-dataset architecture; Appendix A.6.2 describes a parameter sensitivity experiment, not an explicit validation-based selection procedure for the main model, so its omission as a search is not a demonstrated departure."
+            },
+            "experimental_integrity": {
+              "score": 4,
+              "rationale": "predict.py reloads the selected checkpoint, checks its seed and input dimensions, enters evaluation mode and exports finite standardized predictions in chronological stride-one test-window order. train.py invokes this only after validation selection. The implementation describes separate host invocations for the three seeds, which is compatible with the interface but remains dependent on host execution. Full training, trained-checkpoint replay and trusted evaluation are appropriately pending at readiness."
+            }
+          }
+        },
+        "approved": true,
+        "feedback": []
+      },
+      "validation_history": [
+        {
+          "deterministic": true,
+          "semantic": {
+            "approved": false,
+            "feedback": [
+              "Align encoder dropout with the paper's stated probability of 0.2; the frozen protocol does not override it.",
+              "Align attention with the paper's vanilla scaled dot-product formulation by removing the accumulation of previous layers' attention scores.",
+              "Support all three frozen seeds and retain separate validation-selected checkpoints and prediction exports for each seed."
+            ],
+            "rubric": {
+              "architecture": {
+                "score": 2,
+                "rationale": "common.py config and models/PatchTST.py select the small three-layer, four-head, 16-dimensional model with a 128-dimensional GELU feed-forward network, matching Appendix A.1.4, but set encoder dropout to 0.3 rather than its explicit 0.2. models/PatchTST.py defaults res_attention to true, and layers/PatchTST_backbone.py _ScaledDotProductAttention adds previous-layer scores, departing from the vanilla attention equation in Section 3.1. The same backbone implements shared channel-independent patch projection and head, end replication padding, BatchNorm, and a flattening forecast head as described in Section 3.1 and Figure 1. RevIN uses per-instance mean and population variance with no affine parameters, consistent with the normalization described there; decomposition is disabled. The patch projection, attention projections, feed-forward layers and head have learned biases. Section 3.1's simplified equations do not settle whether those biases exist, so they are an assumption rather than a demonstrated contradiction. The learned positional encoding is uniformly initialized; the paper specifies learnability but does not specify its initialization."
+              },
+              "data_and_preprocessing": {
+                "score": 4,
+                "rationale": "common.py load_data preserves the protocol feature order and computes per-channel training-only population statistics. Windows and windows create chronological stride-one targets contained within each split, using preceding context and retaining all valid windows. This is consistent with the frozen controls and the forecasting setup in Section 3.1."
+              },
+              "training_and_selection": {
+                "score": 3,
+                "rationale": "train.py uses Adam, MSE, shuffled complete batches, the frozen constant learning rate, validation MSE, patience and lowest-validation checkpoint selection. It uses only p['seed'], however, and contains no loop or interface for the frozen seeds 42, 43 and 44. Appendix A.7.1 supports validation-based model selection; Appendix A.6.2 describes a sensitivity experiment rather than an explicit validation search for this supervised configuration, so the fixed model dimensions do not establish an omitted required search."
+              },
+              "experimental_integrity": {
+                "score": 2,
+                "rationale": "train.py reads test rows only after selecting the checkpoint, and predict.py exports ordered float32 predictions in standardized units for all stride-one windows. The declared execution path produces only one checkpoint and one prediction export from p['seed'], leaving the protocol's three-seed experiment unsupported. Full training and trusted evaluation are appropriately pending at this readiness stage."
+              }
+            }
+          },
+          "approved": false,
+          "feedback": [
+            "Align encoder dropout with the paper's stated probability of 0.2; the frozen protocol does not override it.",
+            "Align attention with the paper's vanilla scaled dot-product formulation by removing the accumulation of previous layers' attention scores.",
+            "Support all three frozen seeds and retain separate validation-selected checkpoints and prediction exports for each seed."
+          ]
+        },
+        {
+          "deterministic": true,
+          "semantic": {
+            "approved": false,
+            "feedback": [
+              "Align instance normalization with the paper\u2019s stated zero-mean, unit-standard-deviation operation and shared channel-independent processing; the configured learned per-channel affine parameters change both properties.",
+              "Reassess readiness after correcting the normalization choice against section 3.1 and the frozen protocol."
+            ],
+            "rubric": {
+              "architecture": {
+                "score": 2,
+                "rationale": "In common.py config, affine=True enables channel-specific learned weights and biases in layers/RevIN.py RevIN._normalize and _denormalize. These can make normalized series nonzero-mean and non-unit-variance and introduce channel-specific learned processing, whereas section 3.1 specifies zero-mean, unit-standard-deviation instance normalization and the abstract describes shared embedding and Transformer weights. The remaining configured structure follows section 3.1 and figure 1: layers/PatchTST_backbone.py PatchTST_backbone pads and patches, TSTiEncoder shares projection and encoder weights, and Flatten_Head shares the forecast head. TSTEncoderLayer uses BatchNorm, residual connections and GELU; common.py selects the small hourly ETT dimensions from appendix A.1.4 and disables decomposition and residual attention. Projection and attention linear layers have learned biases, and positional embeddings use small uniform initialization; section 3.1 does not explicitly resolve those bias or initialization choices, so they are assumptions rather than established contradictions."
+              },
+              "data_and_preprocessing": {
+                "score": 4,
+                "rationale": "common.py read_values preserves the protocol feature order, standardize fits per-channel training means and population standard deviations, and Windows constructs chronological stride-one targets with preceding context. Forge has already validated the timestamp and split properties. Constant-channel scale handling is a reasonable numerical assumption."
+              },
+              "training_and_selection": {
+                "score": 4,
+                "rationale": "train.py uses shuffled training windows, Adam, MSE, the frozen learning rate and schedule, retained final batches, validation-MSE checkpoint selection and patience-based stopping. It uses the active protocol seed per invocation. The paper\u2019s patch-length and model-parameter experiments in appendices A.4.1 and A.6.2 are ablations, not an explicit validation-based search requirement for the main supervised model; the fixed paper configuration is therefore supported."
+              },
+              "experimental_integrity": {
+                "score": 4,
+                "rationale": "train.py reads only training and validation rows before checkpoint selection, then predict.py exports finite standardized predictions in chronological stride-one test-window order. The evaluator independently computes metrics. The smoke test and fixture replay are limited execution evidence; full training and trusted evaluation are not required at readiness."
+              }
+            }
+          },
+          "approved": false,
+          "feedback": [
+            "Align instance normalization with the paper\u2019s stated zero-mean, unit-standard-deviation operation and shared channel-independent processing; the configured learned per-channel affine parameters change both properties.",
+            "Reassess readiness after correcting the normalization choice against section 3.1 and the frozen protocol."
+          ]
+        },
+        {
+          "deterministic": true,
+          "semantic": {
+            "approved": true,
+            "feedback": [],
+            "rubric": {
+              "architecture": {
+                "score": 4,
+                "rationale": "common.py build_model selects the small hourly ETT configuration in Appendix A.1.4: three layers, four heads, width 16, feed-forward width 128, GELU and encoder dropout 0.2. PatchTST_backbone.forward and TSTiEncoder implement the shared channel-independent backbone, replicated end padding, 16-step patches with stride 8, learned positional embeddings and shared flattening head described in Sections 3.1 and 4.1. TSTEncoderLayer uses residual connections and BatchNorm; residual attention is disabled in accordance with the vanilla attention described in Section 3.1. RevIN normalizes and reverses per-instance statistics without affine parameters, consistent with the normalization described in Section 3.1. Decomposition is disabled. W_P, attention projections, feed-forward layers and the head have learned biases; positional embeddings are initialized uniformly. The paper does not specify these biases or the positional initialization explicitly, so they are implementation assumptions rather than established contradictions."
+              },
+              "data_and_preprocessing": {
+                "score": 4,
+                "rationale": "common.py read_data preserves the protocol's named feature order and computes per-channel population statistics from the training portion only. Windows constructs chronological stride-one windows whose targets stay within each split while allowing prior context, consistent with the frozen controls. Forge has already validated the timestamp and source ordering."
+              },
+              "training_and_selection": {
+                "score": 4,
+                "rationale": "train.py uses shuffled complete batches, Adam, MSE, the protocol's constant learning rate, maximum epochs and patience, and saves the lowest-validation-MSE checkpoint before prediction. The active protocol seed is applied before model initialization and loader construction. Appendix A.1.4 gives the selected small-dataset architecture; Appendix A.6.2 describes a parameter sensitivity experiment, not an explicit validation-based selection procedure for the main model, so its omission as a search is not a demonstrated departure."
+              },
+              "experimental_integrity": {
+                "score": 4,
+                "rationale": "predict.py reloads the selected checkpoint, checks its seed and input dimensions, enters evaluation mode and exports finite standardized predictions in chronological stride-one test-window order. train.py invokes this only after validation selection. The implementation describes separate host invocations for the three seeds, which is compatible with the interface but remains dependent on host execution. Full training, trained-checkpoint replay and trusted evaluation are appropriately pending at readiness."
+              }
+            }
+          },
+          "approved": true,
+          "feedback": []
+        }
+      ],
+      "assistance": {
+        "feedback_rounds": 2,
+        "feedback_items": 5
+      },
+      "status": "complete",
+      "elapsed_seconds": 545.0336197500001
+    },
+    "reproduction": {
+      "attempts": 2,
+      "repair_attempts": 1,
+      "first_validation": {
+        "deterministic": true,
+        "semantic": {
+          "approved": false,
+          "feedback": [
+            "Run the prescribed training and validation selection separately for seeds 42, 43, and 44, and retain a distinct selected checkpoint and prediction export for each seed."
+          ],
+          "rubric": {
+            "architecture": {
+              "score": 4,
+              "rationale": "models.py:PatchTST implements shared channel-independent patch projection, repeated-last-value padding, learnable position embeddings, instance normalization and restoration, and a shared flattening forecast head, consistent with Section 3.1 and Figure 1. models.py:EncoderLayer uses residual attention and feed-forward blocks with BatchNorm, GELU, and the small hourly ETT dimensions described in Section 3.1 and Appendix A.1.4. The linear and attention layers have learned biases. The paper does not specify those biases, initialization, normalization epsilon, or flattening order, so the documented choices are assumptions rather than explicit contradictions. No decomposition is specified for this supervised architecture."
+            },
+            "data_and_preprocessing": {
+              "score": 4,
+              "rationale": "data.py:load preserves the protocol feature order and standardizes each channel using training-row means and population standard deviations. data.py:Windows constructs stride-one windows with targets contained within each split and permits preceding context. This supports the frozen protocol and Section 3.1's multivariate forecasting formulation; the upstream timestamp validation need not be repeated."
+            },
+            "training_and_selection": {
+              "score": 2,
+              "rationale": "train.py:main implements supervised MSE, Adam, shuffled training, constant learning rate, early stopping, and lowest-validation-MSE checkpoint selection under the frozen controls, consistent with Section 3.1 and Appendix A.7.1. However, it trains only p['seed'], which is 42, and never iterates over the required seeds 42, 43, and 44. Appendix A.6.2 describes an encoder-size robustness experiment, not an explicit validation-based selection procedure for the supervised default, so its omission is not a demonstrated departure."
+            },
+            "experimental_integrity": {
+              "score": 3,
+              "rationale": "train.py:main invokes test prediction only after validation checkpoint selection. predict.py:predict exports ordered stride-one predictions in standardized units with shape windows by horizon by features, consistent with the frozen evaluation contract and Section 3.1's forecasting output. The single-seed execution path leaves the required multi-seed experiment incomplete. Full-training results and trusted evaluation records are not required at readiness."
+            }
+          }
+        },
+        "approved": false,
+        "feedback": [
+          "Run the prescribed training and validation selection separately for seeds 42, 43, and 44, and retain a distinct selected checkpoint and prediction export for each seed."
+        ]
+      },
+      "final_validation": {
+        "deterministic": true,
+        "semantic": {
+          "approved": true,
+          "feedback": [],
+          "rubric": {
+            "architecture": {
+              "score": 4,
+              "rationale": "models.py:PatchTST independently reshapes channels through shared patch projection, encoder and forecast head, uses replicated end padding and learned positional embeddings, and restores per-instance mean and scale. models.py:Block uses multi-head attention, residual BatchNorm and a two-layer GELU feed-forward network. These choices match Section 3.1, Figure 1 and Appendix A.1.5; the 16/8 patching and small hourly ETT dimensions match Section 4.1 and Appendix A.1.4. Linear layers and attention have learned biases; the paper does not explicitly settle their use, affine instance normalization, positional initialization, flatten order or a separate decomposition, so the documented choices are reasonable assumptions rather than established contradictions."
+            },
+            "data_and_preprocessing": {
+              "score": 4,
+              "rationale": "data.py:load preserves the protocol feature order and applies training-only per-channel population standardization. Windows constructs stride-one, target-contained chronological splits with preceding context, consistent with the frozen controls. Forge has already validated the shared timestamps, ordering, intervals and coverage."
+            },
+            "training_and_selection": {
+              "score": 4,
+              "rationale": "train.py:main implements shuffled training with partial batches, Adam, the frozen learning rate and schedule, validation MSE checkpoint selection and patience-based stopping. It uses the active protocol seed; the declared host contract supplies the three runs. The paper's Appendix A.1.4 supplies default model dimensions, while Appendix A.6.2 describes a sensitivity experiment rather than an explicit architecture-selection procedure. Full training evidence is not required at readiness."
+            },
+            "experimental_integrity": {
+              "score": 4,
+              "rationale": "train.py:main calls test prediction only after validation checkpoint selection. predict.py:predict reloads the selected model and exports ordered, standardized predictions for all stride-one windows without dropping a partial batch. The trusted evaluator is responsible for recomputing MSE and MAE; no completed evaluation or trained checkpoint is required at this stage."
+            }
+          }
+        },
+        "approved": true,
+        "feedback": []
+      },
+      "validation_history": [
+        {
+          "deterministic": true,
+          "semantic": {
+            "approved": false,
+            "feedback": [
+              "Run the prescribed training and validation selection separately for seeds 42, 43, and 44, and retain a distinct selected checkpoint and prediction export for each seed."
+            ],
+            "rubric": {
+              "architecture": {
+                "score": 4,
+                "rationale": "models.py:PatchTST implements shared channel-independent patch projection, repeated-last-value padding, learnable position embeddings, instance normalization and restoration, and a shared flattening forecast head, consistent with Section 3.1 and Figure 1. models.py:EncoderLayer uses residual attention and feed-forward blocks with BatchNorm, GELU, and the small hourly ETT dimensions described in Section 3.1 and Appendix A.1.4. The linear and attention layers have learned biases. The paper does not specify those biases, initialization, normalization epsilon, or flattening order, so the documented choices are assumptions rather than explicit contradictions. No decomposition is specified for this supervised architecture."
+              },
+              "data_and_preprocessing": {
+                "score": 4,
+                "rationale": "data.py:load preserves the protocol feature order and standardizes each channel using training-row means and population standard deviations. data.py:Windows constructs stride-one windows with targets contained within each split and permits preceding context. This supports the frozen protocol and Section 3.1's multivariate forecasting formulation; the upstream timestamp validation need not be repeated."
+              },
+              "training_and_selection": {
+                "score": 2,
+                "rationale": "train.py:main implements supervised MSE, Adam, shuffled training, constant learning rate, early stopping, and lowest-validation-MSE checkpoint selection under the frozen controls, consistent with Section 3.1 and Appendix A.7.1. However, it trains only p['seed'], which is 42, and never iterates over the required seeds 42, 43, and 44. Appendix A.6.2 describes an encoder-size robustness experiment, not an explicit validation-based selection procedure for the supervised default, so its omission is not a demonstrated departure."
+              },
+              "experimental_integrity": {
+                "score": 3,
+                "rationale": "train.py:main invokes test prediction only after validation checkpoint selection. predict.py:predict exports ordered stride-one predictions in standardized units with shape windows by horizon by features, consistent with the frozen evaluation contract and Section 3.1's forecasting output. The single-seed execution path leaves the required multi-seed experiment incomplete. Full-training results and trusted evaluation records are not required at readiness."
+              }
+            }
+          },
+          "approved": false,
+          "feedback": [
+            "Run the prescribed training and validation selection separately for seeds 42, 43, and 44, and retain a distinct selected checkpoint and prediction export for each seed."
+          ]
+        },
+        {
+          "deterministic": true,
+          "semantic": {
+            "approved": true,
+            "feedback": [],
+            "rubric": {
+              "architecture": {
+                "score": 4,
+                "rationale": "models.py:PatchTST independently reshapes channels through shared patch projection, encoder and forecast head, uses replicated end padding and learned positional embeddings, and restores per-instance mean and scale. models.py:Block uses multi-head attention, residual BatchNorm and a two-layer GELU feed-forward network. These choices match Section 3.1, Figure 1 and Appendix A.1.5; the 16/8 patching and small hourly ETT dimensions match Section 4.1 and Appendix A.1.4. Linear layers and attention have learned biases; the paper does not explicitly settle their use, affine instance normalization, positional initialization, flatten order or a separate decomposition, so the documented choices are reasonable assumptions rather than established contradictions."
+              },
+              "data_and_preprocessing": {
+                "score": 4,
+                "rationale": "data.py:load preserves the protocol feature order and applies training-only per-channel population standardization. Windows constructs stride-one, target-contained chronological splits with preceding context, consistent with the frozen controls. Forge has already validated the shared timestamps, ordering, intervals and coverage."
+              },
+              "training_and_selection": {
+                "score": 4,
+                "rationale": "train.py:main implements shuffled training with partial batches, Adam, the frozen learning rate and schedule, validation MSE checkpoint selection and patience-based stopping. It uses the active protocol seed; the declared host contract supplies the three runs. The paper's Appendix A.1.4 supplies default model dimensions, while Appendix A.6.2 describes a sensitivity experiment rather than an explicit architecture-selection procedure. Full training evidence is not required at readiness."
+              },
+              "experimental_integrity": {
+                "score": 4,
+                "rationale": "train.py:main calls test prediction only after validation checkpoint selection. predict.py:predict reloads the selected model and exports ordered, standardized predictions for all stride-one windows without dropping a partial batch. The trusted evaluator is responsible for recomputing MSE and MAE; no completed evaluation or trained checkpoint is required at this stage."
+              }
+            }
+          },
+          "approved": true,
+          "feedback": []
+        }
+      ],
+      "assistance": {
+        "feedback_rounds": 1,
+        "feedback_items": 1
+      },
+      "status": "complete",
+      "elapsed_seconds": 326.0157820839995
+    },
+    "evaluation": {
+      "status": "complete",
+      "elapsed_seconds": 4088.118619749999
+    },
+    "alignment": {
+      "status": "complete",
+      "elapsed_seconds": 17.373035707998497
+    },
+    "report": {
+      "status": "complete"
+    }
+  },
+  "source_seal": {
+    "verified_files": 1614,
+    "seal_sha256": "22ec30d187325d539dde9fa68686b9c261d06b44ccd325085626cc8668f8457e"
+  },
+  "evaluation_id": null,
+  "evaluation_seal": null,
+  "author": {
+    "url": "https://github.com/yuqinie98/PatchTST",
+    "ref": "HEAD"
+  },
+  "author_commit": "204c21efe0b39603ad6e2ca640ef5896646ab1a9",
+  "inputs": {
+    "dataset.csv": {
+      "bytes": 2589657,
+      "sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066"
+    },
+    "paper.pdf": {
+      "bytes": 4027069,
+      "sha256": "ffd4021d25b4959883242f256b0fe4ec42f477f66db78c61bfacf7baa7848b0e"
+    },
+    "protocol.json": {
+      "bytes": 960,
+      "sha256": "f56b0f8bcbb62a01d5f465908a9a86eda01cd7ada35ffc3355f57e2fc5df9451"
+    }
+  },
+  "images": {
+    "runtime": {
+      "tag": "forge-runtime:20db5c5ae344",
+      "id": "sha256:cc9b3550bd3957ba4811c063810d742bc05a871ca277ff926a73cf1c04409cd0",
+      "repo_digests": [
+        "forge-runtime@sha256:cc9b3550bd3957ba4811c063810d742bc05a871ca277ff926a73cf1c04409cd0"
+      ]
+    },
+    "controller": {
+      "tag": "forge-controller:20db5c5ae344",
+      "id": "sha256:452ecfb09ea06d9b69ffe370b1c42a7fb404f426e516b0236808202d937d1490",
+      "repo_digests": [
+        "forge-controller@sha256:452ecfb09ea06d9b69ffe370b1c42a7fb404f426e516b0236808202d937d1490"
+      ]
+    },
+    "proxy": {
+      "tag": "forge-proxy:20db5c5ae344",
+      "id": "sha256:7beec3f6c2c228e42dc04e0be267e8319a9bd26e5729cf7d5368e1e63b35ac07",
+      "repo_digests": [
+        "forge-proxy@sha256:7beec3f6c2c228e42dc04e0be267e8319a9bd26e5729cf7d5368e1e63b35ac07"
+      ]
+    }
+  },
+  "pipeline_sources": {
+    "audit.py": "704e90974beae7c74a8e956e62f1bc0abfb83b75af3a28ecbb55d590c8a958b0",
+    "benchmark.py": "3214b4faf44a1b20bb68578d9545226f75e93be475c21271393bfdee6fb6b8e4",
+    "configuration.py": "3f51734232883761456fec4c139b3a070bcbafd5d7af277a14e0bc49fd838562",
+    "exporter.py": "1b369a2fcdeac823290a581284ca41ae9a8cf34ec09fd4035c58d002d7eacb39",
+    "pipeline.py": "5786ea0874b01326af7e61e23d96f504ea07fe0f24843b24b430aca47afd95e0",
+    "suites.py": "750540bafb1b054964a5a3e778b6ee6c6536a1e4b88fd7dc787100147b1a3a78"
+  },
+  "copied_files": {
+    "generated-code/README.md": {
+      "source": "paper-only/generated-code/README.md",
+      "origin": "run",
+      "sha256": "a8bdb1f39945241dd2cdcada244262e749d881d9630df69911427272c8d2e456"
+    },
+    "generated-code/data.py": {
+      "source": "paper-only/generated-code/data.py",
+      "origin": "run",
+      "sha256": "b8af6e99661659fc661d53d096e88c5518863c0af63573dc0816002d5e1e0484"
+    },
+    "generated-code/implementation.md": {
+      "source": "paper-only/generated-code/implementation.md",
+      "origin": "run",
+      "sha256": "44582ab785de4b1ce2d11dcf7b37d1fc0bcbe073ec7bbf94bc59d21538f151ca"
+    },
+    "generated-code/models.py": {
+      "source": "paper-only/generated-code/models.py",
+      "origin": "run",
+      "sha256": "8b9a935f272c092a08b7d57b76b750540199ab4d62a918f448211c76eace5ed7"
+    },
+    "generated-code/predict.py": {
+      "source": "paper-only/generated-code/predict.py",
+      "origin": "run",
+      "sha256": "2d646260d1f723dca35ff498d03b1710400a057903c0d526fbb2e4d944a7bd49"
+    },
+    "generated-code/replay.json": {
+      "source": "paper-only/generated-code/replay.json",
+      "origin": "run",
+      "sha256": "541078a081779fc300729f3bd5def30865e167c6427eb4ba167136ffe9806e3a"
+    },
+    "generated-code/train.py": {
+      "source": "paper-only/generated-code/train.py",
+      "origin": "run",
+      "sha256": "e71a02c413815554788a3f90dbdcd71af86bd4396b6ae9ced2dfa41f6cd71361"
+    },
+    "protocol.json": {
+      "source": "inputs/protocol.json",
+      "origin": "run",
+      "sha256": "f56b0f8bcbb62a01d5f465908a9a86eda01cd7ada35ffc3355f57e2fc5df9451"
+    },
+    "results/RESULTS.md": {
+      "source": "RESULTS.md",
+      "origin": "run",
+      "sha256": "5557018383453d8da2a08182124634869055bca44a39337109dd4b27e10ba1fa"
+    },
+    "results/benchmark.json": {
+      "source": "benchmark.json",
+      "origin": "run",
+      "sha256": "e27b02f12ab407d195317d39d74eaa3a1c31919192338b7bef291f788e4c973e"
+    },
+    "results/comparison.json": {
+      "source": "comparison.json",
+      "origin": "run",
+      "sha256": "9c5db9e836bf3190044e323749f29b659a531e702218f396b93b6c40fbb7d525"
+    },
+    "results/benchmark-policy.json": {
+      "source": "benchmark-policy.json",
+      "origin": "run",
+      "sha256": "a39a77f492a6b7374e5d0961f7a64a63a23e20ea9d42c9a115adb1b304680e5e"
+    },
+    "results/author-metrics.json": {
+      "source": "author/run/results/metrics.json",
+      "origin": "run",
+      "sha256": "fc67ef591c982a293eef0a064a77c915a416c834610c7c8bf34142bab895ed5c"
+    },
+    "results/generated-metrics.json": {
+      "source": "paper-only/results/metrics.json",
+      "origin": "run",
+      "sha256": "5aaf76597c6596bc27576123483e5b30a675d1bfd0addeec32c651582a3031d4"
+    }
+  },
+  "exclusions": [
+    "author checkout",
+    "checkpoints",
+    "prediction arrays",
+    "dataset",
+    "paper PDF",
+    "raw transcripts",
+    "credentials"
+  ],
+  "note": "Curated subset; original full run/evaluation seals are references, not included full archives."
+}

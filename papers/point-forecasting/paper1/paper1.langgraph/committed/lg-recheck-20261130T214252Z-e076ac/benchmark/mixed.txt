@@ -1,0 +1,43 @@
+**1. Direct forecasts and Linear layer**
+
+The reference selects `individual=False`, applies one `nn.Linear(lookback, horizon)` to the time axis, and transposes back to `[batch, horizon, channels]`. The generated `ForecastModel` does the same. With the frozen protocol, this gives direct 336-to-96 forecasts for all seven channels using shared weights and no cross-channel mixing. The NLinear and DLinear branches also use shared temporal maps.
+
+The implementation is functionally equivalent for this criterion; no deduction is warranted.
+
+Score: [20/20 points]
+
+**2. NLinear last-value normalization**
+
+The reference subtracts each channel’s last input value, applies the shared temporal layer, and adds that value to every forecast step. The generated code performs the same operations.
+
+The reference detaches the last value from the input gradient; the generated code does not. The paper leaves detachment unspecified, and this difference does not affect the forward result or parameter gradients for these raw input windows. No deduction is warranted under the frozen criterion.
+
+Score: [20/20 points]
+
+**3. DLinear decomposition**
+
+The reference repeats each edge 12 times, uses a stride-one kernel-25 average, subtracts the trend from the input, and sums the outputs of separate seasonal and trend linear maps. The generated code implements the same calculation with replicate padding and `avg_pool1d`.
+
+The padding and alignment are equivalent here, and the separate maps are shared across channels as required. No deduction is warranted.
+
+Score: [20/20 points]
+
+**4. Scaling and training controls**
+
+Both implementations read raw development rows, calculate per-channel training-only population mean and standard deviation, replace zero standard deviations with one, and standardize the data used for training and validation windows. Both use the controlled window boundaries, Adam and MSE, select the lowest validation MSE checkpoint, and apply the specified batching, schedule, epoch limit, and patience controls.
+
+The generated code is functionally equivalent for the frozen protocol. The scaling and training loss are controlled assumptions rather than fully established paper details; no deduction is warranted.
+
+Score: [20/20 points]
+
+**5. Seed, inference, and replay**
+
+Both implementations read the active protocol seed and seed Python, NumPy, and PyTorch. They train one model per invocation, leave test-window coverage and metric aggregation to the host, load the selected checkpoint on CPU, and reject nonfinite input or output. The generated model produces the required shape by construction, although, unlike the reference predictor, it does not explicitly check the prediction shape. That omission merits a small deduction for the criterion’s verification requirement.
+
+Both use PyTorch’s default linear-layer bias and initialization. The paper leaves those choices unspecified, so neither bias removal nor a parameter-count match is required. Static code supports reproducible CPU replay, but no execution results are supplied to demonstrate it.
+
+Score: [19/20 points]
+
+**Overall Score:** 99/100 points
+
+Score explanation: The core models, preprocessing, and controlled training match the reference closely; the deduction reflects the missing explicit output-shape check, and replay remains unverified by execution.

@@ -1,0 +1,134 @@
+{
+  "policy": {
+    "name": "forge-executed-reference-v1",
+    "basis": "Workbook-inspired numerical reproduction; not an official implementation of a published benchmark",
+    "metrics": [
+      "mse",
+      "mae"
+    ],
+    "relative_tolerance": 0.05,
+    "reference": "freshly executed and replayed author implementation on the identical protocol and dataset",
+    "require_prediction_replay": true,
+    "require_all_models": true,
+    "source": {
+      "workbook": "Forge_candidate_papers_and_benchmarks.xlsx",
+      "sha256": "a4e6b1fbecc74edc8a4b01600811c1144f06b6fb1b4dfc11042afb5198bc01c9",
+      "sheet": "Related benchmarks",
+      "cells": [
+        "A10:K10",
+        "A4:K4",
+        "A2:K2",
+        "A9:K9"
+      ],
+      "inspiration": [
+        "AutoReproduce: execution rate and relative performance gap",
+        "RECLAIM: pin targets before execution and trace numbers to runs",
+        "Artisan: distinguish execution failure from numerical mismatch; copying requires review",
+        "AutoExperiment: a 5% comparison band (adopted here as an explicit Forge policy)"
+      ]
+    }
+  },
+  "published_reference": {
+    "values": {
+      "DLinear": {
+        "mse": 0.375,
+        "mae": 0.399
+      },
+      "NLinear": {
+        "mse": 0.374,
+        "mae": 0.394
+      },
+      "Linear": {
+        "mse": 0.375,
+        "mae": 0.397
+      }
+    },
+    "source_workbook": "Forge_candidate_papers_and_benchmarks.xlsx",
+    "source_sha256": "a4e6b1fbecc74edc8a4b01600811c1144f06b6fb1b4dfc11042afb5198bc01c9",
+    "sheet": "Core 30",
+    "cells": [
+      "C2:P2",
+      "T2"
+    ],
+    "note": "Workbook-transcribed paper Table 2 references, context only; shared training settings differ. Memorization and historical partial-test-batch risk noted in workbook."
+  },
+  "published_reference_used_for_pass_fail": false,
+  "execution_rate": 1.0,
+  "stages": {
+    "author": {
+      "status": "evaluated"
+    },
+    "paper-only": {
+      "status": "evaluated"
+    }
+  },
+  "models": [
+    {
+      "model": "Linear",
+      "metrics": {
+        "mse": {
+          "author": 0.3858072190669203,
+          "generated": 0.37838228058123624,
+          "difference": -0.007424938485684041,
+          "relative_gap": -0.01924520361138226,
+          "absolute_relative_gap": 0.01924520361138226,
+          "within_tolerance": true
+        },
+        "mae": {
+          "author": 0.4083132951740442,
+          "generated": 0.40194978636972956,
+          "difference": -0.006363508804314633,
+          "relative_gap": -0.015584867991139444,
+          "absolute_relative_gap": 0.015584867991139444,
+          "within_tolerance": true
+        }
+      }
+    },
+    {
+      "model": "NLinear",
+      "metrics": {
+        "mse": {
+          "author": 0.3786296057806866,
+          "generated": 0.38120723722271466,
+          "difference": 0.00257763144202805,
+          "relative_gap": 0.006807791579618552,
+          "absolute_relative_gap": 0.006807791579618552,
+          "within_tolerance": true
+        },
+        "mae": {
+          "author": 0.3984570802923309,
+          "generated": 0.40178956491786516,
+          "difference": 0.00333248462553426,
+          "relative_gap": 0.00836347197818485,
+          "absolute_relative_gap": 0.00836347197818485,
+          "within_tolerance": true
+        }
+      }
+    },
+    {
+      "model": "DLinear",
+      "metrics": {
+        "mse": {
+          "author": 0.38167453667960777,
+          "generated": 0.3831710518416973,
+          "difference": 0.00149651516208954,
+          "relative_gap": 0.003920919574851733,
+          "absolute_relative_gap": 0.003920919574851733,
+          "within_tolerance": true
+        },
+        "mae": {
+          "author": 0.4060282304182159,
+          "generated": 0.407813979346719,
+          "difference": 0.0017857489285030836,
+          "relative_gap": 0.00439809056297325,
+          "absolute_relative_gap": 0.00439809056297325,
+          "within_tolerance": true
+        }
+      }
+    }
+  ],
+  "method_fidelity": "not automatically established",
+  "copying_assessment": "not automatically established; inspect source and action traces",
+  "outcome": "numerical_match",
+  "all_metrics_within_tolerance": true
+}

@@ -1,0 +1,30 @@
+Similarities:
+
+- Both models normalize each channel across the lookback window, apply a real FFT, transform selected frequencies with a shared complex-valued linear layer, zero-pad the spectrum, apply an inverse FFT and length-ratio scaling, then restore the original scale and mean.
+- Both use Adam, protocol-specified batch size and learning rate, and the same constant or exponential learning-rate formula. Their forecast-only and backcast-plus-forecast losses are unweighted mean squared errors with the same targets.
+- Both standardize features using training-period population statistics, construct the same windows for valid splits, train both supervision modes, evaluate forecast MSE on validation windows, and use patience-based early stopping.
+
+Differences:
+
+- **Frequency selection and output:** Standard `models/FITS.py::Model.forward` includes the DC bin and selects `[:cutoff]`; generated `models.py::FITS.forward` excludes DC and selects `[1:cutoff+1]`, then forces output DC to zero. The learned inputs and output frequency positions therefore differ, affecting reconstructed forecasts.
+- **Normalization:** Standard `Model.forward` uses PyTorch’s default sample variance; generated `FITS.forward` uses population variance (`unbiased=False`). Their normalized inputs and restored outputs consequently differ.
+- **Layer dimensions and inverse FFT:** Standard `Model.__init__` uses `int(cutoff * length_ratio)` output bins; generated `FITS.__init__` also caps this at `(lookback+horizon)//2`. Standard `irfft` infers the output length, while generated code explicitly passes `n=lookback+horizon`. For odd total lengths, the standard output is one timestep shorter, potentially making its backcast-plus-forecast loss incompatible with the target.
+- **Cutoff search:** Standard `train.py::main` searches `(lookback//24+1)*order+10` for orders 2–6, subject to feasibility checks. Generated `train.py::main` searches rounded daily harmonics, capped at `lookback//2`. These are different candidate models, so validation can select a different experiment. The actual protocol values are unavailable.
+- **Pipeline checks:** Standard `common.py::read_data` and `Windows` reject insufficient rows or invalid split ends; generated `data.py` lacks equivalent checks. Standard training rejects unsupported shuffle and `drop_last` settings, whereas generated training follows the shuffle setting and always uses `drop_last=False`. Standard prediction also checks checkpoint metadata against the protocol; generated prediction does not. These differences matter for malformed or incompatible inputs.
+- **Smoke training:** The two `train.py` smoke paths use different cutoff formulas and different sample selection and batching. This affects the smoke experiment, though not the normal training search.
+
+Scoring:
+
+Overall Structure: 21/25 (The frequency-domain forecasting pipeline and shared linear module correspond closely, but frequency selection and reconstruction differ.)
+
+Model Details: 15/25 (The principal operations match, but variance, DC handling, frequency indices, layer dimensions, and odd-length reconstruction are functionally different.)
+
+Training Details: 22/25 (Optimizer, schedules, batch size, and losses match for supported protocols; the cutoff candidates and smoke settings differ.)
+
+Experimental Integrity: 19/25 (The normal training and validation loops are broadly aligned, but the search space, input validation, protocol checks, and model behavior prevent equivalent experiments.)
+
+Total Score: 77/100
+
+The implementations are not completely equivalent in model definition or experimental integrity. The model differences change what the linear layer learns, and the cutoff search changes which candidates are evaluated.
+
+Score explanation: Both implementations preserve the main FITS workflow and much of the training procedure, but frequency handling, normalization, reconstruction, and the cutoff search differ in ways that can change results.
