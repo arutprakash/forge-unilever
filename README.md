@@ -7,10 +7,12 @@ containers, replays their saved checkpoints, and compares independently computed
 metrics. An optional LLM judge evaluates methodological alignment and explains
 its scores.
 
-Start with the default workflow below. The [paper catalog](papers/README.md)
-contains inputs and example commands for all 30 papers; the current execution
-adapter supports **regular numeric time-series point forecasting**. Catalog
-entries marked `plan` need additional assets or task support before execution.
+Start with the [default workflow](#run-your-first-paper) or select the
+[separate LangGraph engine](#separate-experimental-engine). The
+[paper catalog](papers/README.md) lists inputs and commands for 30 papers.
+[ETTh1](datasets/ETTh1.csv) is the bundled dataset, and the runtime supports
+regular numeric time-series point forecasting. Catalog entries marked
+`plan` need additional assets or task support before execution.
 
 ## Contents
 
@@ -18,6 +20,7 @@ entries marked `plan` need additional assets or task support before execution.
 - [Run your first paper](#run-your-first-paper)
 - [Run papers 1, 2, and 3](#run-papers-1-2-and-3)
 - [Configure the experiment](#configure-the-experiment)
+- [Browse archived ETTh1 results](#browse-archived-etth1-results)
 - [Find and interpret results](#find-and-interpret-results)
 - [Use the LLM alignment judge](#use-the-llm-alignment-judge)
 - [Monitor, verify, and export](#monitor-verify-and-export)
@@ -208,6 +211,29 @@ Use `--config` to change controls such as `stage_timeout_seconds` (normally
 in a config are resolved relative to that config file. Do not combine `--config`
 with `--paper`, `--dataset`, `--author-repo`, or `--protocol`.
 
+## Browse archived ETTh1 results
+
+These selected exports are checked into the repository. Each row describes the
+linked run under its own protocol. Check its result report and provenance for
+the evaluated models, seeds, and controls before comparing runs.
+
+| Paper | Method | Workflow | Numerical result | LLM alignment report |
+|---|---|---|---|---|
+| 1 | Linear / NLinear / DLinear | Separate LangGraph engine, result recheck | [Match](papers/point-forecasting/paper1/paper1.langgraph/committed/lg-recheck-20261130T214252Z-e076ac/RESULTS.md) | [Report](papers/point-forecasting/paper1/paper1.langgraph/committed/lg-recheck-20261130T214252Z-e076ac/benchmark/RESULTS.md) |
+| 2 | FITS | Separate LangGraph engine | [Match](papers/point-forecasting/paper2/paper2.langgraph/committed/lg-20261201T184140Z-24a450/RESULTS.md) | [Report](papers/point-forecasting/paper2/paper2.langgraph/committed/lg-20261201T184140Z-24a450/benchmark/RESULTS.md) |
+| 3 | OLS-Linear | Separate LangGraph engine | [Mismatch](papers/point-forecasting/paper3/paper3.langgraph/committed/lg-20261201T213454Z-9ff579/RESULTS.md) | [Report](papers/point-forecasting/paper3/paper3.langgraph/committed/lg-20261201T213454Z-9ff579/benchmark/RESULTS.md) |
+| 4 | TimeBase | Earlier LangGraph orchestrator | [Match](papers/paper4/langgraph-14f5538/committed/paper4-three-seed-20261130/results/RESULTS.md) | — |
+| 6 | CrossGNN | Default pipeline | [Mismatch](papers/point-forecasting/paper6/paper6.1/committed/20261019T173325Z-c2ccfa--20261019T174732Z-589fcb/results/RESULTS.md) | [Report](papers/point-forecasting/paper6/paper6.1/committed/20261019T173325Z-c2ccfa--20261019T174732Z-589fcb/benchmark/RESULTS.md) |
+| 8 | PatchTST | Earlier LangGraph orchestrator | [Match](papers/paper8/langgraph-14f5538/committed/paper8-three-seed-20261130/results/RESULTS.md) | — |
+| 12 | TimeMixer | Separate LangGraph engine | [Mismatch](papers/point-forecasting/paper12/paper12.langgraph/committed/lg-20261201T222225Z-b4da41/RESULTS.md) | [Report](papers/point-forecasting/paper12/paper12.langgraph/committed/lg-20261201T222225Z-b4da41/benchmark/RESULTS.md) |
+| 13 | iTransformer | Separate LangGraph engine | [Match](papers/paper13/itransformer-etth1/committed/lg-20261202T155828Z-156b20/RESULTS.md) | Skipped |
+| 14 | SimpleTM | Separate LangGraph engine | [Mismatch](papers/paper14/simpletm-etth1/committed/lg-20261202T175419Z-ec11aa/RESULTS.md) | Skipped |
+
+The Paper 13 and 14 runs both completed across seeds 42, 43, and 44.
+iTransformer's generated MSE and MAE were within 1% of the author reference.
+SimpleTM's generated MSE was 21.38% higher and its MAE was 19.38% higher.
+Both reports record differences between the paper and author code.
+
 ## Find and interpret results
 
 For the default engine, `--experiment paper1.three-seeds` produces:
@@ -243,9 +269,14 @@ papers/point-forecasting/paper1/paper1.three-seeds/
     └── provenance.json
 ```
 
-Without the optional judge, the export is named `committed/<run-id>/` and has no
-`benchmark/` folder. Full run and evaluation archives are Git-ignored. Curated
-exports are trackable but are not automatically committed or pushed.
+Without the optional judge, the default-engine export is named
+`committed/<run-id>/`. The separate LangGraph engine puts its numerical report
+directly at `committed/<run-id>/RESULTS.md`, with the frozen `contract.json`,
+`provenance.json`, and author and generated metrics under `results/`. Its
+exports with a judge report include `benchmark/RESULTS.md`.
+
+Full run and evaluation archives are Git-ignored. Curated exports can be
+committed and pushed through Git.
 
 The numerical report uses standardized, held-out-test **MSE and MAE**, recomputed
 by trusted Python code over all required stride-one windows. Lower is better.
@@ -293,6 +324,17 @@ The judge reads source text without execution tools. Python validates component
 scores and sums them, rather than trusting the LLM's stated total. Judge scores
 are separate qualitative assessments; they do not determine numerical pass/fail.
 The three reviews can disagree because they use different evidence and rubrics.
+
+For a complete, sealed run from the separate LangGraph engine, select that
+engine when launching the judge:
+
+```bash
+.venv-langgraph/bin/python forge.py benchmark --engine langgraph \
+  --run-dir PATH_TO_FULL_LANGGRAPH_RUN
+```
+
+Use the full `runs/<run-id>/` archive for standalone judging. The curated
+`committed/<run-id>/` export is intended for browsing and seal verification.
 
 The suite also reports an upstream numerical gap:
 `abs(author − generated) / max(author, generated)`. This differs from the
@@ -373,14 +415,16 @@ review is separate from the optional AutoReproduce suite. See the
 
 ### Separate experimental engine
 
-This experimental engine has regression tests and a validated Paper 1 run,
-including three seeds and fresh streaming replay. Other papers still require
-method-specific validation. Its contracts and report layout differ from the default
-engine. It needs Python 3.10+ and a separate environment:
+This experimental engine freezes a reproduction contract, evaluates the author
+and paper-only implementations in separate branches, and performs fresh
+streaming inference replay for each seed. The [archive index](#browse-archived-etth1-results)
+shows results for several papers under their individual protocols. The engine
+needs Python 3.10+ and its optional dependencies:
 
 ```bash
 python3.10 -m venv .venv-langgraph
 .venv-langgraph/bin/python -m pip install -r reproduction/langgraph_engine/requirements.txt
+.venv-langgraph/bin/python forge.py preflight --engine langgraph
 .venv-langgraph/bin/python forge.py plan --engine langgraph \
   --paper papers/point-forecasting/paper1/paper1.pdf \
   --dataset datasets/ETTh1.csv \
@@ -388,8 +432,9 @@ python3.10 -m venv .venv-langgraph
   --experiment paper1.experimental
 ```
 
-Change `plan` to `run` to execute. Use `--engine langgraph` for that engine's
-`benchmark` and `export` commands too. Its interrupted-run recovery uses
+When preflight reports `ready: true`, change `plan` to `run` to execute.
+Use `--engine langgraph` for that engine's `verify`, `benchmark`, and `export`
+commands too. Its interrupted-run recovery uses
 `--resume PATH_TO_RUN` with identical input, model, mode, phase, budget, and
 release flags. The default engine has no equivalent automatic resume command. A sealed new-engine
 run stopped only by result review can use `recheck --engine langgraph --run-dir
@@ -445,4 +490,5 @@ Docker isolation integration tests are opt-in; see
 | [Earlier orchestration guide](reproduction/orchestration/README.md) | Bounded graph reviews using legacy Docker services |
 | [Experimental engine guide](reproduction/langgraph_engine/README.md) | New engine setup, contracts, persistence, and improvement campaigns |
 | [Architecture](ARCHITECTURE.md) | Experimental graph design and implementation scope |
+| [Workflow diagram](diagrams/langgraph-workflow.drawio.png) | Visual overview of the LangGraph workflow |
 | [Fix log](FIXES.md) | Traced failures and documented fixes |
